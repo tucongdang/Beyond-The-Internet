@@ -385,7 +385,7 @@ export const FloatingDebugPanel: React.FC<FloatingDebugPanelProps> = ({ gameStat
               {/* Panel Footer Status Bar */}
               <div className="px-3 py-1.5 bg-slate-900/90 border-t border-slate-800 text-[10px] text-emerald-400/70 flex items-center justify-between shrink-0">
                 <span>Shortcut: <kbd className="bg-slate-800 text-emerald-300 px-1 rounded border border-slate-700">Ctrl+Shift+D</kbd> or <kbd className="bg-slate-800 text-emerald-300 px-1 rounded border border-slate-700">~</kbd></span>
-                <span>BTI 2026 Engine</span>
+                <span>BTI 2027 Engine</span>
               </div>
             </>
           )}

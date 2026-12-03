@@ -243,7 +243,7 @@ export const ConfidenceMultiplierControl: React.FC<ConfidenceMultiplierControlPr
               />
             )}
             <span>x{effectiveMultiplier.toFixed(effectiveMultiplier % 1 === 0 ? 1 : 2).replace(/(\.\d)0$/, '$1')}</span>
-            <span className="hidden sm:inline text-[10px] font-semibold opacity-85">• {tier.label}</span>
+            <span className="hidden sm:inline text-[10px] font-semibold opacity-85">· {tier.label}</span>
             {disabled && <Lock className="w-3 h-3 text-amber-300" />}
           </div>
         </div>

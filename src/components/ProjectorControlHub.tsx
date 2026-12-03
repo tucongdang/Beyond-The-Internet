@@ -188,7 +188,7 @@ export const ProjectorControlHub: React.FC<ProjectorControlHubProps> = React.mem
           </div>
         </div>
 
-        {/* Quick Projector Stealth Dim & Unified Auto-Fit Indicator */}
+        {/* Quick Projector Stealth Dim & Flexible Layout Mode Indicator */}
         <div className="flex items-center gap-2 flex-wrap">
           {/* Force Sync button */}
           <button
@@ -216,10 +216,32 @@ export const ProjectorControlHub: React.FC<ProjectorControlHubProps> = React.mem
             </span>
           )}
 
-          <div className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] bg-emerald-950/40 text-emerald-300 border border-emerald-500/30 text-[10px] font-mono font-medium shadow-sm">
+          <button
+            type="button"
+            onClick={() => {
+              const order: Array<'FLUID' | 'WIDESCREEN' | 'COMPACT'> = ['FLUID', 'WIDESCREEN', 'COMPACT'];
+              const curr = gameState.projector_layout_mode || 'FLUID';
+              const next = order[(order.indexOf(curr) + 1) % order.length];
+              const labels = { FLUID: 'Linh hoạt', WIDESCREEN: 'Rộng LED', COMPACT: 'Cô đọng' };
+              syncService.updateGameState({ projector_layout_mode: next });
+              if (triggerHudToast) {
+                triggerHudToast('STAGE', `Bố cục màn chiếu: ${labels[next]}`);
+              }
+            }}
+            className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] bg-emerald-950/40 hover:bg-emerald-950/70 text-emerald-300 border border-emerald-500/30 text-[10px] font-mono font-medium shadow-sm transition cursor-pointer"
+            title="Bấm để chuyển đổi bố cục màn chiếu linh hoạt (Linh hoạt / Rộng LED / Cô đọng)"
+          >
             <Maximize2 className="w-3 h-3 text-emerald-400 shrink-0" />
-            <span>Tự Động Scale Khít Màn (Unified)</span>
-          </div>
+            <span>
+              Bố cục: {
+                gameState.projector_layout_mode === 'WIDESCREEN'
+                  ? 'Rộng LED'
+                  : gameState.projector_layout_mode === 'COMPACT'
+                  ? 'Cô đọng'
+                  : 'Linh hoạt'
+              }
+            </span>
+          </button>
 
           {/* Stealth Dim button */}
           <button

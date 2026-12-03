@@ -30,7 +30,7 @@ interface AudienceSurveyModalProps {
   isHighContrast?: boolean;
 }
 
-export const AudienceSurveyModal: React.FC<AudienceSurveyModalProps> = ({
+export const AudienceSurveyModal: React.FC<AudienceSurveyModalProps> = React.memo(({
   gameState,
   user,
   isHighContrast = false
@@ -709,4 +709,11 @@ export const AudienceSurveyModal: React.FC<AudienceSurveyModalProps> = ({
       </div>
     </div>
   );
-};
+}, (prev, next) => {
+  return (
+    prev.isHighContrast === next.isHighContrast &&
+    prev.user?.uid === next.user?.uid &&
+    prev.user?.mssv === next.user?.mssv &&
+    prev.gameState.audience_survey === next.gameState.audience_survey
+  );
+});

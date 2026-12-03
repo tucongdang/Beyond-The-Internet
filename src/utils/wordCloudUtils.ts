@@ -69,7 +69,7 @@ const COMPOUND_TERMS: string[] = [
   'Ban giám khảo',
   'Thí sinh',
   'Beyond The Internet',
-  'BTI 2026',
+  'BTI 2027',
   'Tăng tốc',
   'Khởi động',
   'Về đích',

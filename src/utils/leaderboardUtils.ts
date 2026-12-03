@@ -125,6 +125,7 @@ export function calculateLeaderboard(
     anonymizedUid?: string;
     name: string;
     mssv: string;
+    teamId?: string;
     latencies: number[];
     lastActiveTimestamp: number;
   }>();
@@ -148,6 +149,7 @@ export function calculateLeaderboard(
           anonymizedUid: resp.user_info?.anonymizedUid || (lookupKey.length === 12 ? lookupKey : undefined),
           name: resp.user_info?.name || 'Khán giả',
           mssv,
+          teamId: resp.user_info?.teamId,
           latencies: [latency],
           lastActiveTimestamp: timestamp
         });
@@ -162,6 +164,9 @@ export function calculateLeaderboard(
         }
         if (resp.user_info?.anonymizedUid && !existing.anonymizedUid) {
           existing.anonymizedUid = resp.user_info.anonymizedUid;
+        }
+        if (resp.user_info?.teamId && !existing.teamId) {
+          existing.teamId = resp.user_info.teamId;
         }
       }
     });
@@ -198,6 +203,7 @@ export function calculateLeaderboard(
       anonymizedUid: meta.anonymizedUid,
       name: meta.name,
       mssv: meta.mssv,
+      teamId: meta.teamId,
       totalScore: filterRound === 'ALL' ? scoreState.totalScore : effectiveScore,
       correctAnswersCount: scoreState.correctAnswersCount,
       totalAnswered: scoreState.totalAnswered,

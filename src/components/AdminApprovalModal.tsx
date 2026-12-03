@@ -3,6 +3,7 @@ import { Shield, Check, X, Ban, Trash2, RefreshCw, UserCheck, Clock, AlertTriang
 import { AdminUser, AdminStatus, TechnicalRole, TECHNICAL_ROLES } from '../types';
 import { soundFx } from '../services/audioEffects';
 import { vibrateTap, vibrateSuccess, vibrateError } from '../utils/hapticUtils';
+import { getStoredAdminToken } from '../utils/adminAuthHeaders';
 
 interface AdminApprovalModalProps {
   isOpen: boolean;
@@ -28,7 +29,7 @@ export const AdminApprovalModal: React.FC<AdminApprovalModalProps> = ({
     setIsLoading(true);
     setActionError(null);
     try {
-      const token = sessionStorage.getItem('BTI2026_ADMIN_TOKEN') || '';
+      const token = getStoredAdminToken();
       const res = await fetch('/api/admin/users', {
         headers: {
           'Authorization': `Bearer ${token}`
@@ -62,7 +63,7 @@ export const AdminApprovalModal: React.FC<AdminApprovalModalProps> = ({
     setProcessingId(userId);
     setActionError(null);
     try {
-      const token = sessionStorage.getItem('BTI2026_ADMIN_TOKEN') || '';
+      const token = getStoredAdminToken();
       const res = await fetch('/api/admin/update-status', {
         method: 'POST',
         headers: {
@@ -72,8 +73,7 @@ export const AdminApprovalModal: React.FC<AdminApprovalModalProps> = ({
         body: JSON.stringify({
           userId,
           status: newStatus,
-          approvedBy: currentUser?.fullName || 'Trưởng Ban Kỹ Thuật',
-          callerRole: currentUser?.role || 'OPERATOR'
+          approvedBy: currentUser?.fullName || 'Trưởng Ban Kỹ Thuật'
         })
       });
 
@@ -109,14 +109,14 @@ export const AdminApprovalModal: React.FC<AdminApprovalModalProps> = ({
     setProcessingId(userId);
     setActionError(null);
     try {
-      const token = sessionStorage.getItem('BTI2026_ADMIN_TOKEN') || '';
+      const token = getStoredAdminToken();
       const res = await fetch('/api/admin/delete-user', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
         },
-        body: JSON.stringify({ userId, callerRole: currentUser?.role || 'OPERATOR' })
+        body: JSON.stringify({ userId })
       });
 
       if (res.ok) {

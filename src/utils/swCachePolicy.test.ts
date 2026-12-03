@@ -352,10 +352,11 @@ describe('swCachePolicy pure logic', () => {
     assert.equal(capped[0].id, 'id-15');
   });
 
-  it('identifies obsolete bti- caches including v1 and v2 after upgrading to v3', () => {
+  it('identifies obsolete bti- caches including v1, v2, and v3 after upgrading to v4', () => {
     assert.equal(shouldCleanupCacheKey('bti-shell-v1', ACTIVE_CACHE_NAMES), true);
     assert.equal(shouldCleanupCacheKey('bti-assets-v1', ACTIVE_CACHE_NAMES), true);
     assert.equal(shouldCleanupCacheKey('bti-noncritical-v2', ACTIVE_CACHE_NAMES), true);
+    assert.equal(shouldCleanupCacheKey('bti-shell-v3', ACTIVE_CACHE_NAMES), true);
     assert.equal(shouldCleanupCacheKey(NON_CRITICAL_CACHE_NAME, ACTIVE_CACHE_NAMES), false);
     assert.equal(shouldCleanupCacheKey(ACTIVE_CACHE_NAMES[0], ACTIVE_CACHE_NAMES), false);
     assert.equal(shouldCleanupCacheKey('third-party-cache', ACTIVE_CACHE_NAMES), false);

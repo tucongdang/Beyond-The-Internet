@@ -13,7 +13,7 @@ interface AudienceHighlightedQuestionToastProps {
   isHighContrast?: boolean;
 }
 
-export const AudienceHighlightedQuestionToast: React.FC<AudienceHighlightedQuestionToastProps> = ({
+export const AudienceHighlightedQuestionToast: React.FC<AudienceHighlightedQuestionToastProps> = React.memo(({
   featuredQuestion,
   onOpenQAModal,
   isHighContrast = false
@@ -219,4 +219,4 @@ export const AudienceHighlightedQuestionToast: React.FC<AudienceHighlightedQuest
       )}
     </AnimatePresence>
   );
-};
+});

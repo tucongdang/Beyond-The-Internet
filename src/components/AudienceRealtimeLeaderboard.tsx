@@ -24,14 +24,14 @@ import {
   BarChart3,
   Share2
 } from 'lucide-react';
-import { GameState, UserInfo, UserResponse, QuestionItem } from '../types';
+import { GameState, LeaderboardSummaryDoc, LeaderboardSummaryEntry, UserInfo, UserResponse, QuestionItem } from '../types';
 import type { UserScoreSummary, RankChangeInfo, TrendInfo } from '../utils/leaderboardUtils';
 import { RankMovementIndicator } from './RankMovementIndicator';
 import { TrendIndicator } from './TrendIndicator';
 import { syncService } from '../services/syncService';
 import { workerComputeService } from '../services/workerComputeService';
 import { soundFx } from '../services/audioEffects';
-import { vibrateTap, vibrateSelection, vibrateSuccess, vibrateGrandCelebration } from '../utils/hapticUtils';
+import { vibrateTap, vibrateSelection, vibrateGrandCelebration } from '../utils/hapticUtils';
 import confetti from '../utils/confetti';
 import { useLanguage } from '../hooks/useLanguage';
 
@@ -40,6 +40,7 @@ interface AudienceRealtimeLeaderboardProps {
   onClose: () => void;
   user: UserInfo | null;
   gameState: GameState;
+  leaderboardSummary?: LeaderboardSummaryDoc | null;
   initialAllResponses?: Record<string, Record<string, UserResponse>>;
   customQuestionBank?: QuestionItem[];
   onOpenShareModal?: () => void;
@@ -48,11 +49,23 @@ interface AudienceRealtimeLeaderboardProps {
 
 type SortMetric = 'SCORE_SPEED' | 'SPEED_ONLY' | 'ACCURACY_ONLY';
 
+const getSummaryScoreForRound = (
+  entry: LeaderboardSummaryEntry,
+  roundFilter: 'ALL' | 'R1' | 'R2' | 'R3' | 'R4'
+): number => {
+  if (roundFilter === 'R1') return entry.roundScores?.round1 ?? 0;
+  if (roundFilter === 'R2') return entry.roundScores?.round2 ?? 0;
+  if (roundFilter === 'R3') return entry.roundScores?.round3 ?? 0;
+  if (roundFilter === 'R4') return entry.roundScores?.round4 ?? 0;
+  return entry.totalScore;
+};
+
 export const AudienceRealtimeLeaderboard: React.FC<AudienceRealtimeLeaderboardProps> = React.memo(({
   isOpen,
   onClose,
   user,
   gameState,
+  leaderboardSummary = null,
   initialAllResponses,
   customQuestionBank,
   onOpenShareModal,
@@ -65,12 +78,18 @@ export const AudienceRealtimeLeaderboard: React.FC<AudienceRealtimeLeaderboardPr
   const [roundFilter, setRoundFilter] = useState<'ALL' | 'R1' | 'R2' | 'R3' | 'R4'>('ALL');
   const [sortMetric, setSortMetric] = useState<SortMetric>('SCORE_SPEED');
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [isLiveSyncing, setIsLiveSyncing] = useState<boolean>(true);
   const [lastSyncTs, setLastSyncTs] = useState<number>(Date.now());
 
-  // 1. Real-time Subscription to all responses via syncService (upgrades Audience role sync on-demand while open)
+  const hasPopulatedSummary = Boolean(leaderboardSummary && leaderboardSummary.entries && leaderboardSummary.entries.length > 0);
+
+  // 1. Real-time Subscription fallback: only acquire full allResponses sync if 1-doc summary is unavailable
   useEffect(() => {
     if (!isOpen && !isEmbedded) return;
+
+    if (hasPopulatedSummary) {
+      setLastSyncTs(leaderboardSummary?.updatedAt || Date.now());
+      return;
+    }
 
     const releaseFullSync = syncService.acquireFullLeaderboardSync();
 
@@ -92,9 +111,64 @@ export const AudienceRealtimeLeaderboard: React.FC<AudienceRealtimeLeaderboardPr
       unsubscribe();
       releaseFullSync();
     };
-  }, [isOpen, isEmbedded]);
+  }, [isOpen, isEmbedded, hasPopulatedSummary, leaderboardSummary?.updatedAt]);
 
-  // 2. Compute Full Leaderboard + Rank Changes + Trends off the main thread
+  // 2. Build bundle directly from 1-doc summary when available (zero worker overhead / zero O(N) collection reads)
+  const summaryBundle = useMemo(() => {
+    if (!hasPopulatedSummary || !leaderboardSummary) return null;
+
+    const updatedAt = leaderboardSummary.updatedAt || Date.now();
+    const mapped: UserScoreSummary[] = leaderboardSummary.entries
+      .map(entry => ({
+        uid: entry.uid,
+        name: entry.name,
+        mssv: entry.mssv,
+        teamId: entry.teamId,
+        totalScore: getSummaryScoreForRound(entry, roundFilter),
+        correctAnswersCount: entry.correctAnswersCount,
+        totalAnswered: entry.totalAnswered,
+        totalLatency: Number(((entry.avgLatency || 0) * (entry.totalAnswered || 0)).toFixed(2)),
+        avgLatency: entry.avgLatency,
+        accuracyRate: entry.accuracyRate,
+        rank: entry.rank,
+        lastActiveTimestamp: updatedAt,
+        roundScores: entry.roundScores,
+        isAlive: entry.isAlive,
+        streakCount: entry.streakCount
+      }))
+      .sort((a, b) => {
+        if (b.totalScore !== a.totalScore) return b.totalScore - a.totalScore;
+        if (b.correctAnswersCount !== a.correctAnswersCount) return b.correctAnswersCount - a.correctAnswersCount;
+        return a.avgLatency - b.avgLatency;
+      })
+      .map((item, idx) => ({ ...item, rank: idx + 1 }));
+
+    const rankChangesMap = new Map<string, RankChangeInfo>();
+    const trendsMap = new Map<string, TrendInfo>();
+
+    leaderboardSummary.entries.forEach(entry => {
+      if (entry.rankDelta !== undefined || entry.prevRank !== undefined) {
+        rankChangesMap.set(entry.uid, {
+          delta: entry.rankDelta ?? null,
+          prevRank: entry.prevRank ?? null
+        });
+      }
+      if (entry.trend) {
+        trendsMap.set(entry.uid, {
+          trend: entry.trend,
+          streakCount: entry.streakCount
+        });
+      }
+    });
+
+    return {
+      rawLeaderboard: mapped,
+      rankChangesMap,
+      trendsMap
+    };
+  }, [hasPopulatedSummary, leaderboardSummary, roundFilter]);
+
+  // 2b. Compute Full Leaderboard + Rank Changes + Trends off the main thread when using raw allResponses fallback
   const [workerBundle, setWorkerBundle] = useState<{
     rawLeaderboard: UserScoreSummary[];
     rankChangesMap: Map<string, RankChangeInfo>;
@@ -106,7 +180,7 @@ export const AudienceRealtimeLeaderboard: React.FC<AudienceRealtimeLeaderboardPr
   });
 
   useEffect(() => {
-    if (!isOpen && !isEmbedded) return;
+    if ((!isOpen && !isEmbedded) || hasPopulatedSummary) return;
     if (!allResponses || Object.keys(allResponses).length === 0) {
       setWorkerBundle({
         rawLeaderboard: [],
@@ -142,9 +216,10 @@ export const AudienceRealtimeLeaderboard: React.FC<AudienceRealtimeLeaderboardPr
     return () => {
       cancelled = true;
     };
-  }, [isOpen, isEmbedded, allResponses, customQuestionBank, gameState, roundFilter]);
+  }, [isOpen, isEmbedded, hasPopulatedSummary, allResponses, customQuestionBank, gameState, roundFilter]);
 
-  const { rawLeaderboard, rankChangesMap, trendsMap } = workerBundle;
+  const activeBundle = summaryBundle || workerBundle;
+  const { rawLeaderboard, rankChangesMap, trendsMap } = activeBundle;
 
   // 3. Apply Sorting Metric (Score & Speed / Fastest Speed / Accuracy)
   const sortedLeaderboard = useMemo(() => {
@@ -237,10 +312,10 @@ export const AudienceRealtimeLeaderboard: React.FC<AudienceRealtimeLeaderboardPr
     <div className={`flex flex-col h-full w-full select-none ${isEmbedded ? '' : 'max-h-[92vh]'}`}>
       
       {/* HEADER BAR */}
-      <div className="flex items-center justify-between p-3.5 sm:p-4 bg-gradient-to-r from-[#18092e] via-[#240b3b] to-[#120524] border-b border-purple-500/30 shrink-0">
+      <div className="flex items-center justify-between p-3.5 sm:p-4 bg-[#160832] border-b border-white/15 shrink-0">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-9 h-9 rounded-[3px] bg-gradient-to-br from-amber-500/20 to-purple-600/30 border border-amber-400/40 flex items-center justify-center text-amber-300 shadow-md shrink-0">
-            <Trophy className="w-5 h-5 text-amber-300 animate-pulse" />
+          <div className="w-9 h-9 rounded-[3px] bg-[#100526] border border-amber-400/40 flex items-center justify-center text-amber-300 shadow-md shrink-0">
+            <Trophy className="w-5 h-5 text-amber-300" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2">
@@ -253,7 +328,7 @@ export const AudienceRealtimeLeaderboard: React.FC<AudienceRealtimeLeaderboardPr
               </span>
             </div>
             <p className="text-[10px] text-[#B6A6D8] font-mono flex items-center gap-1 truncate">
-              <span>Tính điểm chuẩn: Độ chính xác + Tốc độ phản xạ (⚡)</span>
+              <span>{localLanguage !== 'vi' ? 'Scoring: Accuracy + Reflex Speed' : 'Tính điểm chuẩn: Độ chính xác · Tốc độ phản xạ'}</span>
             </p>
           </div>
         </div>
@@ -267,8 +342,9 @@ export const AudienceRealtimeLeaderboard: React.FC<AudienceRealtimeLeaderboardPr
                 soundFx.playClick();
                 onOpenShareModal();
               }}
-              className="p-1.5 rounded-[2px] fluent-box-nested hover:bg-white/10 text-amber-300 border border-amber-400/30 transition cursor-pointer"
-              title="Chia sẻ thành tích"
+              className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] p-2 rounded-[2px] fluent-box-nested hover:bg-white/10 text-amber-300 border border-amber-400/30 transition cursor-pointer flex items-center justify-center"
+              title={localLanguage !== 'vi' ? 'Share achievements' : 'Chia sẻ thành tích'}
+              aria-label={localLanguage !== 'vi' ? 'Share achievements' : 'Chia sẻ thành tích'}
             >
               <Share2 className="w-4 h-4" />
             </button>
@@ -282,8 +358,9 @@ export const AudienceRealtimeLeaderboard: React.FC<AudienceRealtimeLeaderboardPr
                 soundFx.playClick();
                 onClose();
               }}
-              className="p-1.5 rounded-[2px] fluent-box-nested hover:bg-white/10 text-white/70 hover:text-white transition cursor-pointer"
-              title="Đóng bảng xếp hạng"
+              className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] p-2 rounded-[2px] fluent-box-nested hover:bg-white/10 text-white/70 hover:text-white transition cursor-pointer flex items-center justify-center"
+              title={localLanguage !== 'vi' ? 'Close leaderboard' : 'Đóng bảng xếp hạng'}
+              aria-label={localLanguage !== 'vi' ? 'Close leaderboard' : 'Đóng bảng xếp hạng'}
             >
               <X className="w-5 h-5" />
             </button>
@@ -292,7 +369,7 @@ export const AudienceRealtimeLeaderboard: React.FC<AudienceRealtimeLeaderboardPr
       </div>
 
       {/* BODY SCROLL CONTAINER */}
-      <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-4 custom-scrollbar bg-slate-950/60">
+      <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-4 custom-scrollbar bg-[#0D0420]">
         
         {/* MY PERFORMANCE SPOTLIGHT CARD */}
         {myData ? (
@@ -329,10 +406,10 @@ export const AudienceRealtimeLeaderboard: React.FC<AudienceRealtimeLeaderboardPr
 
               {/* Total Points */}
               <div className="text-right">
-                <div className="text-xl sm:text-2xl font-mono font-black text-amber-300 drop-shadow-md">
+                <div className="text-xl sm:text-2xl font-mono font-black tabular-nums text-amber-300 drop-shadow-md">
                   {myData.totalScore.toLocaleString()} <span className="text-xs text-amber-400/80 font-normal">đ</span>
                 </div>
-                <div className="text-[9px] font-mono text-emerald-400 font-bold uppercase">
+                <div className="text-[9px] font-mono tabular-nums text-emerald-400 font-bold uppercase">
                   Đúng {myData.correctAnswersCount}/{myData.totalAnswered} câu
                 </div>
               </div>
@@ -340,29 +417,29 @@ export const AudienceRealtimeLeaderboard: React.FC<AudienceRealtimeLeaderboardPr
 
             {/* Performance Chips Bar */}
             <div className="grid grid-cols-3 gap-2 pt-1 border-t border-white/10 font-mono text-center">
-              <div className="p-1.5 rounded bg-black/40 border border-white/10">
+              <div className="p-1.5 rounded-[2px] bg-[#100526] border border-white/10">
                 <div className="text-[9px] text-white/50 uppercase">Tốc độ TB</div>
-                <div className="text-xs sm:text-sm font-bold text-sky-300 flex items-center justify-center gap-1">
+                <div className="text-xs sm:text-sm font-bold tabular-nums text-sky-300 flex items-center justify-center gap-1">
                   <Zap className="w-3 h-3 text-sky-400" />
                   <span>{myData.avgLatency > 0 ? `${myData.avgLatency.toFixed(2)}s` : '--'}</span>
                 </div>
               </div>
 
-              <div className="p-1.5 rounded bg-black/40 border border-white/10">
+              <div className="p-1.5 rounded-[2px] bg-[#100526] border border-white/10">
                 <div className="text-[9px] text-white/50 uppercase">Chính xác</div>
-                <div className="text-xs sm:text-sm font-bold text-amber-300 flex items-center justify-center gap-1">
+                <div className="text-xs sm:text-sm font-bold tabular-nums text-amber-300 flex items-center justify-center gap-1">
                   <Target className="w-3 h-3 text-amber-400" />
                   <span>{Math.round(myData.accuracyRate)}%</span>
                 </div>
               </div>
 
-              <div className="p-1.5 rounded bg-black/40 border border-white/10">
+              <div className="p-1.5 rounded-[2px] bg-[#100526] border border-white/10">
                 <div className="text-[9px] text-white/50 uppercase">Hạng tiếp theo</div>
-                <div className="text-[11px] sm:text-xs font-bold text-purple-300 truncate">
+                <div className="text-[11px] sm:text-xs font-bold tabular-nums text-purple-300 truncate">
                   {gapToNextRank ? (
                     <span>-{gapToNextRank.scoreDiff}đ</span>
                   ) : (
-                    <span className="text-amber-300 font-black">TOP 1 👑</span>
+                    <span className="text-amber-300 font-black">TOP 1</span>
                   )}
                 </div>
               </div>
@@ -376,13 +453,13 @@ export const AudienceRealtimeLeaderboard: React.FC<AudienceRealtimeLeaderboardPr
 
         {/* PODIUM SHOWCASE (TOP 1, 2, 3) */}
         {sortedLeaderboard.length > 0 && (
-          <div className="p-3 sm:p-4 rounded-[4px] fluent-box border border-purple-500/30 bg-gradient-to-b from-[#1c0c32]/80 to-slate-950/90 shadow-xl space-y-3">
+          <div className="p-3 sm:p-4 rounded-[4px] fluent-box border border-white/15 bg-[#160832] shadow-xl space-y-3">
             <div className="text-[11px] font-mono text-amber-300 uppercase font-bold tracking-wider flex items-center justify-between border-b border-white/10 pb-2">
               <div className="flex items-center gap-1.5">
-                <Crown className="w-4 h-4 text-amber-400 animate-bounce" />
-                <span>Bục Vinh Quang • Top 3 Xuất Sắc Nhất</span>
+                <Crown className="w-4 h-4 text-amber-400" />
+                <span>Bục Vinh Quang · Top 3 Xuất Sắc Nhất</span>
               </div>
-              <span className="text-[10px] text-white/40 font-normal">
+              <span className="text-[10px] text-white/50 font-normal">
                 {roundFilter === 'ALL' ? 'Toàn trận' : `Vòng ${roundFilter}`}
               </span>
             </div>
@@ -554,9 +631,9 @@ export const AudienceRealtimeLeaderboard: React.FC<AudienceRealtimeLeaderboardPr
                   soundFx.playClick();
                   setRoundFilter(tab.id as any);
                 }}
-                className={`px-3 py-1.5 rounded-[2px] font-mono text-xs font-bold whitespace-nowrap transition cursor-pointer shrink-0 border ${
+                className={`min-h-[44px] sm:min-h-[34px] px-3 py-1.5 rounded-[2px] font-mono text-xs font-bold whitespace-nowrap transition cursor-pointer shrink-0 border ${
                   roundFilter === tab.id
-                    ? 'bg-gradient-to-r from-amber-500 to-purple-600 text-slate-950 border-amber-300 shadow'
+                    ? 'bg-[#F7CAC9] text-[#190839] border-[#F7CAC9] shadow'
                     : 'fluent-box-nested hover:bg-white/10 text-white/70 border-white/10'
                 }`}
               >
@@ -568,16 +645,16 @@ export const AudienceRealtimeLeaderboard: React.FC<AudienceRealtimeLeaderboardPr
           {/* Sort Metrics & Search Row */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
             {/* Sort Toggle */}
-            <div className="flex items-center gap-1 bg-black/40 p-1 rounded-[2px] border border-white/10">
+            <div className="grid grid-cols-3 sm:flex items-center gap-1 bg-[#100526] p-1 rounded-[2px] border border-white/10">
               <button
                 type="button"
                 onClick={() => {
                   vibrateSelection();
                   setSortMetric('SCORE_SPEED');
                 }}
-                className={`px-2.5 py-1 rounded-[2px] font-mono text-[10px] font-bold transition cursor-pointer ${
+                className={`min-h-[40px] sm:min-h-[32px] px-2.5 py-1 rounded-[2px] font-mono text-[10px] font-bold transition cursor-pointer flex items-center justify-center ${
                   sortMetric === 'SCORE_SPEED'
-                    ? 'bg-amber-500 text-slate-950 shadow'
+                    ? 'bg-amber-400 text-[#0D0420] shadow'
                     : 'text-white/60 hover:text-white'
                 }`}
               >
@@ -589,9 +666,9 @@ export const AudienceRealtimeLeaderboard: React.FC<AudienceRealtimeLeaderboardPr
                   vibrateSelection();
                   setSortMetric('SPEED_ONLY');
                 }}
-                className={`px-2.5 py-1 rounded-[2px] font-mono text-[10px] font-bold transition cursor-pointer flex items-center gap-1 ${
+                className={`min-h-[40px] sm:min-h-[32px] px-2.5 py-1 rounded-[2px] font-mono text-[10px] font-bold transition cursor-pointer flex items-center justify-center gap-1 ${
                   sortMetric === 'SPEED_ONLY'
-                    ? 'bg-sky-500 text-slate-950 shadow'
+                    ? 'bg-sky-400 text-[#0D0420] shadow'
                     : 'text-white/60 hover:text-white'
                 }`}
               >
@@ -604,9 +681,9 @@ export const AudienceRealtimeLeaderboard: React.FC<AudienceRealtimeLeaderboardPr
                   vibrateSelection();
                   setSortMetric('ACCURACY_ONLY');
                 }}
-                className={`px-2.5 py-1 rounded-[2px] font-mono text-[10px] font-bold transition cursor-pointer flex items-center gap-1 ${
+                className={`min-h-[40px] sm:min-h-[32px] px-2.5 py-1 rounded-[2px] font-mono text-[10px] font-bold transition cursor-pointer flex items-center justify-center gap-1 ${
                   sortMetric === 'ACCURACY_ONLY'
-                    ? 'bg-emerald-500 text-slate-950 shadow'
+                    ? 'bg-emerald-400 text-[#0D0420] shadow'
                     : 'text-white/60 hover:text-white'
                 }`}
               >
@@ -623,15 +700,16 @@ export const AudienceRealtimeLeaderboard: React.FC<AudienceRealtimeLeaderboardPr
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Tìm thí sinh / MSSV..."
-                className="w-full pl-8 pr-3 py-1.5 rounded-[2px] bg-black/40 border border-white/15 text-xs text-white placeholder-white/40 focus:border-amber-400 focus:outline-none font-mono"
+                className="w-full min-h-[44px] sm:min-h-[36px] pl-8 pr-8 py-1.5 rounded-[2px] bg-[#100526] border border-white/15 text-xs text-white placeholder-white/40 focus:border-amber-400 focus:outline-none font-mono"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-white/40 hover:text-white"
+                  aria-label="Xóa tìm kiếm"
+                  className="absolute right-1 top-1/2 -translate-y-1/2 min-w-[36px] min-h-[36px] flex items-center justify-center text-white/40 hover:text-white cursor-pointer"
                 >
-                  <X className="w-3 h-3" />
+                  <X className="w-3.5 h-3.5" />
                 </button>
               )}
             </div>
@@ -738,7 +816,7 @@ export const AudienceRealtimeLeaderboard: React.FC<AudienceRealtimeLeaderboardPr
                       </div>
 
                       {/* Total Score */}
-                      <div className="w-16 text-right">
+                      <div className="w-16 text-right tabular-nums">
                         <span className="text-xs sm:text-sm font-black font-mono text-amber-300">
                           {item.totalScore}
                         </span>
@@ -759,7 +837,7 @@ export const AudienceRealtimeLeaderboard: React.FC<AudienceRealtimeLeaderboardPr
       </div>
 
       {/* FOOTER SYNC STATUS */}
-      <div className="p-2.5 sm:p-3 bg-[#110522] border-t border-white/10 flex items-center justify-between text-[11px] font-mono text-[#B6A6D8] shrink-0">
+      <div className="p-2.5 sm:p-3 bg-[#100526] border-t border-white/10 flex items-center justify-between text-[11px] font-mono text-[#B6A6D8] shrink-0">
         <div className="flex items-center gap-2">
           <span className="relative flex h-2 w-2">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
@@ -767,8 +845,8 @@ export const AudienceRealtimeLeaderboard: React.FC<AudienceRealtimeLeaderboardPr
           </span>
           <span>Đồng bộ máy chủ NTP thời gian thực</span>
         </div>
-        <div className="text-[10px] text-white/40">
-          Tổng cộng: {sortedLeaderboard.length} khán giả
+        <div className="text-[10px] text-white/50 tabular-nums">
+          Tổng cộng: {sortedLeaderboard.length} khán giả · {new Date(lastSyncTs).toLocaleTimeString('vi-VN')}
         </div>
       </div>
 
@@ -780,8 +858,8 @@ export const AudienceRealtimeLeaderboard: React.FC<AudienceRealtimeLeaderboardPr
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 select-none animate-fadeIn">
-      <div className="fluent-box w-full max-w-2xl rounded-[4px] border border-amber-500/40 shadow-2xl overflow-hidden flex flex-col h-[90vh]">
+    <div className="fixed inset-0 z-50 bg-[#0D0420]/90 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 select-none animate-fadeIn">
+      <div className="fluent-box w-full max-w-2xl rounded-[4px] border border-amber-500/40 shadow-2xl overflow-hidden flex flex-col h-[90dvh]">
         {content}
       </div>
     </div>

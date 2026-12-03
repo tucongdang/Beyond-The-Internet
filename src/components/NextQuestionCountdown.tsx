@@ -136,4 +136,12 @@ export const NextQuestionCountdown: React.FC<NextQuestionCountdownProps> = React
       </div>
     </div>
   );
+}, (prev, next) => {
+  return (
+    prev.className === next.className &&
+    prev.compact === next.compact &&
+    prev.gameState?.next_question_wait_limit === next.gameState?.next_question_wait_limit &&
+    prev.gameState?.next_question_wait_start === next.gameState?.next_question_wait_start &&
+    prev.gameState?.next_question_wait_message === next.gameState?.next_question_wait_message
+  );
 });

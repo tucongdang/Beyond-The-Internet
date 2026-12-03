@@ -2,9 +2,46 @@
   "entities": {
     "GameState": {
       "title": "GameState",
-      "description": "Global game state.",
+      "description": "Global match transport state, active question, timer metadata, overlays, and QR telemetry.",
       "type": "object",
       "properties": {
+        "status": {
+          "type": "string",
+          "description": "Current question lifecycle state",
+          "enum": ["STANDBY", "ACTIVE", "LOCKED", "REVEAL"]
+        },
+        "round_type": {
+          "type": "string",
+          "description": "Active competition round identifier"
+        },
+        "round_name": {
+          "type": "string",
+          "description": "Display name of the active round",
+          "maxLength": 200
+        },
+        "question_id": {
+          "type": "string",
+          "description": "Active question identifier",
+          "maxLength": 128
+        },
+        "question_text": {
+          "type": "string",
+          "description": "Question prompt text",
+          "maxLength": 5000
+        },
+        "correct_key": {
+          "type": "string",
+          "description": "Correct answer key revealed after lock",
+          "maxLength": 500
+        },
+        "time_limit": {
+          "type": "number",
+          "description": "Time limit in seconds for the current question"
+        },
+        "server_start_time": {
+          "type": "number",
+          "description": "Epoch timestamp in ms when the active timer started"
+        },
         "qr_scan_count": {
           "type": "number",
           "description": "Estimated count of QR code scans and joins by audience members"
@@ -15,32 +52,50 @@
         },
         "qr_history": {
           "type": "array",
-          "description": "History of the last 5 generated QR code versions and configurations",
-          "items": {
-            "type": "object"
-          }
+          "description": "History of generated QR code versions and configurations"
+        },
+        "last_updated": {
+          "type": "number",
+          "description": "Epoch timestamp in ms of the last state update"
         }
       }
     },
     "UserResponse": {
       "title": "UserResponse",
-      "description": "A single user's response to a question",
+      "description": "A single participant's answer and confidence telemetry for a specific question.",
       "type": "object",
-      "properties": {}
+      "properties": {
+        "questionId": {
+          "type": "string",
+          "description": "Question ID answered",
+          "maxLength": 128
+        },
+        "uid": {
+          "type": "string",
+          "description": "Participant UID",
+          "maxLength": 128
+        },
+        "response": {
+          "type": "object",
+          "description": "Response payload containing choice, timestamp, and confidence multiplier"
+        }
+      },
+      "required": ["questionId", "uid", "response"]
     },
     "User": {
       "title": "User",
-      "description": "User profile for audience members and contestants",
+      "description": "User profile for audience members and contestants.",
       "type": "object",
       "properties": {
         "uid": {
           "type": "string",
-          "description": "Unique identifier of the user"
+          "description": "Unique identifier of the user",
+          "maxLength": 128
         },
         "name": {
           "type": "string",
           "description": "Display name of the user",
-          "maxLength": 100
+          "maxLength": 120
         },
         "mssv": {
           "type": "string",
@@ -49,27 +104,33 @@
         },
         "gender": {
           "type": "string",
-          "description": "Gender code"
+          "description": "Gender code",
+          "maxLength": 20
         },
         "birthYear": {
           "type": "string",
-          "description": "Birth year"
+          "description": "Birth year",
+          "maxLength": 10
         },
         "anonymizedUid": {
           "type": "string",
-          "description": "12-digit anonymized UID"
+          "description": "12-digit anonymized UID",
+          "maxLength": 32
         },
         "teamId": {
           "type": "string",
-          "description": "Assigned team identifier"
+          "description": "Assigned team identifier",
+          "maxLength": 64
         },
         "teamName": {
           "type": "string",
-          "description": "Assigned team name"
+          "description": "Assigned team name",
+          "maxLength": 120
         },
         "email": {
           "type": "string",
-          "description": "Optional email address"
+          "description": "Optional email address",
+          "maxLength": 160
         },
         "emailVerified": {
           "type": "boolean",
@@ -89,44 +150,156 @@
     },
     "Presence": {
       "title": "Presence",
-      "description": "User presence information",
+      "description": "Live participant presence heartbeat.",
       "type": "object",
-      "properties": {}
+      "properties": {
+        "online": {
+          "type": "boolean",
+          "description": "Whether the participant is currently online"
+        },
+        "last_active": {
+          "type": "number",
+          "description": "Epoch timestamp in ms of last heartbeat"
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name",
+          "maxLength": 120
+        },
+        "mssv": {
+          "type": "string",
+          "description": "Student ID",
+          "maxLength": 50
+        }
+      },
+      "required": ["online", "last_active"]
+    },
+    "QrScanEvent": {
+      "title": "QrScanEvent",
+      "description": "QR join telemetry event recorded when audience scans arena QR.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "timestamp": {
+          "type": "number"
+        },
+        "source": {
+          "type": "string",
+          "maxLength": 100
+        }
+      },
+      "required": ["timestamp"]
+    },
+    "NotificationMessage": {
+      "title": "NotificationMessage",
+      "description": "Targeted, global broadcast, or fallback prediction/vote message.",
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "timestamp": {
+          "type": "number"
+        },
+        "read": {
+          "type": "boolean"
+        }
+      }
+    },
+    "CheerEvent": {
+      "title": "CheerEvent",
+      "description": "Batched live cheering burst sent by audience.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "mssv": {
+          "type": "string",
+          "maxLength": 50
+        },
+        "count": {
+          "type": "number"
+        },
+        "combo": {
+          "type": "number"
+        },
+        "timestamp": {
+          "type": "number"
+        }
+      },
+      "required": ["uid", "count", "timestamp"]
+    },
+    "GameCheerSummary": {
+      "title": "GameCheerSummary",
+      "description": "Cumulative global cheer counter.",
+      "type": "object",
+      "properties": {
+        "totalCheers": {
+          "type": "number"
+        },
+        "lastUpdated": {
+          "type": "number"
+        }
+      },
+      "required": ["totalCheers", "lastUpdated"]
     },
     "AudienceShout": {
       "title": "AudienceShout",
-      "description": "Real-time limited-char audience shout message appearing in live marquee",
+      "description": "Real-time limited-char audience shout message appearing in live marquee.",
       "type": "object",
       "properties": {
         "uid": {
           "type": "string",
-          "description": "User ID of sender"
+          "description": "User ID of sender",
+          "maxLength": 128
         },
         "sender_name": {
           "type": "string",
           "description": "Display name of sender",
-          "maxLength": 50
+          "maxLength": 80
         },
         "sender_mssv": {
           "type": "string",
-          "description": "Optional MSSV of sender"
+          "description": "Optional MSSV of sender",
+          "maxLength": 50
         },
         "sender_avatar": {
           "type": "string",
-          "description": "Avatar seed"
+          "description": "Avatar seed",
+          "maxLength": 120
         },
         "text": {
           "type": "string",
-          "description": "Shout message text limited to 80 chars",
-          "maxLength": 80
+          "description": "Shout message text",
+          "maxLength": 160
         },
         "emoji": {
           "type": "string",
-          "description": "Optional emoji badge"
+          "description": "Optional emoji badge",
+          "maxLength": 16
         },
         "color": {
           "type": "string",
-          "description": "Color theme for the badge"
+          "description": "Color theme for the badge",
+          "maxLength": 40
         },
         "timestamp": {
           "type": "number",
@@ -134,7 +307,8 @@
         },
         "timestamp_iso": {
           "type": "string",
-          "description": "ISO timestamp string"
+          "description": "ISO timestamp string",
+          "maxLength": 64
         },
         "likes": {
           "type": "number",
@@ -150,52 +324,263 @@
         },
         "status": {
           "type": "string",
-          "description": "Active or hidden status"
+          "description": "Active or hidden status",
+          "enum": ["ACTIVE", "HIDDEN", "FLAGGED", "PENDING"]
         }
       },
       "required": ["uid", "sender_name", "text", "timestamp"]
     },
-    "ContestantPrediction": {
-      "title": "ContestantPrediction",
-      "description": "Audience member pre-match or live prediction for a contestant",
+    "AudienceQA": {
+      "title": "AudienceQA",
+      "description": "Audience submitted Q&A question with upvote tracking.",
       "type": "object",
       "properties": {
-        "uid": { "type": "string" },
-        "contestantId": { "type": "string" },
-        "timestamp": { "type": "number" }
-      }
+        "id": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "author_name": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "author_mssv": {
+          "type": "string",
+          "maxLength": 50
+        },
+        "is_anonymous": {
+          "type": "boolean"
+        },
+        "question_text": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "status": {
+          "type": "string",
+          "enum": ["PENDING", "APPROVED", "FEATURED", "ANSWERED", "HIDDEN", "REJECTED"]
+        },
+        "upvotes": {
+          "type": "number"
+        },
+        "upvoted_uids": {
+          "type": "array"
+        },
+        "created_at": {
+          "type": "number"
+        },
+        "admin_notes": {
+          "type": "string",
+          "maxLength": 500
+        }
+      },
+      "required": ["id", "uid", "question_text", "created_at"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Immutable operational and research telemetry audit record.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "timestamp": {
+          "type": "number"
+        }
+      },
+      "required": ["type", "title", "timestamp"]
+    },
+    "QuestionLike": {
+      "title": "QuestionLike",
+      "description": "Per-question upvote tally isolated from game_state.",
+      "type": "object",
+      "properties": {
+        "question_id": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "count": {
+          "type": "number"
+        },
+        "uids": {
+          "type": "array"
+        },
+        "last_updated": {
+          "type": "number"
+        }
+      },
+      "required": ["question_id", "count", "uids"]
+    },
+    "ContestantPrediction": {
+      "title": "ContestantPrediction",
+      "description": "Audience member pre-match or live prediction for a contestant.",
+      "type": "object",
+      "properties": {
+        "questionId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "contestantId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "timestamp": {
+          "type": "number"
+        }
+      },
+      "required": ["questionId", "uid", "contestantId", "timestamp"]
     },
     "ChampionVote": {
       "title": "ChampionVote",
-      "description": "Audience member vote for match champion",
+      "description": "Audience member vote for match champion.",
       "type": "object",
       "properties": {
-        "uid": { "type": "string" },
-        "candidateId": { "type": "string" },
-        "timestamp": { "type": "number" }
+        "uid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "contestantId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "timestamp": {
+          "type": "number"
+        }
+      },
+      "required": ["uid", "contestantId"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Server-managed technical team admin account metadata (locked from client writes).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "role": {
+          "type": "string",
+          "enum": ["SUPER_ADMIN", "OPERATOR"]
+        }
       }
+    },
+    "LeaderboardSummary": {
+      "title": "LeaderboardSummary",
+      "description": "Pre-aggregated single-document leaderboard snapshot published by Admin/Stage for 500+ audience devices.",
+      "type": "object",
+      "properties": {
+        "questionId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "roundFilter": {
+          "type": "string",
+          "enum": ["ALL", "R1", "R2", "R3", "R4"]
+        },
+        "totalPlayers": {
+          "type": "number"
+        },
+        "totalSubmissions": {
+          "type": "number"
+        },
+        "survivorsCount": {
+          "type": "number"
+        },
+        "survivalRate": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "number"
+        },
+        "entries": {
+          "type": "array"
+        },
+        "teamScores": {
+          "type": "array"
+        }
+      },
+      "required": ["questionId", "roundFilter", "totalPlayers", "totalSubmissions", "updatedAt", "entries"]
     }
   },
   "firestore": {
     "/game_state/current": {
       "schema": { "$ref": "#/entities/GameState" },
-      "description": "The global game state"
+      "description": "The authoritative global match state"
     },
-    "/responses/{uid}": {
+    "/leaderboard_summary/{docId}": {
+      "schema": { "$ref": "#/entities/LeaderboardSummary" },
+      "description": "Compact aggregated leaderboard snapshot ('current') read by 500+ audience clients"
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "User profiles for audience members and contestants"
+    },
+    "/responses/{responseId}": {
       "schema": { "$ref": "#/entities/UserResponse" },
-      "description": "User responses"
+      "description": "Participant live quiz answers keyed by questionId_uid"
     },
-    "/presence/{uid}": {
+    "/presence/{userId}": {
       "schema": { "$ref": "#/entities/Presence" },
-      "description": "User presence"
+      "description": "Participant presence heartbeats"
+    },
+    "/qr_scans/{scanId}": {
+      "schema": { "$ref": "#/entities/QrScanEvent" },
+      "description": "QR code scan analytics events"
+    },
+    "/notifications/{channel}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/NotificationMessage" },
+      "description": "Targeted user notifications, global broadcasts, and fallback prediction/vote messages"
+    },
+    "/cheer_events/{eventId}": {
+      "schema": { "$ref": "#/entities/CheerEvent" },
+      "description": "Batched live cheering bursts"
+    },
+    "/game_cheer/summary": {
+      "schema": { "$ref": "#/entities/GameCheerSummary" },
+      "description": "Cumulative global cheer summary counter"
     },
     "/shouts/{shoutId}": {
       "schema": { "$ref": "#/entities/AudienceShout" },
       "description": "Real-time audience shout messages for marquee ticker"
     },
-    "/users/{userId}": {
-      "schema": { "$ref": "#/entities/User" },
-      "description": "User profiles for audience members and contestants"
+    "/audience_qa/{qaId}": {
+      "schema": { "$ref": "#/entities/AudienceQA" },
+      "description": "Audience Q&A submissions and upvotes"
+    },
+    "/activity_logs/{logId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Immutable operational and research audit logs"
+    },
+    "/question_likes/{questionId}": {
+      "schema": { "$ref": "#/entities/QuestionLike" },
+      "description": "Per-question upvote tally documents"
+    },
+    "/admin_users/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Locked technical admin registry"
     },
     "/contestant_predictions/{predictionId}": {
       "schema": { "$ref": "#/entities/ContestantPrediction" },

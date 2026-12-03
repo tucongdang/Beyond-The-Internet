@@ -24,15 +24,17 @@ export const RotatingSplitBackground: React.FC<RotatingSplitBackgroundProps> = (
 
   // Check for URL param ?splitDebug=1
   const [isDebug, setIsDebug] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    const params = new URLSearchParams(window.location.search);
+    if (typeof window === 'undefined' || !window.location) return false;
+    const search = window.location.search || '';
+    const params = new URLSearchParams(search);
     return params.get('splitDebug') === '1';
   });
 
   useEffect(() => {
     const checkDebugParam = () => {
-      if (typeof window !== 'undefined') {
-        const params = new URLSearchParams(window.location.search);
+      if (typeof window !== 'undefined' && window.location) {
+        const search = window.location.search || '';
+        const params = new URLSearchParams(search);
         setIsDebug(params.get('splitDebug') === '1');
       }
     };

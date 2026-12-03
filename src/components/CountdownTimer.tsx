@@ -4,6 +4,7 @@ import { useLanguage } from '../hooks/useLanguage';
 import { interpolateTimerColor } from '../utils/colorUtils';
 import { syncService } from '../services/syncService';
 import { GameState } from '../types';
+import { vibrateCountdown, vibrateCountdownCritical } from '../utils/hapticUtils';
 
 export interface SlantedCountdownBarProps {
   progressPercent: number;
@@ -270,6 +271,8 @@ export interface CountdownTimerProps {
   onTimeUp?: () => void;
   /** Whether to show visual urgent pulses */
   showUrgentAnimations?: boolean;
+  /** Whether Broadcast Studio Stage-Focus high-contrast mode is active */
+  isStageFocus?: boolean;
   /** Custom children or action badges to render in full variant */
   children?: React.ReactNode;
 }
@@ -287,6 +290,7 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = React.memo(({
   className = '',
   onTimeUp,
   showUrgentAnimations = true,
+  isStageFocus = false,
   children
 }) => {
   const { localLanguage } = useLanguage();
@@ -362,8 +366,16 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = React.memo(({
     if (prevSecondsRef.current > 0 && currentSeconds === 0 && onTimeUp) {
       onTimeUp();
     }
+    // Haptic touch pulse on mobile in final 5 seconds if not yet answered
+    if (showUrgentAnimations && !isPaused && !hasAnswered && currentSeconds !== prevSecondsRef.current) {
+      if (currentSeconds > 0 && currentSeconds <= 3) {
+        vibrateCountdownCritical();
+      } else if (currentSeconds > 0 && currentSeconds <= 5) {
+        vibrateCountdown();
+      }
+    }
     prevSecondsRef.current = currentSeconds;
-  }, [currentSeconds, onTimeUp]);
+  }, [currentSeconds, onTimeUp, showUrgentAnimations, isPaused, hasAnswered]);
 
   const progressPercent = Math.max(0, Math.min(100, (currentSeconds / effectiveTotal) * 100));
   const isUrgent = showUrgentAnimations && !isPaused && currentSeconds <= 5 && currentSeconds > 0;
@@ -382,8 +394,8 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = React.memo(({
     if (hasAnswered) {
       return isCritical
         ? isVi
-          ? 'Đã chốt đáp án • Chờ mở kết quả!'
-          : 'Locked in • Results coming up!'
+          ? 'Đã chốt đáp án · Chờ mở kết quả!'
+          : 'Locked in · Results coming up!'
         : isVi
         ? 'Đã ghi nhận đáp án của bạn!'
         : 'Your answer is locked in!';
@@ -535,8 +547,16 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = React.memo(({
       className={`w-full space-y-2.5 select-none ${className}`}
     >
       <div
-        className={`flex items-center justify-between gap-3 p-3 sm:p-3.5 rounded-[3px] border transition-all duration-300 ${
-          isCritical
+        className={`flex items-center justify-between gap-2.5 sm:gap-3 p-2.5 sm:p-3.5 rounded-[3px] border transition-all duration-300 ${
+          isStageFocus
+            ? isCritical
+              ? 'bg-[#14040A] border-rose-500 text-white'
+              : isUrgent
+              ? 'bg-[#140E02] border-amber-400 text-white'
+              : hasAnswered
+              ? 'bg-[#04120C] border-emerald-400/70 text-white'
+              : 'bg-[#06040C] border-white/25 text-white'
+            : isCritical
             ? 'bg-gradient-to-r from-rose-950/85 via-[#240b2c]/90 to-rose-950/85 border-rose-500/80 shadow-[0_0_25px_rgba(244,63,94,0.3)]'
             : isUrgent
             ? 'bg-gradient-to-r from-amber-950/75 via-[#1f0d38]/90 to-amber-950/75 border-amber-400/70 shadow-[0_0_20px_rgba(245,158,11,0.2)]'
@@ -545,26 +565,33 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = React.memo(({
             : 'bg-[#190839]/80 border-white/15 shadow-md'
         }`}
       >
-        {/* Left: Category, Round Badges & Dynamic Excitement Callout */}
-        <div className="flex flex-col gap-1.5 min-w-0 flex-1">
-          <div className="flex items-center gap-2 flex-wrap min-w-0">
+        {/* Left: Broadcast Unboxed Metadata & Dynamic Excitement Callout */}
+        <div className="flex flex-col gap-1 min-w-0 flex-1">
+          <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap min-w-0 text-[11px] sm:text-xs font-mono uppercase tracking-wider">
             {gameState?.event_schedule?.match_name && (
-              <span className="px-2.5 py-0.5 rounded-[2px] text-[10.5px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30 truncate flex items-center gap-1 shadow-sm">
-                <span>{gameState.event_schedule.match_name}</span>
+              <span className="font-bold text-amber-300 truncate max-w-[14rem] sm:max-w-xs">
+                {gameState.event_schedule.match_name}
               </span>
             )}
 
+            {gameState?.event_schedule?.match_name && (label || gameState?.category || gameState?.round_name) && (
+              <span className="text-white/30" aria-hidden="true">·</span>
+            )}
+
             {(label || gameState?.category || gameState?.round_name) && (
-              <span className="px-2.5 py-0.5 rounded-[2px] text-xs font-bold uppercase tracking-wider bg-[#F7CAC9]/20 text-[#FCEEEC] border border-[#F7CAC9]/40 truncate">
+              <span className={`font-extrabold truncate ${isStageFocus ? 'text-white' : 'text-[#FCEEEC]'}`}>
                 {label || gameState?.category || gameState?.round_name}
               </span>
             )}
 
             {isTTRound && (
-              <span className="px-2.5 py-0.5 rounded-[2px] text-[11px] font-black uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/40 flex items-center gap-1 shrink-0">
-                <Flame className="w-3 h-3 animate-pulse text-amber-400" />
-                {isVi ? 'Tăng Tốc' : 'Speed Round'}
-              </span>
+              <>
+                <span className="text-white/30" aria-hidden="true">·</span>
+                <span className="font-black text-amber-300 inline-flex items-center gap-1 shrink-0">
+                  <Flame className="w-3 h-3 text-amber-400" />
+                  {isVi ? 'Tăng Tốc' : 'Speed'}
+                </span>
+              </>
             )}
 
             {children}
@@ -647,5 +674,39 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = React.memo(({
         className="mb-1"
       />
     </div>
+  );
+}, (prev, next) => {
+  if (
+    prev.timeLeft !== next.timeLeft ||
+    prev.totalTime !== next.totalTime ||
+    prev.variant !== next.variant ||
+    prev.isTTRound !== next.isTTRound ||
+    prev.isPaused !== next.isPaused ||
+    prev.hasAnswered !== next.hasAnswered ||
+    prev.label !== next.label ||
+    prev.subLabel !== next.subLabel ||
+    prev.className !== next.className ||
+    prev.onTimeUp !== next.onTimeUp ||
+    prev.showUrgentAnimations !== next.showUrgentAnimations ||
+    prev.isStageFocus !== next.isStageFocus ||
+    prev.children !== next.children
+  ) {
+    return false;
+  }
+  const pg = prev.gameState;
+  const ng = next.gameState;
+  if (pg === ng) return true;
+  if (!pg || !ng) return false;
+  return (
+    pg.status === ng.status &&
+    pg.server_start_time === ng.server_start_time &&
+    pg.time_limit === ng.time_limit &&
+    pg.is_timer_paused === ng.is_timer_paused &&
+    pg.paused_remaining_seconds === ng.paused_remaining_seconds &&
+    pg.round_type === ng.round_type &&
+    pg.round_name === ng.round_name &&
+    pg.question_id === ng.question_id &&
+    pg.category === ng.category &&
+    pg.event_schedule?.match_name === ng.event_schedule?.match_name
   );
 });

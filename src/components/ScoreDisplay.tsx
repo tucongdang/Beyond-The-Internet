@@ -1,6 +1,6 @@
 import React, { useMemo, useState, useEffect, useRef } from 'react';
-import { GameState, SurvivalStats, UserInfo, UserResponse } from '../types';
-import { Trophy, Zap, Shield, Target, Flame, Star, ChevronDown, ChevronUp, Contrast, Sun, SunMedium, History, Sparkles, Info } from 'lucide-react';
+import { GameState, LeaderboardSummaryDoc, SurvivalStats, UserInfo, UserResponse } from '../types';
+import { Trophy, Zap, Shield, Target, Flame, Star, ChevronDown, Contrast, Sun, SunMedium, History, Sparkles, Info, Focus } from 'lucide-react';
 import { t } from '../utils/i18n';
 import { workerComputeService, type AudienceStatsWorkerResult } from '../services/workerComputeService';
 import { vibrateTap } from '../utils/hapticUtils';
@@ -20,9 +20,12 @@ interface ScoreDisplayProps {
   user: UserInfo | null;
   allResponses: Record<string, Record<string, UserResponse>>;
   gameState: GameState;
+  leaderboardSummary?: LeaderboardSummaryDoc | null;
   className?: string;
   isHighContrast?: boolean;
   onToggleHighContrast?: () => void;
+  isStageFocus?: boolean;
+  onToggleStageFocus?: () => void;
   isWakeLockLocked?: boolean;
   isWakeLockSupported?: boolean;
   onToggleWakeLock?: () => void;
@@ -70,9 +73,12 @@ export const ScoreDisplay: React.FC<ScoreDisplayProps> = React.memo(({
   user,
   allResponses,
   gameState,
+  leaderboardSummary = null,
   className = '',
   isHighContrast = false,
   onToggleHighContrast,
+  isStageFocus = false,
+  onToggleStageFocus,
   isWakeLockLocked = false,
   isWakeLockSupported = true,
   onToggleWakeLock,
@@ -96,6 +102,19 @@ export const ScoreDisplay: React.FC<ScoreDisplayProps> = React.memo(({
 
   const [workerStats, setWorkerStats] = useState<AudienceStatsWorkerResult | null>(null);
 
+  const scoringGameState = useMemo(() => ({
+    ...gameState,
+  }), [
+    gameState.question_id,
+    gameState.status,
+    gameState.correct_key,
+    gameState.vcnv_risk_status,
+    gameState.vcnv_status,
+    gameState.vcnv_risk_branch,
+    gameState.vcnv_keyword,
+    gameState.vcnv_risk_answer,
+  ]);
+
   useEffect(() => {
     if (!user?.uid || !allResponses) {
       setWorkerStats(null);
@@ -109,7 +128,7 @@ export const ScoreDisplay: React.FC<ScoreDisplayProps> = React.memo(({
         allResponses,
         uid: user.uid,
         mssv: user.mssv,
-        gameState,
+        gameState: scoringGameState,
         includeLeaderboard: hasResponses
       })
       .then(result => {
@@ -124,23 +143,90 @@ export const ScoreDisplay: React.FC<ScoreDisplayProps> = React.memo(({
     return () => {
       cancelled = true;
     };
-  }, [allResponses, user?.uid, user?.mssv, gameState]);
+  }, [allResponses, user?.uid, user?.mssv, scoringGameState]);
 
-  const stats = workerStats;
-  const survivalStats: SurvivalStats = workerStats?.survivalStats || {
-    survivorsCount: 0,
-    totalContestants: 0,
-    isUserAlive: true,
-    survivalRate: 100
-  };
+  const matchedSummaryEntry = useMemo(() => {
+    if (!leaderboardSummary?.entries?.length || !user) return null;
+    return (
+      leaderboardSummary.entries.find(
+        e =>
+          (user.uid && e.uid === user.uid) ||
+          (user.mssv && e.mssv && e.mssv.toLowerCase() === user.mssv.toLowerCase())
+      ) || null
+    );
+  }, [leaderboardSummary, user?.uid, user?.mssv]);
 
+  const stats = useMemo(() => {
+    if (!workerStats && !matchedSummaryEntry) return null;
 
+    const base: AudienceStatsWorkerResult = workerStats || {
+      totalScore: 0,
+      rank: 1,
+      totalPlayers: 0,
+      accuracyRate: 0,
+      correctCount: 0,
+      totalAnswered: 0,
+      avgLatency: 0,
+      history: [],
+      scoreBreakdown: { round1: 0, round2: 0, round3: 0, round4: 0 },
+      survivalStats: {
+        survivorsCount: 0,
+        totalContestants: 0,
+        isUserAlive: true,
+        survivalRate: 100
+      }
+    };
+
+    if (!leaderboardSummary) return base;
+
+    const shouldUseSummaryScores = Boolean(
+      matchedSummaryEntry &&
+        (base.totalAnswered === 0 || matchedSummaryEntry.totalScore > base.totalScore)
+    );
+
+    const nextTotalPlayers = Math.max(base.totalPlayers || 0, leaderboardSummary.totalPlayers || 0);
+    const nextRank = matchedSummaryEntry ? matchedSummaryEntry.rank : base.rank;
+
+    return {
+      ...base,
+      totalScore: shouldUseSummaryScores && matchedSummaryEntry ? matchedSummaryEntry.totalScore : base.totalScore,
+      accuracyRate: shouldUseSummaryScores && matchedSummaryEntry ? matchedSummaryEntry.accuracyRate : base.accuracyRate,
+      correctCount: shouldUseSummaryScores && matchedSummaryEntry ? matchedSummaryEntry.correctAnswersCount : base.correctCount,
+      totalAnswered: shouldUseSummaryScores && matchedSummaryEntry ? matchedSummaryEntry.totalAnswered : base.totalAnswered,
+      avgLatency: shouldUseSummaryScores && matchedSummaryEntry ? matchedSummaryEntry.avgLatency : base.avgLatency,
+      scoreBreakdown:
+        shouldUseSummaryScores && matchedSummaryEntry?.roundScores
+          ? matchedSummaryEntry.roundScores
+          : base.scoreBreakdown,
+      rank: nextRank,
+      totalPlayers: nextTotalPlayers
+    };
+  }, [workerStats, leaderboardSummary, matchedSummaryEntry]);
+
+  const survivalStats: SurvivalStats = useMemo(() => {
+    const base: SurvivalStats = workerStats?.survivalStats || {
+      survivorsCount: 0,
+      totalContestants: 0,
+      isUserAlive: true,
+      survivalRate: 100
+    };
+    if (
+      leaderboardSummary &&
+      ((leaderboardSummary.totalContestants ?? 0) > base.totalContestants ||
+        leaderboardSummary.totalPlayers > base.totalContestants)
+    ) {
+      return {
+        survivorsCount: leaderboardSummary.survivorsCount ?? base.survivorsCount,
+        totalContestants: leaderboardSummary.totalContestants || leaderboardSummary.totalPlayers,
+        isUserAlive: matchedSummaryEntry?.isAlive ?? base.isUserAlive,
+        survivalRate: leaderboardSummary.survivalRate ?? base.survivalRate
+      };
+    }
+    return base;
+  }, [workerStats?.survivalStats, leaderboardSummary, matchedSummaryEntry]);
 
   useEffect(() => {
     if (stats && stats.totalScore !== prevScoreRef.current) {
-      // First load behavior: jump straight to score if prevScore is 0 and we haven't rendered yet
-      // Actually counting up from 0 on first load is a fun effect!
-      
       const endScore = stats.totalScore;
       
       if (endScore > prevScoreRef.current && prevScoreRef.current > 0) {
@@ -155,20 +241,25 @@ export const ScoreDisplay: React.FC<ScoreDisplayProps> = React.memo(({
       const start = prevScoreRef.current;
       const end = endScore;
       const duration = 1000;
-      const startTime = performance.now();
+      const startTime = typeof performance !== 'undefined' ? performance.now() : Date.now();
+      const raf = typeof requestAnimationFrame !== 'undefined' ? requestAnimationFrame : null;
       
-      const updateCounter = (currentTime: number) => {
-        const elapsed = currentTime - startTime;
-        if (elapsed < duration) {
-           const progress = elapsed / duration;
-           const easeOut = 1 - Math.pow(1 - progress, 3);
-           setDisplayScore(Math.round(start + (end - start) * easeOut));
-           requestAnimationFrame(updateCounter);
-        } else {
-           setDisplayScore(end);
-        }
-      };
-      requestAnimationFrame(updateCounter);
+      if (!raf) {
+        setDisplayScore(end);
+      } else {
+        const updateCounter = (currentTime: number) => {
+          const elapsed = currentTime - startTime;
+          if (elapsed < duration) {
+             const progress = elapsed / duration;
+             const easeOut = 1 - Math.pow(1 - progress, 3);
+             setDisplayScore(Math.round(start + (end - start) * easeOut));
+             raf(updateCounter);
+          } else {
+             setDisplayScore(end);
+          }
+        };
+        raf(updateCounter);
+      }
       
       prevScoreRef.current = endScore;
     }
@@ -176,10 +267,11 @@ export const ScoreDisplay: React.FC<ScoreDisplayProps> = React.memo(({
 
   if (!stats) return null;
 
+  const isEn = localLanguage !== 'vi';
 
   return (
-    <div id="bti-score-display" className={`fluent-box bg-[#190839]/95 backdrop-blur-xl border-b border-white/12 text-[#F5EFF9] sticky top-0 z-30 shadow-xl overflow-visible scrollbar-none ${className}`}>
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 py-1.5 sm:py-2">
+    <div id="bti-score-display" className={`fluent-box ${isStageFocus ? 'bg-black border-b border-white/25' : 'bg-[#0D0420]/95 sm:bg-[#160832]/95 border-b border-white/15'} text-[#F5EFF9] sticky top-0 z-30 overflow-visible scrollbar-none ${className}`}>
+      <div className={`max-w-7xl 2xl:max-w-[104rem] mx-auto px-2.5 sm:px-6 ${isStageFocus ? 'py-0.5 sm:py-1' : 'py-1 sm:py-1.5'}`}>
         <div className="flex items-center justify-between gap-2 select-none">
           <button
             type="button"
@@ -189,16 +281,16 @@ export const ScoreDisplay: React.FC<ScoreDisplayProps> = React.memo(({
               setIsExpanded(!isExpanded);
             }}
             aria-expanded={isExpanded}
-            aria-label={isExpanded ? 'Thu gọn chi tiết điểm số' : 'Mở rộng chi tiết điểm số'}
-            className="relative group flex items-center gap-2.5 sm:gap-3 text-left cursor-pointer active:opacity-80 rounded-[2px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F7CAC9]"
+            aria-label={isExpanded ? (isEn ? 'Collapse score details' : 'Thu gọn chi tiết điểm số') : (isEn ? 'Expand score details' : 'Mở rộng chi tiết điểm số')}
+            className="relative group flex items-center gap-2 sm:gap-3 text-left cursor-pointer active:opacity-80 rounded-[2px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F7CAC9]"
           >
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-[2px] bg-[#190839] border border-[#F7CAC9]/45 text-[#F7CAC9] flex items-center justify-center font-bold shadow-sm shrink-0">
+            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-[2px] bg-[#190839] border border-[#F7CAC9]/40 text-[#F7CAC9] flex items-center justify-center font-bold shrink-0">
               <Trophy className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div>
               <span className="text-[9px] sm:text-[10px] font-mono uppercase tracking-widest text-white/60 font-bold block leading-tight">{t("view_score_total", localLanguage)}</span>
               <div className="flex items-baseline gap-1.5 relative">
-                <span className="text-lg sm:text-2xl font-black font-mono tabular-nums text-[#F5EFF9] tracking-tight leading-none relative">
+                <span className="text-base sm:text-2xl font-black font-mono tabular-nums text-[#F5EFF9] tracking-tight leading-none relative">
                   {displayScore.toLocaleString('vi-VN')}
                   {popups.map(p => (
                     <span 
@@ -213,8 +305,8 @@ export const ScoreDisplay: React.FC<ScoreDisplayProps> = React.memo(({
               </div>
             </div>
 
-            {/* Hover Tooltip / Popover */}
-            <div className="absolute top-full left-0 mt-3 w-52 fluent-box-nested border border-white/10 rounded-[2px] shadow-2xl p-3 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 pointer-events-none origin-top">
+            {/* Hover Tooltip / Popover (Desktop) */}
+            <div className="hidden sm:block absolute top-full left-0 mt-3 w-52 fluent-box-nested border border-white/10 rounded-[2px] shadow-2xl p-3 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 pointer-events-none origin-top">
               <div className="space-y-1.5">
                 <div className="text-[9px] text-slate-400 font-mono uppercase tracking-wider border-b border-white/10 pb-1.5 mb-2">{t("view_score_per_round", localLanguage)}</div>
                 {ROUND_DETAILS.map(round => {
@@ -233,8 +325,33 @@ export const ScoreDisplay: React.FC<ScoreDisplayProps> = React.memo(({
             </div>
           </button>
 
-          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-            {onOpenRulesModal && (
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+            {onToggleStageFocus && (
+              <button
+                type="button"
+                id="btn-audience-stage-focus-toggle"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  soundFx.playClick();
+                  vibrateTap();
+                  onToggleStageFocus();
+                }}
+                aria-pressed={isStageFocus}
+                aria-label={isEn ? 'Toggle Stage-Focus high-contrast broadcast mode (V)' : 'Bật/Tắt chế độ Stage-Focus tương phản cao (V)'}
+                title={isEn ? 'Broadcast Stage-Focus Mode (V)' : 'Chế độ Stage-Focus Studio (Phím V)'}
+                className={`flex items-center justify-center gap-1.5 min-w-[44px] min-h-[44px] sm:min-h-[34px] px-2 sm:px-2.5 py-1 rounded-[2px] border text-xs font-mono font-bold transition cursor-pointer whitespace-nowrap shrink-0 ${
+                  isStageFocus
+                    ? 'bg-[#F7CAC9] text-[#0D0420] border-white font-black'
+                    : 'bg-white/[0.04] hover:bg-white/15 text-[#FCEEEC] border-white/15'
+                }`}
+              >
+                <Focus className={`w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0 ${isStageFocus ? 'text-[#0D0420]' : 'text-[#F7CAC9]'}`} />
+                <span className="hidden sm:inline text-[11px]">Stage-Focus</span>
+              </button>
+            )}
+
+            {/* Desktop Secondary Quick Controls (tucked cleanly into expanded drawer on < sm to keep sticky cap slim) */}
+            {onOpenRulesModal && !isStageFocus && (
               <button
                 type="button"
                 id="btn-audience-game-rules-info"
@@ -244,16 +361,15 @@ export const ScoreDisplay: React.FC<ScoreDisplayProps> = React.memo(({
                   vibrateTap();
                   onOpenRulesModal();
                 }}
-                aria-label={localLanguage !== 'vi' ? 'Game Rules Guide' : 'Xem Cẩm Nang Luật Chơi'}
-                title={localLanguage !== 'vi' ? 'BTI 2027 Game Rules' : 'Cẩm Nang Luật Chơi BTI 2027'}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-[2px] border text-xs font-mono font-bold transition hover-effect cursor-pointer fluent-box-nested hover:bg-white/15 text-[#F7CAC9] border-[#F7CAC9]/35 whitespace-nowrap shrink-0"
+                aria-label={isEn ? 'Game Rules Guide' : 'Xem Cẩm Nang Luật Chơi'}
+                title={isEn ? 'BTI 2027 Game Rules' : 'Cẩm Nang Luật Chơi BTI 2027'}
+                className="hidden sm:flex items-center justify-center gap-1.5 min-h-[34px] px-2.5 py-1 rounded-[2px] border text-xs font-mono font-bold transition cursor-pointer bg-white/[0.04] hover:bg-white/15 text-[#F7CAC9] border-[#F7CAC9]/30 whitespace-nowrap shrink-0"
               >
                 <Info className="w-3.5 h-3.5 text-[#F7CAC9] shrink-0" />
-                <span className="hidden sm:inline text-[11px]">
-                  {localLanguage !== 'vi' ? 'Rules' : 'Luật Chơi'}
-                </span>
+                <span className="text-[11px]">{isEn ? 'Rules' : 'Luật Chơi'}</span>
               </button>
             )}
+
             {isWakeLockSupported !== false && onToggleWakeLock && (
               <button
                 type="button"
@@ -264,31 +380,30 @@ export const ScoreDisplay: React.FC<ScoreDisplayProps> = React.memo(({
                   onToggleWakeLock();
                 }}
                 aria-label={isWakeLockLocked ? t("view_score_wake_on", localLanguage) : t("view_score_wake_off", localLanguage)}
-                className={`flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-[2px] border text-xs font-mono font-bold transition hover-effect cursor-pointer ${
+                className={`hidden sm:flex items-center justify-center gap-1.5 min-h-[34px] px-2.5 py-1 rounded-[2px] border text-xs font-mono font-bold transition cursor-pointer whitespace-nowrap shrink-0 ${
                   isWakeLockLocked
-                    ? 'fluent-box-nested text-amber-300 border-amber-500/50 shadow-inner'
-                    : 'fluent-box-nested hover:bg-white/15 text-slate-400 hover:text-white border-white/10'
+                    ? 'bg-amber-500/15 text-amber-300 border-amber-500/45'
+                    : 'bg-white/[0.04] hover:bg-white/15 text-slate-300 border-white/10'
                 }`}
-                title={isWakeLockLocked ? (t("view_score_wake_on", localLanguage)) : (t("view_score_wake_off", localLanguage))}
+                title={isWakeLockLocked ? t("view_score_wake_on", localLanguage) : t("view_score_wake_off", localLanguage)}
               >
                 {isWakeLockLocked ? (
-                  <Sun className="w-3.5 h-3.5 text-amber-400 animate-pulse shrink-0" />
+                  <Sun className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                 ) : (
-                  <SunMedium className="w-3.5 h-3.5 text-slate-400 shrink-0 opacity-60" />
+                  <SunMedium className="w-3.5 h-3.5 text-slate-400 shrink-0 opacity-70" />
                 )}
-                <span className="hidden sm:inline text-[11px]">
-                  {isWakeLockLocked ? (t("view_score_always_on", localLanguage)) : (t("view_score_auto_off", localLanguage))}
+                <span className="text-[11px]">
+                  {isWakeLockLocked ? t("view_score_always_on", localLanguage) : t("view_score_auto_off", localLanguage)}
                 </span>
-                <span className={`w-1.5 h-1.5 rounded-full ${isWakeLockLocked ? 'bg-amber-400 animate-pulse' : 'bg-slate-600'}`} />
               </button>
             )}
 
             {onToggleHighContrast && (
-              <div className="inline-flex items-center rounded-[2px] border border-white/20 overflow-hidden shadow-sm">
+              <div className="hidden sm:inline-flex items-center rounded-[2px] border border-white/15 overflow-hidden">
                 <button
                   type="button"
                   id="btn-audience-high-contrast-toggle"
-                  aria-label="Chế độ tương phản cao / tiết kiệm pin"
+                  aria-label={isEn ? 'High contrast / battery saver mode' : 'Chế độ tương phản cao / tiết kiệm pin'}
                   onClick={() => {
                     soundFx.playClick();
                     vibrateTap();
@@ -298,41 +413,32 @@ export const ScoreDisplay: React.FC<ScoreDisplayProps> = React.memo(({
                       setBatterySaverMode(!getBatterySaverMode());
                     }
                   }}
-                  className={`flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 text-xs font-mono font-bold transition hover-effect cursor-pointer ${
+                  className={`flex items-center justify-center gap-1.5 min-h-[34px] px-2.5 py-1 text-xs font-mono font-bold transition cursor-pointer whitespace-nowrap ${
                     isHighContrast || isBatterySaver
-                      ? 'bg-amber-400 text-black font-extrabold shadow-sm'
-                      : 'fluent-box-nested hover:bg-white/15 text-white/80 hover:text-white'
+                      ? 'bg-amber-400 text-black font-extrabold'
+                      : 'bg-white/[0.04] hover:bg-white/15 text-white/80 hover:text-white'
                   }`}
-                  title={
-                    isHighContrast || isBatterySaver
-                      ? (t("view_score_dark_on", localLanguage))
-                      : (t("view_score_dark_off", localLanguage))
-                  }
+                  title={isHighContrast || isBatterySaver ? t("view_score_dark_on", localLanguage) : t("view_score_dark_off", localLanguage)}
                 >
                   <Contrast className={`w-3.5 h-3.5 ${isHighContrast || isBatterySaver ? 'text-black' : 'text-amber-300'}`} />
                   <Zap className={`w-3 h-3 ${isHighContrast || isBatterySaver ? 'text-black fill-current' : 'text-emerald-400'}`} />
-                  <span className="hidden sm:inline text-[11px]">
-                    {t("view_score_dark", localLanguage)}
-                  </span>
-                  {(isHighContrast || isBatterySaver) && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-black animate-pulse" />
-                  )}
+                  <span className="text-[11px]">{t("view_score_dark", localLanguage)}</span>
                 </button>
                 <button
                   type="button"
                   id="btn-audience-battery-settings"
-                  aria-label="Cài đặt chi tiết tiết kiệm pin"
+                  aria-label={isEn ? 'Battery saver settings' : 'Cài đặt tiết kiệm pin'}
                   onClick={() => {
                     soundFx.playClick();
                     vibrateTap();
                     setIsBatteryModalOpen(true);
                   }}
-                  className={`px-2 py-1.5 text-xs transition border-l cursor-pointer ${
+                  className={`min-w-[34px] min-h-[34px] px-2 py-1 text-xs transition border-l flex items-center justify-center cursor-pointer ${
                     isHighContrast || isBatterySaver
                       ? 'bg-amber-400 hover:bg-amber-300 text-black border-black/20'
-                      : 'fluent-box-nested hover:bg-white/20 text-white/60 hover:text-white border-white/15'
+                      : 'bg-white/[0.04] hover:bg-white/15 text-white/65 hover:text-white border-white/10'
                   }`}
-                  title={localLanguage !== 'vi' ? 'Battery Saver Settings' : 'Cài đặt chi tiết Tiết kiệm pin'}
+                  title={isEn ? 'Battery Saver Settings' : 'Cài đặt tiết kiệm pin'}
                 >
                   <Sparkles className="w-3 h-3" />
                 </button>
@@ -342,20 +448,21 @@ export const ScoreDisplay: React.FC<ScoreDisplayProps> = React.memo(({
             {/* Battle Royale Survival Status (Clean unboxed metadata) */}
             {survivalStats.totalContestants > 0 && (
               <div 
-                className="hidden sm:flex items-center gap-1.5 px-2 py-1 text-purple-200 text-xs font-mono font-bold"
-                title={`Đấu trường sinh tử: ${survivalStats.survivorsCount}/${survivalStats.totalContestants} bất bại (${survivalStats.survivalRate}%)`}
+                className="hidden sm:flex items-center gap-1.5 px-2 py-1 text-purple-200 text-xs font-mono font-bold whitespace-nowrap"
+                title={isEn ? `Survival arena: ${survivalStats.survivorsCount}/${survivalStats.totalContestants} undefeated (${survivalStats.survivalRate}%)` : `Đấu trường sinh tử: ${survivalStats.survivorsCount}/${survivalStats.totalContestants} bất bại (${survivalStats.survivalRate}%)`}
               >
                 <Shield className={`w-3.5 h-3.5 ${survivalStats.isUserAlive ? 'text-emerald-400' : 'text-slate-400'}`} />
                 <span className="text-[11px] uppercase tracking-wider">
-                  {survivalStats.isUserAlive ? 'Bất Bại' : 'Đã Hạ'} (<strong className="tabular-nums font-mono text-white">{survivalStats.survivorsCount}</strong>)
+                  {survivalStats.isUserAlive ? (isEn ? 'Alive' : 'Bất Bại') : (isEn ? 'Out' : 'Đã Hạ')} (<strong className="tabular-nums font-mono text-white">{survivalStats.survivorsCount}</strong>)
                 </span>
               </div>
             )}
 
-            <div className="hidden lg:flex items-center gap-1.5 px-2 py-1 text-purple-200 text-xs font-mono font-bold">
+            <div className="hidden lg:flex items-center gap-1.5 px-2 py-1 text-purple-200 text-xs font-mono font-bold whitespace-nowrap">
               <Star className="w-3.5 h-3.5 text-purple-400 fill-purple-400/50" />
               <span>{t("score_rank", localLanguage).toUpperCase()} <strong className="text-white tabular-nums font-mono">#{stats.rank}</strong></span>
             </div>
+
             <button
               type="button"
               onClick={() => {
@@ -364,26 +471,76 @@ export const ScoreDisplay: React.FC<ScoreDisplayProps> = React.memo(({
                 setIsExpanded(!isExpanded);
               }}
               aria-expanded={isExpanded}
-              aria-label={isExpanded ? 'Thu gọn bảng điểm' : 'Mở rộng bảng điểm'}
-              className="p-2 rounded-[2px] fluent-box-nested hover:bg-white/15 transition flex items-center hover-effect cursor-pointer"
+              aria-label={isExpanded ? (isEn ? 'Collapse scoreboard' : 'Thu gọn bảng điểm') : (isEn ? 'Expand scoreboard' : 'Mở rộng bảng điểm')}
+              className="min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] p-2 rounded-[2px] bg-white/[0.04] border border-white/10 hover:bg-white/15 transition flex items-center justify-center cursor-pointer"
             >
-              <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`} />
+              <ChevronDown className={`w-4 h-4 text-slate-300 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`} />
             </button>
           </div>
         </div>
 
-        {/* Collapsible Breakdown */}
+        {/* Collapsible Breakdown + Mobile Quick Controls */}
         {isExpanded && (
-          <div className="mt-4 pt-3 border-t border-white/10 animate-fadeIn">
+          <div className="mt-3 pt-3 border-t border-white/10 animate-fadeIn">
             <div className="flex items-center justify-between mb-3">
               <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400 font-bold">{t("view_score_details", localLanguage)}</span>
-              <div className="flex gap-2">
-                <span className="text-[10px] px-2 py-1 fluent-box-nested rounded-[2px] font-mono">{t("score_rank", localLanguage)}: #{stats.rank}/{stats.totalPlayers}</span>
-                <span className="text-[10px] px-2 py-1 fluent-box-nested text-emerald-300 rounded-[2px] font-mono">{stats.accuracyRate}% {t("score_accuracy", localLanguage)}</span>
+              <div className="flex items-center gap-2 text-[10px] font-mono tabular-nums text-white/80">
+                <span>{t("score_rank", localLanguage)}: <strong className="text-white">#{stats.rank}/{stats.totalPlayers}</strong></span>
+                <span className="text-white/30">·</span>
+                <span className="text-emerald-300 font-bold">{stats.accuracyRate}% {t("score_accuracy", localLanguage)}</span>
               </div>
             </div>
 
-            {/* Unified Quick Action Buttons when expanded */}
+            {/* Mobile-only tucked toggles so sticky header remains compact */}
+            <div className="sm:hidden grid grid-cols-3 gap-1.5 mb-3">
+              {onOpenRulesModal && !isStageFocus && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundFx.playClick();
+                    vibrateTap();
+                    onOpenRulesModal();
+                  }}
+                  className="min-h-[44px] px-2 rounded-[2px] border border-[#F7CAC9]/30 bg-white/[0.04] text-[#F7CAC9] text-[11px] font-mono font-bold flex items-center justify-center gap-1 cursor-pointer"
+                >
+                  <Info className="w-3.5 h-3.5 shrink-0" />
+                  <span>{isEn ? 'Rules' : 'Luật'}</span>
+                </button>
+              )}
+              {isWakeLockSupported !== false && onToggleWakeLock && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundFx.playClick();
+                    vibrateTap();
+                    onToggleWakeLock();
+                  }}
+                  className={`min-h-[44px] px-2 rounded-[2px] border text-[11px] font-mono font-bold flex items-center justify-center gap-1 cursor-pointer ${
+                    isWakeLockLocked ? 'border-amber-500/45 bg-amber-500/15 text-amber-300' : 'border-white/10 bg-white/[0.04] text-white/75'
+                  }`}
+                >
+                  {isWakeLockLocked ? <Sun className="w-3.5 h-3.5 shrink-0" /> : <SunMedium className="w-3.5 h-3.5 shrink-0" />}
+                  <span>{isEn ? 'Awake' : 'Sáng'}</span>
+                </button>
+              )}
+              {onToggleHighContrast && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundFx.playClick();
+                    vibrateTap();
+                    setIsBatteryModalOpen(true);
+                  }}
+                  className={`min-h-[44px] px-2 rounded-[2px] border text-[11px] font-mono font-bold flex items-center justify-center gap-1 cursor-pointer ${
+                    isHighContrast || isBatterySaver ? 'bg-amber-400 text-black border-amber-300' : 'border-white/10 bg-white/[0.04] text-white/80'
+                  }`}
+                >
+                  <Zap className="w-3.5 h-3.5 shrink-0" />
+                  <span>{isEn ? 'Power' : 'Pin'}</span>
+                </button>
+              )}
+            </div>
+
             {(onOpenLogModal || onOpenPostMatchModal) && (
               <div className="grid grid-cols-2 gap-2 mb-3">
                 {onOpenLogModal && (
@@ -396,10 +553,10 @@ export const ScoreDisplay: React.FC<ScoreDisplayProps> = React.memo(({
                       vibrateTap();
                       onOpenLogModal();
                     }}
-                    className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-[2px] border text-xs font-mono font-bold bg-[#F7CAC9]/15 hover:bg-[#F7CAC9]/25 text-[#F7CAC9] border-[#F7CAC9]/40 shadow-sm transition active:scale-[0.98] cursor-pointer"
+                    className="flex items-center justify-center gap-1.5 min-h-[44px] py-2 px-3 rounded-[2px] border text-xs font-mono font-bold bg-[#F7CAC9]/15 hover:bg-[#F7CAC9]/25 text-[#F7CAC9] border-[#F7CAC9]/40 transition cursor-pointer"
                   >
                     <History className="w-3.5 h-3.5 text-[#F7CAC9]" />
-                    <span>Lịch Sử Đấu (Logs)</span>
+                    <span>{isEn ? 'Match Logs' : 'Lịch Sử Đấu'}</span>
                   </button>
                 )}
                 {onOpenPostMatchModal && (
@@ -412,10 +569,10 @@ export const ScoreDisplay: React.FC<ScoreDisplayProps> = React.memo(({
                       vibrateTap();
                       onOpenPostMatchModal();
                     }}
-                    className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-[2px] border text-xs font-mono font-bold bg-[#241148] hover:bg-[#2A1454] text-[#F5EFF9] border-white/16 shadow-sm transition active:scale-[0.98] cursor-pointer"
+                    className="flex items-center justify-center gap-1.5 min-h-[44px] py-2 px-3 rounded-[2px] border text-xs font-mono font-bold bg-[#241148] hover:bg-[#2A1454] text-[#F5EFF9] border-white/15 transition cursor-pointer"
                   >
                     <Sparkles className="w-3.5 h-3.5 text-[#F7CAC9]" />
-                    <span>Thẻ Thành Tích</span>
+                    <span>{isEn ? 'Achievement Card' : 'Thẻ Thành Tích'}</span>
                   </button>
                 )}
               </div>
@@ -429,19 +586,15 @@ export const ScoreDisplay: React.FC<ScoreDisplayProps> = React.memo(({
                 return (
                   <div
                     key={round.key}
-                    className={`p-2.5 rounded-[2px] bg-gradient-to-br border flex flex-col justify-between space-y-1.5 ${round.colorClass}`}
+                    className={`p-2.5 rounded-[2px] border flex flex-col justify-between space-y-1.5 ${round.colorClass}`}
                   >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-1">
-                        <Icon className="w-3 h-3" />
-                        <span className="text-[10px] font-bold font-mono uppercase truncate">{round.name}</span>
-                      </div>
+                    <div className="flex items-center gap-1">
+                      <Icon className="w-3 h-3" />
+                      <span className="text-[10px] font-bold font-mono uppercase truncate">{round.name}</span>
                     </div>
-                    <div className="flex items-baseline gap-0.5">
-                      <span className="text-base font-black font-mono tracking-tight text-white">
-                        +{pts}
-                      </span>
-                    </div>
+                    <span className="text-base font-black font-mono tabular-nums tracking-tight text-white">
+                      +{pts}
+                    </span>
                     <p className="text-[9px] text-white/50 leading-tight">
                       {round.description}
                     </p>
@@ -450,7 +603,6 @@ export const ScoreDisplay: React.FC<ScoreDisplayProps> = React.memo(({
               })}
             </div>
 
-            {/* Detailed Battery Status in Expanded Drawer */}
             <BatteryIndicator showDetails={true} className="mt-3" />
           </div>
         )}
@@ -466,6 +618,45 @@ export const ScoreDisplay: React.FC<ScoreDisplayProps> = React.memo(({
         </React.Suspense>
       )}
     </div>
+  );
+}, (prevProps, nextProps) => {
+  if (
+    prevProps.allResponses !== nextProps.allResponses ||
+    prevProps.leaderboardSummary !== nextProps.leaderboardSummary ||
+    prevProps.className !== nextProps.className ||
+    prevProps.isHighContrast !== nextProps.isHighContrast ||
+    prevProps.isStageFocus !== nextProps.isStageFocus ||
+    prevProps.isWakeLockLocked !== nextProps.isWakeLockLocked ||
+    prevProps.isWakeLockSupported !== nextProps.isWakeLockSupported ||
+    prevProps.onToggleHighContrast !== nextProps.onToggleHighContrast ||
+    prevProps.onToggleStageFocus !== nextProps.onToggleStageFocus ||
+    prevProps.onToggleWakeLock !== nextProps.onToggleWakeLock ||
+    prevProps.onOpenLogModal !== nextProps.onOpenLogModal ||
+    prevProps.onOpenPostMatchModal !== nextProps.onOpenPostMatchModal ||
+    prevProps.onOpenRulesModal !== nextProps.onOpenRulesModal
+  ) {
+    return false;
+  }
+
+  if (
+    prevProps.user?.uid !== nextProps.user?.uid ||
+    prevProps.user?.mssv !== nextProps.user?.mssv ||
+    prevProps.user?.name !== nextProps.user?.name
+  ) {
+    return false;
+  }
+
+  const pg = prevProps.gameState;
+  const ng = nextProps.gameState;
+  return (
+    pg.question_id === ng.question_id &&
+    pg.status === ng.status &&
+    pg.correct_key === ng.correct_key &&
+    pg.vcnv_risk_status === ng.vcnv_risk_status &&
+    pg.vcnv_status === ng.vcnv_status &&
+    pg.vcnv_risk_branch === ng.vcnv_risk_branch &&
+    pg.vcnv_keyword === ng.vcnv_keyword &&
+    pg.vcnv_risk_answer === ng.vcnv_risk_answer
   );
 });
 

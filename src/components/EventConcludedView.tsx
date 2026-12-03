@@ -2,17 +2,12 @@ import React from 'react';
 import {
   Trophy,
   Award,
-  Sparkles,
-  CheckCircle2,
   BarChart3,
-  HeartHandshake,
-  Share2,
-  Calendar,
   Gift
 } from 'lucide-react';
 import { GameState, UserInfo } from '../types';
 import { soundFx } from '../services/audioEffects';
-import { vibrateTap, vibrateSuccess } from '../utils/hapticUtils';
+import { vibrateTap } from '../utils/hapticUtils';
 import { BrandLogo } from './BrandLogo';
 
 interface EventConcludedViewProps {
@@ -24,9 +19,10 @@ interface EventConcludedViewProps {
   totalAnswered?: number;
   onOpenLeaderboard?: () => void;
   onOpenSurvey?: () => void;
+  onOpenAchievementCard?: () => void;
 }
 
-export const EventConcludedView: React.FC<EventConcludedViewProps> = ({
+export const EventConcludedView: React.FC<EventConcludedViewProps> = React.memo(({
   gameState,
   user,
   userScore = 0,
@@ -34,7 +30,8 @@ export const EventConcludedView: React.FC<EventConcludedViewProps> = ({
   correctCount = 0,
   totalAnswered = 0,
   onOpenLeaderboard,
-  onOpenSurvey
+  onOpenSurvey,
+  onOpenAchievementCard,
 }) => {
   const schedule = gameState.event_schedule;
   const concludingMessage = schedule?.concluding_message || 'Cảm ơn toàn thể quý thầy cô, quý đại biểu và các bạn khán giả đã tham gia và cổ vũ nhiệt tình cho Beyond The Internet 2027!';
@@ -43,22 +40,20 @@ export const EventConcludedView: React.FC<EventConcludedViewProps> = ({
   const accuracy = totalAnswered > 0 ? Math.round((correctCount / totalAnswered) * 100) : 0;
 
   return (
-    <div id="event-concluded-view" className="min-h-[calc(100dvh-5rem)] p-3 sm:p-5 md:p-8 flex flex-col items-center justify-center animate-in fade-in duration-300">
-      <div className="max-w-2xl w-full space-y-4 sm:space-y-6">
+    <div id="event-concluded-view" className="min-h-[calc(100dvh-5rem)] p-3 sm:p-5 md:p-8 flex flex-col items-center justify-center">
+      <div className="max-w-2xl w-full space-y-4 sm:space-y-5">
 
         {/* Victory & Conclusion Hero Banner */}
-        <div className="fluent-box rounded-[4px] p-6 sm:p-8 relative overflow-hidden border border-amber-500/40 shadow-2xl bg-gradient-to-br from-[#1c1206]/95 via-[#1a0f2e]/95 to-slate-950/95 text-center">
-          <div className="absolute top-0 right-0 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
-          <div className="absolute bottom-0 left-0 w-80 h-80 bg-purple-500/10 rounded-full blur-3xl pointer-events-none -ml-20 -mb-20" />
-
-          {/* Official Compact Brand Logo */}
+        <div className="rounded-[2px] p-6 sm:p-8 border border-amber-400/35 bg-[#160832] text-center">
           <div className="mb-4 flex justify-center">
             <BrandLogo variant="square" size="lg" />
           </div>
 
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold tracking-wider uppercase bg-amber-500/20 text-amber-300 border border-amber-400/40 mb-3">
+          <div className="flex items-center justify-center gap-2 text-xs font-mono font-bold tracking-wider uppercase text-amber-300 mb-3">
             <Trophy className="w-3.5 h-3.5 text-amber-300" />
-            <span>SỰ KIỆN ĐÃ KHÉP LẠI THÀNH CÔNG • BẾ MẠC</span>
+            <span>SỰ KIỆN ĐÃ KHÉP LẠI THÀNH CÔNG</span>
+            <span className="text-white/35">·</span>
+            <span>BẾ MẠC</span>
           </div>
 
           {eventTitle.trim().toLowerCase() !== 'beyond the internet 2027' && (
@@ -67,59 +62,59 @@ export const EventConcludedView: React.FC<EventConcludedViewProps> = ({
             </h1>
           )}
 
-          <p className="text-sm sm:text-base text-amber-100/90 leading-relaxed max-w-xl mx-auto italic font-medium">
+          <p className="text-sm sm:text-base text-[#E2D9F3] leading-relaxed max-w-xl mx-auto italic font-medium">
             &ldquo;{concludingMessage}&rdquo;
           </p>
         </div>
 
-        {/* Personal Achievement Card (If user participated) */}
+        {/* Personal Achievement Card */}
         {user && (
-          <div className="fluent-box rounded-[4px] p-5 sm:p-6 border border-white/10 bg-slate-900/80 shadow-xl space-y-4">
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+          <div className="rounded-[2px] p-5 sm:p-6 border border-white/10 bg-[#160832] space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
               <div className="flex items-center gap-2">
-                <Award className="w-5 h-5 text-amber-400" />
+                <Award className="w-4 h-4 text-[#F7CAC9]" />
                 <span className="font-bold text-sm text-white font-mono uppercase tracking-wider">
                   Tổng Kết Thành Tích Của Bạn
                 </span>
               </div>
-              <span className="text-xs font-mono text-slate-400 font-bold">
+              <span className="text-xs font-mono text-[#B6A6D8] font-bold">
                 {user.name} ({user.mssv || 'Khán giả'})
               </span>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div className="p-3 rounded-[3px] bg-slate-950/70 border border-white/5 text-center">
-                <div className="text-2xl sm:text-3xl font-black font-mono text-amber-300">
+            <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-white/10 border border-white/10 rounded-[2px] bg-[#100526]">
+              <div className="p-3 sm:p-4 text-center">
+                <div className="text-2xl sm:text-3xl font-black font-mono text-amber-300 tabular-nums">
                   {userScore}
                 </div>
-                <div className="text-[10px] sm:text-xs font-mono text-slate-400 uppercase mt-0.5 font-bold">
+                <div className="text-[10px] sm:text-xs font-mono text-white/55 uppercase mt-1 font-bold">
                   Tổng Điểm
                 </div>
               </div>
 
-              <div className="p-3 rounded-[3px] bg-slate-950/70 border border-white/5 text-center">
-                <div className="text-2xl sm:text-3xl font-black font-mono text-sky-300">
+              <div className="p-3 sm:p-4 text-center">
+                <div className="text-2xl sm:text-3xl font-black font-mono text-sky-300 tabular-nums">
                   {userRank ? `#${userRank}` : '--'}
                 </div>
-                <div className="text-[10px] sm:text-xs font-mono text-slate-400 uppercase mt-0.5 font-bold">
+                <div className="text-[10px] sm:text-xs font-mono text-white/55 uppercase mt-1 font-bold">
                   Hạng Chung Cuộc
                 </div>
               </div>
 
-              <div className="p-3 rounded-[3px] bg-slate-950/70 border border-white/5 text-center">
-                <div className="text-2xl sm:text-3xl font-black font-mono text-emerald-400">
+              <div className="p-3 sm:p-4 text-center">
+                <div className="text-2xl sm:text-3xl font-black font-mono text-emerald-400 tabular-nums">
                   {correctCount}/{totalAnswered}
                 </div>
-                <div className="text-[10px] sm:text-xs font-mono text-slate-400 uppercase mt-0.5 font-bold">
+                <div className="text-[10px] sm:text-xs font-mono text-white/55 uppercase mt-1 font-bold">
                   Câu Trả Lời Đúng
                 </div>
               </div>
 
-              <div className="p-3 rounded-[3px] bg-slate-950/70 border border-white/5 text-center">
-                <div className="text-2xl sm:text-3xl font-black font-mono text-purple-300">
+              <div className="p-3 sm:p-4 text-center">
+                <div className="text-2xl sm:text-3xl font-black font-mono text-[#F7CAC9] tabular-nums">
                   {accuracy}%
                 </div>
-                <div className="text-[10px] sm:text-xs font-mono text-slate-400 uppercase mt-0.5 font-bold">
+                <div className="text-[10px] sm:text-xs font-mono text-white/55 uppercase mt-1 font-bold">
                   Độ Chính Xác
                 </div>
               </div>
@@ -137,10 +132,26 @@ export const EventConcludedView: React.FC<EventConcludedViewProps> = ({
                 vibrateTap();
                 onOpenLeaderboard();
               }}
-              className="flex-1 py-3 px-4 rounded-[3px] bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg shadow-amber-950/50 flex items-center justify-center gap-2 cursor-pointer transition active:scale-95"
+              className="flex-1 min-h-[44px] py-3 px-4 rounded-[2px] bg-[#F7CAC9] hover:bg-white text-[#190839] font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer transition"
             >
               <BarChart3 className="w-4 h-4" />
               <span>Xem Bảng Xếp Hạng Chung Cuộc</span>
+            </button>
+          )}
+
+          {onOpenAchievementCard && (
+            <button
+              type="button"
+              id="btn-concluded-achievement-card"
+              onClick={() => {
+                soundFx.playClick();
+                vibrateTap();
+                onOpenAchievementCard();
+              }}
+              className="flex-1 min-h-[44px] py-3 px-4 rounded-[2px] bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer transition shadow-md shadow-amber-950/40"
+            >
+              <Award className="w-4 h-4 text-slate-950" />
+              <span>Tải Bằng Khen Thành Tích (PNG)</span>
             </button>
           )}
 
@@ -152,20 +163,34 @@ export const EventConcludedView: React.FC<EventConcludedViewProps> = ({
                 vibrateTap();
                 onOpenSurvey();
               }}
-              className="flex-1 py-3 px-4 rounded-[3px] bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-purple-950/50 flex items-center justify-center gap-2 cursor-pointer transition active:scale-95"
+              className="flex-1 min-h-[44px] py-3 px-4 rounded-[2px] bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer transition"
             >
-              <Gift className="w-4 h-4" />
+              <Gift className="w-4 h-4 text-[#F7CAC9]" />
               <span>Khảo Sát Khán Giả & Nhận Quà</span>
             </button>
           )}
         </div>
 
-        {/* Footnote */}
-        <div className="text-center text-xs text-slate-500 font-mono">
+        <div className="text-center text-xs text-[#B6A6D8]/60 font-mono">
           <span>Ban Tổ Chức Beyond The Internet 2027 chân thành cảm ơn quý khán giả. Hẹn gặp lại tại mùa giải tiếp theo!</span>
         </div>
 
       </div>
     </div>
   );
-};
+}, (prev, next) => {
+  return (
+    prev.userScore === next.userScore &&
+    prev.userRank === next.userRank &&
+    prev.correctCount === next.correctCount &&
+    prev.totalAnswered === next.totalAnswered &&
+    prev.onOpenLeaderboard === next.onOpenLeaderboard &&
+    prev.onOpenSurvey === next.onOpenSurvey &&
+    prev.onOpenAchievementCard === next.onOpenAchievementCard &&
+    prev.user?.uid === next.user?.uid &&
+    prev.user?.name === next.user?.name &&
+    prev.gameState.event_schedule === next.gameState.event_schedule &&
+    prev.gameState.audience_survey === next.gameState.audience_survey
+  );
+});
+

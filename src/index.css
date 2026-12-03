@@ -150,6 +150,18 @@
 
 :root {
   color-scheme: dark;
+  --stage-scale: 1;
+  --fluid-font-size: 16px;
+  --stage-padding-scale: 1;
+  --bti-surface-base: #0D0420;
+  --bti-surface-elevated: #160832;
+  --bti-surface-nested: #100526;
+  --bti-border-crisp: rgba(255, 255, 255, 0.14);
+  --bti-accent-gold: #FBBF24;
+  --bti-accent-rose: #F7CAC9;
+  --bti-accent-magenta: #E39A96;
+  --bti-text-primary: #F5EFF9;
+  --bti-text-muted: #B6A6D8;
   --cds-font-sans: 'SVN-Gilroy', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --cds-font-serif: 'SVN-Gilroy', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --cds-font-mono: 'SVN-Gilroy', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
@@ -166,6 +178,28 @@
 }
 
 /* Base typography and smooth touch experience */
+@keyframes riseUpPodium {
+  0% {
+    opacity: 0;
+    transform: translateY(48px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-podium-rise {
+  animation: riseUpPodium 0.75s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-podium-rise-delayed-1 {
+  animation: riseUpPodium 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
+}
+
+.animate-podium-rise-delayed-2 {
+  animation: riseUpPodium 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
+}
 html, body, #root {
   height: 100%;
   width: 100%;
@@ -368,30 +402,30 @@ body:has([aria-modal="true"]) {
   }
 }
 
-/* Fluid Stage & Auditorium Typography (Scale smoothly from 720p to 4K LED) */
+/* Fluid Stage & Auditorium Typography (Scale smoothly from 720p to 4K LED via Viewport Scale Guard) */
 .stage-fluid-title {
   font-family: var(--cds-font-serif);
-  font-size: clamp(1.25rem, 2.4vw, 3.25rem);
+  font-size: clamp(1.25rem, calc(2.1vw * var(--stage-scale, 1)), 3.75rem);
   line-height: 1.25;
   letter-spacing: 0;
 }
 
 .stage-fluid-title-long {
   font-family: var(--cds-font-serif);
-  font-size: clamp(1.05rem, 1.75vw, 2.25rem);
+  font-size: clamp(1.05rem, calc(1.6vw * var(--stage-scale, 1)), 2.5rem);
   line-height: 1.3;
   letter-spacing: 0;
 }
 
 .stage-fluid-option {
-  font-size: clamp(0.95rem, 1.4vw, 1.85rem);
+  font-size: clamp(0.95rem, calc(1.25vw * var(--stage-scale, 1)), 2.15rem);
   line-height: 1.35;
 }
 
 .stage-fluid-timer {
   font-family: var(--cds-font-mono);
   font-variant-numeric: tabular-nums;
-  font-size: clamp(1.75rem, 3.5vw, 4.5rem);
+  font-size: clamp(1.75rem, calc(3.2vw * var(--stage-scale, 1)), 4.75rem);
   line-height: 1;
 }
 
@@ -1192,13 +1226,13 @@ body.battery-saver-active,
   background-size: 160px 160px;
 }
 
-/* Fluent 2 Box & Card System */
+/* Fluent 2 Box & Card System (Broadcast Studio Tokens) */
 .fluent-box,
 .fluent-card {
-  background: rgba(25, 8, 57, 0.85) !important;
+  background: rgba(22, 8, 50, 0.90) !important;
   backdrop-filter: blur(20px) saturate(130%) !important;
   -webkit-backdrop-filter: blur(20px) saturate(130%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border: 1px solid var(--bti-border-crisp) !important;
   border-radius: 4px;
   box-shadow: 0 6px 24px -4px rgba(13, 4, 32, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
   transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
@@ -1206,7 +1240,7 @@ body.battery-saver-active,
 
 .fluent-box:hover,
 .fluent-card:hover {
-  border-color: rgba(247, 202, 201, 0.30) !important;
+  border-color: rgba(247, 202, 201, 0.32) !important;
   box-shadow: 0 10px 28px -4px rgba(13, 4, 32, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
 }
 
@@ -1215,7 +1249,7 @@ body.battery-saver-active,
 }
 
 .fluent-box-nested {
-  background: rgba(13, 4, 32, 0.75) !important;
+  background: rgba(16, 5, 38, 0.86) !important;
   backdrop-filter: blur(12px) !important;
   -webkit-backdrop-filter: blur(12px) !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
@@ -1225,7 +1259,7 @@ body.battery-saver-active,
 
 /* Cosmic Twilight Question Card System */
 .fluent-question-box {
-  background: linear-gradient(180deg, rgba(36, 17, 72, 0.94) 0%, rgba(25, 8, 57, 0.96) 100%) !important;
+  background: linear-gradient(180deg, rgba(28, 12, 62, 0.96) 0%, rgba(22, 8, 50, 0.98) 100%) !important;
   backdrop-filter: blur(24px) saturate(140%) !important;
   -webkit-backdrop-filter: blur(24px) saturate(140%) !important;
   border: 1px solid rgba(247, 202, 201, 0.25) !important;
@@ -1243,7 +1277,7 @@ body.battery-saver-active,
 
 /* Fluent Option Button / Card */
 .fluent-option-btn {
-  background: rgba(25, 8, 57, 0.82) !important;
+  background: rgba(22, 8, 50, 0.88) !important;
   backdrop-filter: blur(16px) !important;
   -webkit-backdrop-filter: blur(16px) !important;
   border: 1px solid rgba(255, 255, 255, 0.15) !important;
@@ -1878,6 +1912,89 @@ body.battery-saver-active,
   box-shadow: 0 8px 28px -4px rgba(13, 4, 32, 0.50), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
   position: relative;
   overflow: hidden;
+}
+
+/* Mobile GPU Performance Relief: Swap heavy multi-layer backdrop-blur for crisp Broadcast opaque surfaces */
+@media (max-width: 768px) {
+  .fluent-box,
+  .fluent-card,
+  .fluent-question-box,
+  .fluent-option-btn {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: var(--bti-surface-elevated) !important;
+  }
+
+  .fluent-box-nested {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: var(--bti-surface-nested) !important;
+  }
+
+  .fluent-option-btn.selected {
+    background: rgba(247, 202, 201, 0.20) !important;
+  }
+}
+
+/* ============================================================================
+   BROADCAST STUDIO: STAGE-FOCUS HIGH-CONTRAST MODE
+   Pure OLED studio canvas, crisp optical contrast, zero peripheral blur/glare
+   ============================================================================ */
+.audience-stage-focus {
+  background-color: #000000 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+}
+
+.audience-stage-focus #bti-score-display {
+  background-color: #000000 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.24) !important;
+  box-shadow: none !important;
+}
+
+.audience-stage-focus .fluent-question-box,
+.audience-stage-focus .fluent-box,
+.audience-stage-focus .fluent-box-nested {
+  background: #06040C !important;
+  background-color: #06040C !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06) inset !important;
+}
+
+.audience-stage-focus .fluent-option-btn {
+  background: #090612 !important;
+  background-color: #090612 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+  box-shadow: none !important;
+}
+
+.audience-stage-focus .fluent-option-btn:hover {
+  background: #120B24 !important;
+  border-color: rgba(247, 202, 201, 0.72) !important;
+}
+
+.audience-stage-focus .fluent-option-btn.selected {
+  background: #170D2C !important;
+  background-color: #170D2C !important;
+  border-color: #F7CAC9 !important;
+  box-shadow: 0 0 0 1px #F7CAC9 !important;
+}
+
+.audience-stage-focus [data-question-text="true"] {
+  color: #ffffff !important;
+  letter-spacing: -0.015em;
+}
+
+.audience-stage-focus input,
+.audience-stage-focus textarea,
+.audience-stage-focus select {
+  background-color: #000000 !important;
+  border-color: rgba(255, 255, 255, 0.35) !important;
+  color: #ffffff !important;
 }
 
 }

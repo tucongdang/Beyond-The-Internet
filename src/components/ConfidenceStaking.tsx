@@ -1255,4 +1255,32 @@ export const ConfidenceStaking: React.FC<ConfidenceStakingProps> = React.memo(({
       )}
     </section>
   );
+}, (prev, next) => {
+  if (
+    prev.user?.uid !== next.user?.uid ||
+    prev.user?.mssv !== next.user?.mssv ||
+    prev.user?.name !== next.user?.name ||
+    prev.className !== next.className ||
+    prev.isVeDichRound !== next.isVeDichRound ||
+    prev.isDoubleDownActive !== next.isDoubleDownActive ||
+    prev.hasVotedThisQuestion !== next.hasVotedThisQuestion ||
+    prev.hasDoubleDownSubmitted !== next.hasDoubleDownSubmitted ||
+    prev.isAnswerCorrectOnReveal !== next.isAnswerCorrectOnReveal ||
+    prev.onActivateDoubleDown !== next.onActivateDoubleDown
+  ) {
+    return false;
+  }
+  const pg = prev.gameState;
+  const ng = next.gameState;
+  return (
+    pg.question_id === ng.question_id &&
+    pg.round_name === ng.round_name &&
+    pg.status === ng.status &&
+    pg.correct_key === ng.correct_key &&
+    pg.teams === ng.teams &&
+    pg.stage_winning_contestants === ng.stage_winning_contestants &&
+    pg.confidence_staking_open === ng.confidence_staking_open &&
+    pg.confidence_staking_cutoff_notice === ng.confidence_staking_cutoff_notice &&
+    pg.champion_vote_open === ng.champion_vote_open
+  );
 });

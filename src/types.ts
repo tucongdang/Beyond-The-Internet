@@ -349,7 +349,7 @@ export interface GameState {
   leaderboard_view_mode?: 'PODIUM' | 'LIST';
   leaderboard_round_filter?: 'ALL' | 'R1' | 'R2' | 'R3' | 'R4';
   projector_scale?: number;
-  projector_autofit?: boolean;
+  projector_layout_mode?: 'FLUID' | 'WIDESCREEN' | 'COMPACT';
   projector_safe_margin?: number;
   projector_show_cheer_meter?: boolean;
   projector_show_shout_marquee?: boolean;
@@ -702,7 +702,7 @@ export const QR_PALETTES: Record<QrPaletteId, QrPaletteConfig> = {
     labelVi: 'Tím Hoàng Gia & Vàng Kim',
     dark: '#4c1d95',
     light: '#ffffff',
-    description: 'Sắc tím BTI 2026 chủ đạo sang trọng, quyền lực và đồng bộ sân khấu',
+    description: 'Sắc tím BTI 2027 chủ đạo sang trọng, quyền lực và đồng bộ sân khấu',
     borderClass: 'border-purple-500/50',
     accentClass: 'from-purple-900 to-amber-950/60',
     dotColor: '#a855f7',
@@ -846,4 +846,50 @@ export const TECHNICAL_ROLES: Record<TechnicalRole, { label: string; description
   }
 };
 
+export interface LeaderboardSummaryEntry {
+  uid: string;
+  anonymizedUid?: string;
+  name: string;
+  mssv: string;
+  teamId?: string;
+  totalScore: number;
+  correctAnswersCount: number;
+  totalAnswered: number;
+  accuracyRate: number;
+  avgLatency: number;
+  roundScores?: {
+    round1: number;
+    round2: number;
+    round3: number;
+    round4: number;
+  };
+  rank: number;
+  rankDelta?: number | null;
+  prevRank?: number | null;
+  trend?: 'rising' | 'falling' | 'stable' | 'streak';
+  streakCount?: number;
+  isAlive?: boolean;
+}
 
+export interface LeaderboardSummaryTeamScore {
+  teamId: string;
+  name: string;
+  color: string;
+  totalScore: number;
+  count: number;
+  average: number;
+  rank: number;
+}
+
+export interface LeaderboardSummaryDoc {
+  questionId: string;
+  roundFilter: 'ALL' | 'R1' | 'R2' | 'R3' | 'R4';
+  totalPlayers: number;
+  totalSubmissions: number;
+  survivorsCount?: number;
+  totalContestants?: number;
+  survivalRate?: number;
+  updatedAt: number;
+  entries: LeaderboardSummaryEntry[];
+  teamScores?: LeaderboardSummaryTeamScore[];
+}

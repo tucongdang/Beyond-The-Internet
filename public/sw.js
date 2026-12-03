@@ -1,5 +1,5 @@
 /* eslint-disable no-restricted-globals */
-const SW_CACHE_VERSION = 'v3';
+const SW_CACHE_VERSION = 'v4';
 const SHELL_CACHE_NAME = `bti-shell-${SW_CACHE_VERSION}`;
 const FONTS_CACHE_NAME = `bti-fonts-${SW_CACHE_VERSION}`;
 const ASSETS_CACHE_NAME = `bti-assets-${SW_CACHE_VERSION}`;
@@ -34,11 +34,6 @@ const ESSENTIAL_FONT_URLS = [
   '/fonts/SVN-Gilroy-Medium.otf',
   '/fonts/SVN-Gilroy-SemiBold.otf',
   '/fonts/SVN-Gilroy-Bold.otf',
-  '/fonts/SVN-Gilroy-XBold.otf',
-  '/fonts/SVN-Gilroy-Black.otf',
-  '/fonts/NEXONLv1GothicRegular.ttf',
-  '/fonts/NEXONLv1GothicBold.ttf',
-  '/fonts/NEXONLv1GothicLight.ttf',
 ];
 
 const FONT_EXT_RE = /\.(?:otf|ttf|woff2?|eot)$/i;
@@ -155,7 +150,9 @@ function shouldRetryResponseStatus(status) {
 
 function computeBgSyncBackoffMs(attempts) {
   const safeAttempts = Math.max(0, Math.min(6, Math.floor(attempts || 0)));
-  return Math.min(60000, 1000 * Math.pow(2, safeAttempts));
+  const exp = Math.min(60000, 1000 * Math.pow(2, safeAttempts));
+  const jitter = Math.floor(Math.random() * 650);
+  return Math.min(60000, exp + jitter);
 }
 
 function openBgSyncDb() {
@@ -206,6 +203,19 @@ async function upsertQueueRecordInDb(record) {
       const getAllReq = store.getAll();
       getAllReq.onsuccess = () => {
         const existing = Array.isArray(getAllReq.result) ? getAllReq.result : [];
+        const incomingTs = typeof record.enqueuedAt === 'number' ? record.enqueuedAt : Date.now();
+        let latestExistingTs = 0;
+
+        for (const item of existing) {
+          if (item.id === record.id || (record.dedupeKey && item.dedupeKey === record.dedupeKey)) {
+            latestExistingTs = Math.max(latestExistingTs, item.enqueuedAt || 0);
+          }
+        }
+
+        if (latestExistingTs > incomingTs) {
+          return;
+        }
+
         for (const item of existing) {
           if (item.id === record.id || (record.dedupeKey && item.dedupeKey === record.dedupeKey)) {
             store.delete(item.id);
@@ -443,7 +453,14 @@ async function processBackgroundSyncQueue(triggerSource = 'sync-event') {
   }
 
   activeSyncPromise = (async () => {
+    // Stagger background sync events across 500+ audience clients to avoid thundering herd
+    if (triggerSource === 'sync-event') {
+      const jitterMs = 150 + Math.floor(Math.random() * 950);
+      await new Promise((resolve) => setTimeout(resolve, jitterMs));
+    }
+
     const records = await getAllQueueRecords();
+    const now = Date.now();
     let replayedCount = 0;
     let failedCount = 0;
     let clientProgressCount = 0;
@@ -452,6 +469,10 @@ async function processBackgroundSyncQueue(triggerSource = 'sync-event') {
     for (const record of records) {
       if (record.kind === 'client-progress') {
         clientProgressCount++;
+        continue;
+      }
+
+      if (triggerSource !== 'client-trigger' && record.nextRetryAt && record.nextRetryAt > now) {
         continue;
       }
 

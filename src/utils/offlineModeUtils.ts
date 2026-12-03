@@ -1,4 +1,9 @@
 import { useState, useEffect, useCallback } from 'react';
+import {
+  computeRetryDelayWithJitter,
+  removeOutboxRecordsFromIndexedDb,
+  upsertOutboxRecordInIndexedDb,
+} from './offlineOutbox';
 
 export const OFFLINE_MODE_STORAGE_KEY = 'bti_offline_mode_enabled';
 export const OFFLINE_SYNC_QUEUE_KEY = 'bti_offline_sync_queue_v1';
@@ -24,6 +29,8 @@ export interface PendingSyncItem {
   payload: any;
   savedAt: number;
   attempts: number;
+  nextRetryAt?: number;
+  autoQueued?: boolean;
   lastError?: string;
 }
 
@@ -76,10 +83,16 @@ export function upsertPendingSyncItem(
     incoming.dedupeKey ||
     buildPendingDedupeKey(incoming.type, incoming.uid, incoming.questionId);
 
+  const existingForKey = queue.find((item) => item.dedupeKey === dedupeKey);
+  if (existingForKey && existingForKey.savedAt > incoming.savedAt) {
+    return queue;
+  }
+
   const nextItem: PendingSyncItem = {
     ...incoming,
     dedupeKey,
     attempts: 0,
+    nextRetryAt: undefined,
     lastError: undefined,
   };
 
@@ -104,16 +117,19 @@ export function removeSyncedItemsFromQueue(
 
 export function markFailedSyncItems(
   queue: PendingSyncItem[],
-  failuresById: Record<string, string>
+  failuresById: Record<string, string>,
+  now: number = Date.now()
 ): PendingSyncItem[] {
   if (!failuresById || Object.keys(failuresById).length === 0) return queue;
   return queue.map((item) => {
     if (!Object.prototype.hasOwnProperty.call(failuresById, item.id)) {
       return item;
     }
+    const nextAttempts = (item.attempts || 0) + 1;
     return {
       ...item,
-      attempts: (item.attempts || 0) + 1,
+      attempts: nextAttempts,
+      nextRetryAt: now + computeRetryDelayWithJitter(nextAttempts),
       lastError: failuresById[item.id],
     };
   });
@@ -194,6 +210,25 @@ export function resolveOfflineFallbackAction(params: {
     return 'SYNC_ONLINE';
   }
   return params.isOfflineModeEnabled ? 'QUEUE_LOCALLY' : 'FAIL_OFFLINE_DISABLED';
+}
+
+/**
+ * Automatic resilience decision for live audience submissions during sudden
+ * network drops or transient timeouts, even if the manual Offline Mode switch
+ * was not pre-enabled by the user.
+ */
+export function resolveAutoQueueDecision(params: {
+  isOfflineModeEnabled: boolean;
+  isNetworkConnected: boolean;
+  isTransientFailure?: boolean;
+}): OfflineFallbackDecision {
+  if (params.isNetworkConnected && !params.isTransientFailure) {
+    return 'SYNC_ONLINE';
+  }
+  if (params.isOfflineModeEnabled || !params.isNetworkConnected || params.isTransientFailure) {
+    return 'QUEUE_LOCALLY';
+  }
+  return 'FAIL_OFFLINE_DISABLED';
 }
 
 // --- Storage helpers (browser-safe with fallback) ---
@@ -281,6 +316,16 @@ export function enqueuePendingSyncItem(
   const next = upsertPendingSyncItem(current, item);
   safeWriteJson(OFFLINE_SYNC_QUEUE_KEY, next);
 
+  const dedupeKey =
+    item.dedupeKey || buildPendingDedupeKey(item.type, item.uid, item.questionId);
+  void upsertOutboxRecordInIndexedDb({
+    id: item.id,
+    dedupeKey,
+    payload: item.payload,
+    savedAt: item.savedAt,
+    lastError: item.lastError,
+  });
+
   const meta = getOfflineSyncMeta();
   saveOfflineSyncMeta({
     ...meta,
@@ -353,12 +398,19 @@ export function getOfflineSyncState(): OfflineSyncState {
 export function clearOfflineSyncDataForUser(uid?: string): void {
   if (typeof window === 'undefined') return;
   if (!uid) {
+    const existingIds = getPendingSyncQueue().flatMap((i) => [i.id, i.dedupeKey]);
+    void removeOutboxRecordsFromIndexedDb(existingIds);
     safeWriteJson(OFFLINE_SYNC_QUEUE_KEY, []);
     safeWriteJson(OFFLINE_QUIZ_PROGRESS_KEY, {});
     saveOfflineSyncMeta(DEFAULT_META);
     return;
   }
-  const filteredQueue = getPendingSyncQueue().filter((item) => item.uid !== uid);
+  const currentQueue = getPendingSyncQueue();
+  const removedKeys = currentQueue
+    .filter((item) => item.uid === uid)
+    .flatMap((i) => [i.id, i.dedupeKey]);
+  void removeOutboxRecordsFromIndexedDb(removedKeys);
+  const filteredQueue = currentQueue.filter((item) => item.uid !== uid);
   safeWriteJson(OFFLINE_SYNC_QUEUE_KEY, filteredQueue);
   const progress = getOfflineProgressByUid();
   delete progress[uid];

@@ -161,7 +161,7 @@ export const GrandFinaleProjectorOverlay: React.FC<GrandFinaleProjectorOverlayPr
               GRAND FINALE HONORS CEREMONY
             </div>
             <h1 className="text-sm sm:text-base font-bold tracking-tight text-white/90">
-              Beyond The Internet 2026 • Lễ Trao Giải Quán Quân
+              Beyond The Internet 2027 • Lễ Trao Giải Quán Quân
             </h1>
           </div>
         </div>

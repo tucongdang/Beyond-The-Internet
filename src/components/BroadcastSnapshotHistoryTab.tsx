@@ -28,6 +28,8 @@ import {
   Cloud
 } from 'lucide-react';
 import { vibrateTap, vibrateSuccess, vibrateWarning, vibrateError, vibrateCopy } from '../utils/hapticUtils';
+import { ResponsiveModal } from './ui/ResponsiveModal';
+import { ConfirmDialog } from './ui/ConfirmDialog';
 
 interface BroadcastSnapshotHistoryTabProps {
   gameState: GameState;
@@ -174,38 +176,38 @@ export const BroadcastSnapshotHistoryTab: React.FC<BroadcastSnapshotHistoryTabPr
       )}
 
       {/* Hero Control Banner: Snap Action & Live Stage Status */}
-      <div className="p-4 sm:p-5 md:p-6 fluent-box border border-purple-500/30 rounded-[2px] shadow-xl space-y-4">
+      <div className="p-4 sm:p-5 bg-[#160832] border border-white/10 rounded-[2px] space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex items-start sm:items-center gap-3.5">
-            <div className="w-12 h-12 rounded-[2px] bg-purple-500/20 text-purple-300 flex items-center justify-center border border-purple-500/40 shrink-0">
-              <Camera className="w-6 h-6 animate-pulse" />
+            <div className="w-11 h-11 rounded-[2px] bg-[#100526] text-[#F7CAC9] flex items-center justify-center border border-white/10 shrink-0">
+              <Camera className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <h2 className="text-base sm:text-lg font-bold text-white uppercase tracking-wider">
-                  Snap Audience Interaction • Chụp Màn Chiếu Trực Tiếp
+                  Khoảnh Khắc Phát Sóng · Chụp Màn Chiếu
                 </h2>
-                <span className="px-2 py-0.5 rounded-[2px] text-[10px] font-mono font-bold fluent-box-nested text-purple-200 border border-purple-500/40 uppercase">
-                  Broadcast Records ({snapshots.length})
+                <span className="px-2 py-0.5 rounded-[2px] text-[10px] font-mono font-bold bg-[#100526] text-[#F7CAC9] border border-white/10 uppercase tabular-nums">
+                  {snapshots.length} bản ghi
                 </span>
               </div>
-              <p className="text-xs text-purple-200/70 mt-0.5">
-                Chụp ảnh màn chiếu sân khấu (Biểu đồ phân bố, Đám mây từ khóa, Đồng hồ, Tỉ lệ tương tác) lưu vào biên bản phát sóng
+              <p className="text-xs text-white/55 mt-0.5">
+                Chụp ảnh màn chiếu sân khấu (biểu đồ, đám mây từ khóa, đồng hồ) lưu vào biên bản phát sóng
               </p>
             </div>
           </div>
 
-          {/* Current Stage Quick Pill */}
-          <div className="flex items-center gap-3 fluent-box-nested border border-white/10 px-3.5 py-2 rounded-[2px] text-xs font-mono">
+          {/* Current Stage Telemetry Strip */}
+          <div className="flex items-center gap-3 bg-[#100526] border border-white/10 px-3.5 py-2 rounded-[2px] text-xs font-mono flex-wrap tabular-nums">
             <div className="flex items-center gap-1.5 text-emerald-400">
-              <Radio className="w-3.5 h-3.5 animate-pulse" />
+              <Radio className="w-3.5 h-3.5" />
               <span>Sân Khấu: <strong>[{gameState.question_id || 'STANDBY'}]</strong></span>
             </div>
-            <span className="text-white/30">•</span>
-            <div className="text-purple-200">
+            <span className="text-white/25">·</span>
+            <div className="text-white/80">
               Đã nộp: <strong className="text-white">{currentVotesCount}/{activeCount}</strong>
             </div>
-            <span className="text-white/30">•</span>
+            <span className="text-white/25">·</span>
             <div className="text-white/60">
               Trạng thái: <strong className="text-amber-300">{gameState.status}</strong>
             </div>
@@ -221,7 +223,7 @@ export const BroadcastSnapshotHistoryTab: React.FC<BroadcastSnapshotHistoryTabPr
               placeholder="Ghi chú khoảnh khắc (VD: 95% khán giả đoán đúng, Mây từ khóa sôi nổi...)"
               value={customSnapNote}
               onChange={(e) => setCustomSnapNote(e.target.value)}
-              className="w-full fluent-box-nested border border-purple-500/30 focus:border-pink-400 text-xs text-white px-3.5 py-2.5 rounded-[2px] outline-none placeholder:text-white/30 font-mono transition"
+              className="w-full min-h-[44px] sm:min-h-[40px] bg-[#100526] border border-white/15 focus:border-[#F7CAC9] text-xs text-white px-3.5 py-2 rounded-[2px] outline-none placeholder:text-white/35 font-mono transition"
             />
           </div>
 
@@ -230,14 +232,14 @@ export const BroadcastSnapshotHistoryTab: React.FC<BroadcastSnapshotHistoryTabPr
             <select
               value={customSnapTag}
               onChange={(e) => setCustomSnapTag(e.target.value as any)}
-              className="w-full fluent-box-nested border border-purple-500/30 focus:border-pink-400 text-xs text-white px-3 py-2.5 rounded-[2px] outline-none font-mono transition cursor-pointer"
+              className="w-full min-h-[44px] sm:min-h-[40px] bg-[#100526] border border-white/15 focus:border-[#F7CAC9] text-xs text-white px-3 py-2 rounded-[2px] outline-none font-mono transition cursor-pointer"
             >
-              <option value="GENERAL">🏷️ Nhãn: Tổng Quát (General)</option>
-              <option value="HIGHLIGHT">⭐ Nhãn: Khoảnh Khắc Tiêu Biểu</option>
-              <option value="CHART">📊 Nhãn: Biểu Đồ / Thống Kê</option>
-              <option value="WORD_CLOUD">☁️ Nhãn: Đám Mây Từ Khóa</option>
-              <option value="VCNV">🧩 Nhãn: Vượt Chướng Ngại Vật</option>
-              <option value="POLL">🚨 Nhãn: Khảo Sát Khẩn</option>
+              <option value="GENERAL">Nhãn: Tổng Quát (General)</option>
+              <option value="HIGHLIGHT">Nhãn: Khoảnh Khắc Tiêu Biểu</option>
+              <option value="CHART">Nhãn: Biểu Đồ / Thống Kê</option>
+              <option value="WORD_CLOUD">Nhãn: Đám Mây Từ Khóa</option>
+              <option value="VCNV">Nhãn: Vượt Chướng Ngại Vật</option>
+              <option value="POLL">Nhãn: Khảo Sát Khẩn</option>
             </select>
           </div>
 
@@ -248,14 +250,14 @@ export const BroadcastSnapshotHistoryTab: React.FC<BroadcastSnapshotHistoryTabPr
               id="btn-snap-audience-interaction-main"
               onClick={handleSnap}
               disabled={isSnapping}
-              className={`w-full py-2.5 px-4 rounded-[2px] text-xs font-black font-mono uppercase tracking-wider transition flex items-center justify-center gap-2 shadow-lg ${
+              className={`w-full min-h-[44px] sm:min-h-[40px] py-2 px-4 rounded-[2px] text-xs font-black font-mono uppercase tracking-wider transition flex items-center justify-center gap-2 ${
                 isSnapping
-                  ? 'bg-purple-800/40 text-purple-300 cursor-not-allowed border border-purple-500/30'
-                  : 'bg-pink-600 hover:bg-pink-500 text-white shadow-pink-500/30 hover:scale-[1.02] active:scale-95 cursor-pointer border border-pink-400'
+                  ? 'bg-white/10 text-white/40 cursor-not-allowed border border-white/10'
+                  : 'bg-[#F7CAC9] hover:bg-[#FCEEEC] text-[#190839] cursor-pointer'
               }`}
             >
               <Camera className={`w-4 h-4 ${isSnapping ? 'animate-spin' : ''}`} />
-              <span>{isSnapping ? 'Đang Chụp Sân Khấu...' : '📸 Chụp Màn Chiếu Ngay'}</span>
+              <span>{isSnapping ? 'Đang Chụp Sân Khấu...' : 'Chụp Màn Chiếu Ngay'}</span>
             </button>
           </div>
         </div>
@@ -486,219 +488,174 @@ export const BroadcastSnapshotHistoryTab: React.FC<BroadcastSnapshotHistoryTabPr
 
 
       {/* Fullscreen Lightbox Modal */}
-      {selectedSnapshot && (
-        <div className="fluent-dialog-overlay animate-fadeIn">
-          <div className="max-w-5xl w-full max-h-[92vh] fluent-box border border-purple-500/40 rounded-[2px] overflow-hidden shadow-2xl flex flex-col">
-            {/* Modal Header */}
-            <div className="p-4 fluent-box-nested border-b border-white/10 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-[2px] fluent-box text-purple-300 flex items-center justify-center border border-purple-500/30 font-mono font-bold">
-                  <Camera className="w-4 h-4 text-[#F7CAC9]" />
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-sm sm:text-base font-bold text-white uppercase tracking-wider">
-                      Biên Bản Khoảnh Khắc: [{selectedSnapshot.question_id}]
-                    </h3>
-                    <span className="px-2 py-0.5 rounded-[2px] text-[10px] font-mono font-bold fluent-box text-[#F7CAC9] border border-pink-500/40 uppercase">
-                      {selectedSnapshot.broadcast_tag || 'GENERAL'}
-                    </span>
-                  </div>
-                  <p className="text-xs text-white/50 font-mono">
-                    {new Date(selectedSnapshot.timestamp).toLocaleString('vi-VN')} • {selectedSnapshot.round_name}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => snapshotService.downloadImage(selectedSnapshot)}
-                  className="px-3 py-1.5 fluent-box-nested hover:bg-white/15 text-emerald-300 border border-emerald-500/40 rounded-[2px] text-xs font-mono font-bold flex items-center gap-1.5 transition"
-                >
-                  <Download className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>Tải PNG</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setSelectedSnapshot(null)}
-                  className="p-1.5 fluent-box-nested hover:bg-white/15 text-white rounded-[2px] transition cursor-pointer"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
+      <ResponsiveModal
+        isOpen={Boolean(selectedSnapshot)}
+        onClose={() => setSelectedSnapshot(null)}
+        maxWidth="5xl"
+        icon={
+          <div className="w-9 h-9 rounded-[2px] bg-[#100526] text-[#F7CAC9] flex items-center justify-center border border-white/10">
+            <Camera className="w-4 h-4" />
+          </div>
+        }
+        title={
+          selectedSnapshot ? (
+            <span className="uppercase tracking-wider">
+              Biên Bản Khoảnh Khắc: [{selectedSnapshot.question_id}]
+            </span>
+          ) : undefined
+        }
+        subtitle={
+          selectedSnapshot
+            ? `${new Date(selectedSnapshot.timestamp).toLocaleString('vi-VN')} · ${selectedSnapshot.round_name} · ${selectedSnapshot.broadcast_tag || 'GENERAL'}`
+            : undefined
+        }
+        headerRight={
+          selectedSnapshot ? (
+            <button
+              type="button"
+              onClick={() => snapshotService.downloadImage(selectedSnapshot)}
+              className="min-h-[38px] px-3 py-1.5 bg-[#100526] hover:bg-white/10 text-emerald-300 border border-emerald-500/40 rounded-[2px] text-xs font-mono font-bold flex items-center gap-1.5 transition cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5 text-emerald-400" />
+              <span>Tải PNG</span>
+            </button>
+          ) : undefined
+        }
+      >
+        {selectedSnapshot && (
+          <div className="space-y-4">
+            {/* Full Resolution Image Container */}
+            <div className="bg-[#100526] rounded-[2px] border border-white/10 p-2 sm:p-3 flex items-center justify-center">
+              <img
+                src={selectedSnapshot.image_data_url}
+                alt={`Full ${selectedSnapshot.question_id}`}
+                className="max-h-[55vh] w-auto max-w-full rounded-[2px] object-contain"
+              />
             </div>
 
-            {/* Modal Scrollable Body */}
-            <div className="p-4 sm:p-6 overflow-y-auto space-y-4 flex-1">
-              {/* Full Resolution Image Container */}
-              <div className="fluent-box-nested rounded-[2px] border border-white/10 p-2 sm:p-3 flex items-center justify-center shadow-inner">
-                <img
-                  src={selectedSnapshot.image_data_url}
-                  alt={`Full ${selectedSnapshot.question_id}`}
-                  className="max-h-[55vh] w-auto max-w-full rounded-[2px] object-contain shadow-2xl"
-                />
-              </div>
-
-              {/* Detail Breakdown */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-mono">
-                {/* Left: Info */}
-                <div className="p-4 fluent-box border border-white/10 rounded-[2px] space-y-2">
-                  <h4 className="font-bold text-[#F7CAC9] uppercase flex items-center gap-1.5">
-                    <Layers className="w-3.5 h-3.5" /> Thông Tin Trận Đấu
-                  </h4>
-                  <div className="space-y-1 text-white/80">
-                    <div>Mã câu hỏi: <strong className="text-white">{selectedSnapshot.question_id}</strong></div>
-                    <div>Vòng thi: <strong className="text-white">{selectedSnapshot.round_name}</strong></div>
-                    <div>Trạng thái sân khấu: <strong className="text-amber-300">{selectedSnapshot.status}</strong></div>
-                    <div>Khán giả đã nộp: <strong className="text-emerald-400">{selectedSnapshot.response_count}</strong> / {selectedSnapshot.active_count} người</div>
-                    <div className="pt-1 text-white/60 italic font-sans text-xs">
-                      "{selectedSnapshot.question_text}"
-                    </div>
+            {/* Detail Breakdown */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-mono">
+              {/* Left: Info */}
+              <div className="p-4 bg-[#100526] border border-white/10 rounded-[2px] space-y-2">
+                <h4 className="font-bold text-[#F7CAC9] uppercase flex items-center gap-1.5">
+                  <Layers className="w-3.5 h-3.5" /> Thông Tin Trận Đấu
+                </h4>
+                <div className="space-y-1 text-white/80 tabular-nums">
+                  <div>Mã câu hỏi: <strong className="text-white">{selectedSnapshot.question_id}</strong></div>
+                  <div>Vòng thi: <strong className="text-white">{selectedSnapshot.round_name}</strong></div>
+                  <div>Trạng thái sân khấu: <strong className="text-amber-300">{selectedSnapshot.status}</strong></div>
+                  <div>Khán giả đã nộp: <strong className="text-emerald-400">{selectedSnapshot.response_count}</strong> / {selectedSnapshot.active_count} người</div>
+                  <div className="pt-1 text-white/60 italic font-sans text-xs">
+                    "{selectedSnapshot.question_text}"
                   </div>
                 </div>
+              </div>
 
-                {/* Right: Notes and Top Distribution */}
-                <div className="p-4 fluent-box border border-white/10 rounded-[2px] space-y-3">
-                  <h4 className="font-bold text-purple-300 uppercase flex items-center gap-1.5">
-                    <MessageSquare className="w-3.5 h-3.5" /> Ghi Chú Đạo Diễn / Phát Sóng
-                  </h4>
+              {/* Right: Notes and Top Distribution */}
+              <div className="p-4 bg-[#100526] border border-white/10 rounded-[2px] space-y-3">
+                <h4 className="font-bold text-[#B6A6D8] uppercase flex items-center gap-1.5">
+                  <MessageSquare className="w-3.5 h-3.5" /> Ghi Chú Đạo Diễn / Phát Sóng
+                </h4>
 
-                  {editingNoteId === selectedSnapshot.id ? (
-                    <div className="space-y-2">
-                      <textarea
-                        rows={3}
-                        value={noteInput}
-                        onChange={(e) => setNoteInput(e.target.value)}
-                        placeholder="Nhập ghi chú cho khoảnh khắc này..."
-                        className="w-full fluent-box-nested border border-purple-400 text-xs text-white p-2.5 rounded-[2px] outline-none font-sans"
-                      />
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => handleSaveNote(selectedSnapshot.id)}
-                          className="px-3 py-1.5 bg-purple-600 hover:bg-purple-500 text-white rounded-[2px] font-bold text-xs cursor-pointer"
-                        >
-                          Lưu Ghi Chú
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setEditingNoteId(null)}
-                          className="px-3 py-1.5 fluent-box hover:bg-white/15 text-white rounded-[2px] text-xs cursor-pointer"
-                        >
-                          Hủy
-                        </button>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="flex items-start justify-between gap-2">
-                      <p className="text-white/80 italic font-sans">
-                        {selectedSnapshot.note || 'Chưa có ghi chú nào cho khoảnh khắc này.'}
-                      </p>
+                {editingNoteId === selectedSnapshot.id ? (
+                  <div className="space-y-2">
+                    <textarea
+                      rows={3}
+                      value={noteInput}
+                      onChange={(e) => setNoteInput(e.target.value)}
+                      placeholder="Nhập ghi chú cho khoảnh khắc này..."
+                      className="w-full bg-[#160832] border border-[#F7CAC9]/50 text-xs text-white p-2.5 rounded-[2px] outline-none font-sans"
+                    />
+                    <div className="flex items-center gap-2">
                       <button
                         type="button"
-                        onClick={() => {
-                          setEditingNoteId(selectedSnapshot.id);
-                          setNoteInput(selectedSnapshot.note || '');
-                        }}
-                        className="px-2 py-1 fluent-box-nested hover:bg-white/15 text-white rounded-[2px] text-[11px] shrink-0 cursor-pointer"
+                        onClick={() => handleSaveNote(selectedSnapshot.id)}
+                        className="min-h-[36px] px-3 py-1.5 bg-[#F7CAC9] hover:bg-[#FCEEEC] text-[#190839] rounded-[2px] font-bold text-xs cursor-pointer"
                       >
-                        {selectedSnapshot.note ? 'Sửa' : '+ Thêm'}
+                        Lưu Ghi Chú
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditingNoteId(null)}
+                        className="min-h-[36px] px-3 py-1.5 bg-[#160832] hover:bg-white/10 border border-white/10 text-white rounded-[2px] text-xs cursor-pointer"
+                      >
+                        Hủy
                       </button>
                     </div>
-                  )}
+                  </div>
+                ) : (
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="text-white/80 italic font-sans">
+                      {selectedSnapshot.note || 'Chưa có ghi chú nào cho khoảnh khắc này.'}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingNoteId(selectedSnapshot.id);
+                        setNoteInput(selectedSnapshot.note || '');
+                      }}
+                      className="px-2.5 py-1 bg-[#160832] hover:bg-white/10 border border-white/10 text-white rounded-[2px] text-[11px] shrink-0 cursor-pointer"
+                    >
+                      {selectedSnapshot.note ? 'Sửa' : '+ Thêm'}
+                    </button>
+                  </div>
+                )}
 
-                  {/* Distribution list if available */}
-                  {selectedSnapshot.top_distribution && selectedSnapshot.top_distribution.length > 0 && (
-                    <div className="pt-2 border-t border-white/10 space-y-1">
-                      <span className="text-[11px] text-white/50 font-bold uppercase">Phân Bố Đáp Án:</span>
-                      <div className="space-y-1">
-                        {selectedSnapshot.top_distribution.map((d, i) => (
-                          <div key={i} className="flex items-center justify-between text-[11px]">
-                            <span className="truncate max-w-[200px] text-white/70">{d.label}</span>
-                            <span className="font-bold text-white">{d.percent}% ({d.count})</span>
-                          </div>
-                        ))}
-                      </div>
+                {selectedSnapshot.top_distribution && selectedSnapshot.top_distribution.length > 0 && (
+                  <div className="pt-2 border-t border-white/10 space-y-1">
+                    <span className="text-[11px] text-white/50 font-bold uppercase">Phân Bố Đáp Án:</span>
+                    <div className="space-y-1 tabular-nums">
+                      {selectedSnapshot.top_distribution.map((d, i) => (
+                        <div key={i} className="flex items-center justify-between text-[11px]">
+                          <span className="truncate max-w-[200px] text-white/70">{d.label}</span>
+                          <span className="font-bold text-white">{d.percent}% ({d.count})</span>
+                        </div>
+                      ))}
                     </div>
-                  )}
-                </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </ResponsiveModal>
 
       {/* Clear All Confirmation Modal */}
-      {isClearAllDialogOpen && (
-        <div className="fluent-dialog-overlay animate-fadeIn">
-          <div className="max-w-md w-full fluent-box border border-rose-500/30 rounded-[2px] p-6 shadow-2xl text-white">
-            <h3 className="font-black text-rose-300 text-lg">Xác nhận Xóa Sạch?</h3>
-            <p className="text-white/70 text-sm mt-2">
-              Xác nhận xóa sạch toàn bộ {snapshots.length} ảnh chụp khoảnh khắc trong nhật ký? Thao tác này không thể hoàn tác.
-            </p>
-            <div className="mt-6 flex justify-end gap-3">
-              <button
-                type="button"
-                onClick={() => setIsClearAllDialogOpen(false)}
-                className="px-4 py-2 rounded-[2px] fluent-box-nested hover:bg-white/15 text-white font-bold text-sm transition cursor-pointer"
-              >
-                Hủy
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  vibrateWarning();
-                  snapshotService.clearAllSnapshots();
-                  setSnapshots([]);
-                  setSelectedSnapshot(null);
-                  setIsClearAllDialogOpen(false);
-                }}
-                className="px-4 py-2 rounded-[2px] bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm transition shadow-lg cursor-pointer"
-              >
-                Đồng ý Xóa Sạch
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmDialog
+        isOpen={isClearAllDialogOpen}
+        onClose={() => setIsClearAllDialogOpen(false)}
+        onConfirm={() => {
+          vibrateWarning();
+          snapshotService.clearAllSnapshots();
+          setSnapshots([]);
+          setSelectedSnapshot(null);
+          setIsClearAllDialogOpen(false);
+        }}
+        title="Xác nhận Xóa Sạch?"
+        description={`Xác nhận xóa sạch toàn bộ ${snapshots.length} ảnh chụp khoảnh khắc trong nhật ký? Thao tác này không thể hoàn tác.`}
+        tone="danger"
+        confirmLabel="Đồng ý Xóa Sạch"
+      />
 
       {/* Single Item Delete Confirmation Modal */}
-      {deleteTargetId && (
-        <div className="fluent-dialog-overlay animate-fadeIn">
-          <div className="max-w-md w-full fluent-box border border-rose-500/30 rounded-[2px] p-6 shadow-2xl text-white">
-            <h3 className="font-black text-rose-300 text-lg">Xác nhận Xóa?</h3>
-            <p className="text-white/70 text-sm mt-2">
-              Bạn có chắc muốn xóa ảnh chụp khoảnh khắc này khỏi nhật ký không?
-            </p>
-            <div className="mt-6 flex justify-end gap-3">
-              <button
-                type="button"
-                onClick={() => setDeleteTargetId(null)}
-                className="px-4 py-2 rounded-[2px] fluent-box-nested hover:bg-white/15 text-white font-bold text-sm transition cursor-pointer"
-              >
-                Hủy
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  vibrateError();
-                  const updated = snapshotService.deleteSnapshot(deleteTargetId);
-                  setSnapshots(updated);
-                  if (selectedSnapshot?.id === deleteTargetId) {
-                    setSelectedSnapshot(null);
-                  }
-                  setDeleteTargetId(null);
-                }}
-                className="px-4 py-2 rounded-[2px] bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm transition shadow-lg cursor-pointer"
-              >
-                Đồng ý Xóa
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmDialog
+        isOpen={Boolean(deleteTargetId)}
+        onClose={() => setDeleteTargetId(null)}
+        onConfirm={() => {
+          if (!deleteTargetId) return;
+          vibrateError();
+          const updated = snapshotService.deleteSnapshot(deleteTargetId);
+          setSnapshots(updated);
+          if (selectedSnapshot?.id === deleteTargetId) {
+            setSelectedSnapshot(null);
+          }
+          setDeleteTargetId(null);
+        }}
+        title="Xác nhận Xóa?"
+        description="Bạn có chắc muốn xóa ảnh chụp khoảnh khắc này khỏi nhật ký không?"
+        tone="danger"
+        confirmLabel="Đồng ý Xóa"
+      />
     </div>
   );
 };

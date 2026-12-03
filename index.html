@@ -22,19 +22,26 @@
     <meta name="application-name" content="BTI 2027" />
     <meta name="format-detection" content="telephone=no" />
 
-    <!-- Font Preloads (SVN-Gilroy & NEXON Lv1 Gothic for Korean) -->
+    <!-- Core Font Preloads (Essential SVN-Gilroy weights; Korean fonts preloaded conditionally) -->
     <link rel="preload" href="/fonts/SVN-Gilroy-Medium.otf" as="font" type="font/otf" crossorigin />
     <link rel="preload" href="/fonts/SVN-Gilroy-SemiBold.otf" as="font" type="font/otf" crossorigin />
     <link rel="preload" href="/fonts/SVN-Gilroy-Bold.otf" as="font" type="font/otf" crossorigin />
-    <link rel="preload" href="/fonts/SVN-Gilroy-XBold.otf" as="font" type="font/otf" crossorigin />
-    <link rel="preload" href="/fonts/SVN-Gilroy-Black.otf" as="font" type="font/otf" crossorigin />
-    <link rel="preload" href="/fonts/NEXONLv1GothicRegular.ttf" as="font" type="font/ttf" crossorigin />
-    <link rel="preload" href="/fonts/NEXONLv1GothicBold.ttf" as="font" type="font/ttf" crossorigin />
     <script>
       (function() {
         try {
           var savedLang = localStorage.getItem('bti_lang') || 'vi';
           document.documentElement.lang = savedLang;
+          if (savedLang === 'ko') {
+            ['/fonts/NEXONLv1GothicRegular.ttf', '/fonts/NEXONLv1GothicBold.ttf'].forEach(function(href) {
+              var link = document.createElement('link');
+              link.rel = 'preload';
+              link.as = 'font';
+              link.type = 'font/ttf';
+              link.crossOrigin = 'anonymous';
+              link.href = href;
+              document.head.appendChild(link);
+            });
+          }
         } catch (e) {}
       })();
     </script>

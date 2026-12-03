@@ -17,7 +17,8 @@ export default defineConfig(() => {
       emptyOutDir: true,
       assetsDir: 'assets',
       sourcemap: false,
-      chunkSizeWarningLimit: 1200,
+      cssCodeSplit: true,
+      chunkSizeWarningLimit: 900,
       rollupOptions: {
         output: {
           manualChunks(id) {
@@ -25,10 +26,22 @@ export default defineConfig(() => {
               if (id.includes('react') || id.includes('react-dom') || id.includes('scheduler')) {
                 return 'vendor-react';
               }
-              if (id.includes('firebase')) {
-                return 'vendor-firebase';
+              if (id.includes('firebase/auth') || id.includes('@firebase/auth')) {
+                return 'vendor-firebase-auth';
               }
-              if (id.includes('recharts') || id.includes('d3-') || id.includes('victory-vendor')) {
+              if (id.includes('firebase/firestore') || id.includes('@firebase/firestore')) {
+                return 'vendor-firebase-firestore';
+              }
+              if (id.includes('firebase') || id.includes('@firebase')) {
+                return 'vendor-firebase-core';
+              }
+              if (id.includes('motion') || id.includes('framer-motion')) {
+                return 'vendor-motion';
+              }
+              if (id.includes('d3-') || id.includes('victory-vendor')) {
+                return 'vendor-d3';
+              }
+              if (id.includes('recharts')) {
                 return 'vendor-charts';
               }
               if (id.includes('lucide-react')) {
@@ -37,7 +50,7 @@ export default defineConfig(() => {
               if (id.includes('qrcode') || id.includes('canvas-confetti')) {
                 return 'vendor-utils';
               }
-              if (id.includes('html2canvas') || id.includes('html-to-image') || id.includes('dom-to-image')) {
+              if (id.includes('html2canvas')) {
                 return 'vendor-canvas';
               }
             }

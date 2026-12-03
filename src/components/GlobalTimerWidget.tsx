@@ -352,10 +352,10 @@ export const GlobalTimerWidget: React.FC<GlobalTimerWidgetProps> = React.memo(({
                   ? 'bg-purple-950/80 text-purple-300 border-purple-500/50'
                   : 'bg-white/5 text-white/80 border-white/15'
           }`}>
-            <span className="text-2xl sm:text-3xl tracking-tight">
+            <span className="text-2xl sm:text-3xl tracking-tight tabular-nums">
               {String(currentSec).padStart(2, '0')}
             </span>
-            <span className="text-xs text-white/50 font-normal">/{totalLimit}s</span>
+            <span className="text-xs text-white/50 font-normal tabular-nums">/{totalLimit}s</span>
           </div>
 
           <div>
@@ -384,8 +384,8 @@ export const GlobalTimerWidget: React.FC<GlobalTimerWidgetProps> = React.memo(({
 
               {/* Vote Count Telemetry Pill */}
               {totalAudience > 0 && (
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-[2px] bg-sky-950/70 text-sky-200 border border-sky-500/30 flex items-center gap-1">
-                  <Users className="w-3 h-3 text-sky-400" />
+                <span className="text-[10px] font-mono tabular-nums px-2 py-0.5 rounded-[2px] bg-sky-950/70 text-sky-200 border border-sky-500/30 flex items-center gap-1 whitespace-nowrap">
+                  <Users className="w-3 h-3 text-sky-400 shrink-0" />
                   <span>Đã nộp: <strong className="text-white font-bold">{totalVotes}/{totalAudience}</strong> ({votePercent}%)</span>
                 </span>
               )}
@@ -849,7 +849,7 @@ export const GlobalTimerWidget: React.FC<GlobalTimerWidgetProps> = React.memo(({
               <Zap className="w-3.5 h-3.5 text-amber-400 animate-pulse" />
               <span>Tiến Trình Loại Trừ 10s (6 Phương Án):</span>
             </div>
-            <span className="text-[10px] text-amber-200/80">
+            <span className="text-[10px] text-amber-200/80 tabular-nums">
               Đã loại: <strong>{gameState.eliminated_options?.length || 0}/4</strong>
             </span>
           </div>

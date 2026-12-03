@@ -129,7 +129,7 @@ export const AiTranslationModal: React.FC<AiTranslationModalProps> = ({
                 Trung Tâm Chuyển Ngữ Đề Thi Khảo Thí
               </h3>
               <p className="text-[11px] text-white/50 font-mono">
-                Mã: {gameState.question_id} • {gameState.round_name}
+                Mã: {gameState.question_id} · {gameState.round_name}
               </p>
             </div>
           </div>

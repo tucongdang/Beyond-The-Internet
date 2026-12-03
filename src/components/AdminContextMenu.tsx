@@ -207,7 +207,7 @@ export const AdminContextMenu: React.FC<AdminContextMenuProps> = React.memo(({
         <div className="flex items-center gap-1.5">
           <div className="w-2 h-2 rounded-full bg-blue-400 animate-ping" />
           <span className="text-[10px] font-mono font-bold text-white/90 uppercase tracking-wider">
-            {gameState.question_id || 'BTI 2026'}
+            {gameState.question_id || 'BTI 2027'}
           </span>
         </div>
         {getStatusBadge()}

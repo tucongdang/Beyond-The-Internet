@@ -142,7 +142,7 @@ export const googleFormsService = {
       throw new Error('Chưa đăng nhập Google Workspace. Vui lòng xác thực tài khoản Google.');
     }
 
-    const eventName = options?.eventTitle || 'Beyond The Internet 2026';
+    const eventName = options?.eventTitle || 'Beyond The Internet 2027';
     const formTitle = `${eventName} - Khảo Sát Đánh Giá Khán Giả`;
 
     // 1. Create initial empty form via backend proxy (avoids browser CORS)
@@ -213,7 +213,7 @@ export const googleFormsService = {
         {
           createItem: {
             item: {
-              title: '1. Bạn đánh giá tổng quan chương trình Beyond The Internet 2026 ở mức độ nào?',
+              title: '1. Bạn đánh giá tổng quan chương trình Beyond The Internet 2027 ở mức độ nào?',
               description: 'Thang điểm từ 1 (Chưa hài lòng) đến 5 (Tuyệt vời)',
               questionItem: {
                 question: {

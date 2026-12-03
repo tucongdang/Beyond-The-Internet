@@ -235,4 +235,20 @@ export const QuestionLikeButton: React.FC<QuestionLikeButtonProps> = React.memo(
       ))}
     </button>
   );
+}, (prev, next) => {
+  if (
+    prev.questionId !== next.questionId ||
+    prev.user?.uid !== next.user?.uid ||
+    prev.variant !== next.variant ||
+    prev.className !== next.className ||
+    prev.showLabel !== next.showLabel ||
+    prev.onLikeChange !== next.onLikeChange
+  ) {
+    return false;
+  }
+  const qId = next.questionId;
+  return (
+    prev.gameState?.question_likes?.[qId] === next.gameState?.question_likes?.[qId] &&
+    prev.gameState?.question_likes_uids?.[qId] === next.gameState?.question_likes_uids?.[qId]
+  );
 });

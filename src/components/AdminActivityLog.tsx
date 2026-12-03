@@ -32,6 +32,7 @@ import {
 import { ActivityLogItem, ActivityLogCategory } from '../types';
 import { exportAuditLogsToCSV, exportToJSON, exportToJSONLines } from '../utils/exportUtils';
 import { syncService } from '../services/syncService';
+import { ConfirmDialog } from './ui/ConfirmDialog';
 
 export const AdminActivityLog: React.FC = () => {
   const [firestoreLogs, setFirestoreLogs] = useState<ActivityLogItem[]>([]);
@@ -263,7 +264,7 @@ export const AdminActivityLog: React.FC = () => {
     }
 
     const payload = {
-      app: 'Beyond The Internet 2026 Admin Portal',
+      app: 'Beyond The Internet 2027 Admin Portal',
       exportType: 'SESSION_AUDIT_LOGS_JSON',
       exportedAt: new Date().toISOString(),
       timestamp: Date.now(),
@@ -326,51 +327,55 @@ export const AdminActivityLog: React.FC = () => {
   };
 
   return (
-    <div className="space-y-4 sm:space-y-6">
+    <div className="space-y-4">
       {/* Header Context Box */}
-      <div className="fluent-box rounded-[2px] border border-cyan-500/30 p-4 sm:p-5 bg-gradient-to-r from-[#004E8C]/30 to-purple-900/30 backdrop-blur-md">
+      <div className="bg-[#160832] rounded-[2px] border border-white/10 p-4 sm:p-5">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <ShieldCheck className="w-5 h-5 text-cyan-400" />
-              <h2 className="text-base sm:text-lg font-black text-white tracking-wide uppercase">
-                Trung Tâm Nhật Ký & Dữ Liệu Nghiên Cứu (Audit Action & Research Logs)
+              <ShieldCheck className="w-4 h-4 text-[#F7CAC9]" />
+              <h2 className="text-sm sm:text-base font-black text-white tracking-wider uppercase">
+                05. NHẬT KÝ HOẠT ĐỘNG &amp; AUDIT LOGS
               </h2>
             </div>
-            <p className="text-xs sm:text-sm text-white/70 leading-relaxed max-w-4xl">
-              Lưu vết thời gian thực mọi thao tác Ban Tổ Chức (chuyển câu, khóa nhận bài, công bố đáp án), phản xạ tương tác của thí sinh (độ trễ phản hồi ms), thăm dò ý kiến và dữ liệu phân tích Item phục vụ <strong>giải trình khiếu nại</strong> &amp; <strong>công bố nghiên cứu khoa học (SPSS, R, Python)</strong>.
+            <p className="text-xs text-white/65 leading-relaxed max-w-4xl">
+              Lưu vết thời gian thực thao tác Ban Tổ Chức, phản xạ thí sinh (ms), thăm dò ý kiến và dữ liệu phân tích phục vụ giải trình &amp; nghiên cứu khoa học (SPSS, R, Python).
             </p>
           </div>
 
           {/* Quick Export Suite Buttons */}
           <div className="flex flex-wrap items-center gap-2 shrink-0">
             <button
+              type="button"
               onClick={handleExportSessionLogsJSON}
-              className="px-3.5 py-2 text-xs font-black rounded-[2px] bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white flex items-center gap-2 shadow-lg shadow-emerald-950/40 transition cursor-pointer border border-emerald-400/40 transform active:scale-95"
+              className="min-h-[40px] sm:min-h-[36px] px-3.5 py-1.5 text-xs font-black rounded-[2px] bg-[#F7CAC9] hover:bg-[#f2b8b6] text-[#190839] flex items-center gap-1.5 transition cursor-pointer"
               title="Xuất dữ liệu nhật ký phiên hiện tại ra tệp JSON để lưu trữ hoặc phân tích ngoại tuyến"
             >
-              <Download className="w-4 h-4 text-emerald-200" />
+              <Download className="w-3.5 h-3.5" />
               <span>Export Logs (JSON)</span>
             </button>
             <button
+              type="button"
               onClick={handleExportResearchCSV}
-              className="px-3 py-2 text-xs font-bold rounded-[2px] bg-cyan-600 hover:bg-cyan-500 text-white flex items-center gap-2 shadow-lg transition cursor-pointer border border-cyan-400/40"
+              className="min-h-[40px] sm:min-h-[36px] px-3 py-1.5 text-xs font-bold rounded-[2px] bg-[#100526] hover:bg-white/10 text-white flex items-center gap-1.5 transition cursor-pointer border border-white/15"
               title="Xuất tệp CSV Nghiên Cứu & Audit Log đầy đủ"
             >
-              <FileSpreadsheet className="w-4 h-4" />
+              <FileSpreadsheet className="w-3.5 h-3.5 text-[#92A8D1]" />
               <span>Xuất CSV</span>
             </button>
             <button
+              type="button"
               onClick={handleExportJSON}
-              className="px-3 py-2 text-xs font-bold rounded-[2px] fluent-box-nested hover:bg-white/20 text-white flex items-center gap-2 transition cursor-pointer border border-white/15"
+              className="min-h-[40px] sm:min-h-[36px] px-3 py-1.5 text-xs font-bold rounded-[2px] bg-[#100526] hover:bg-white/10 text-white flex items-center gap-1.5 transition cursor-pointer border border-white/15"
               title="Xuất Full JSON Dump cho R / Python / SPSS"
             >
-              <Database className="w-4 h-4 text-purple-300" />
+              <Database className="w-3.5 h-3.5 text-purple-300" />
               <span>Full JSON</span>
             </button>
             <button
+              type="button"
               onClick={handleExportJSONL}
-              className="px-2.5 py-2 text-xs font-bold rounded-[2px] fluent-box-nested hover:bg-white/20 text-white/80 hover:text-white flex items-center gap-1.5 transition cursor-pointer border border-white/10"
+              className="min-h-[40px] sm:min-h-[36px] px-2.5 py-1.5 text-xs font-bold rounded-[2px] bg-[#100526] hover:bg-white/10 text-white/80 hover:text-white flex items-center gap-1.5 transition cursor-pointer border border-white/15"
               title="Xuất JSON Lines (.jsonl)"
             >
               <Code2 className="w-3.5 h-3.5" />
@@ -380,123 +385,129 @@ export const AdminActivityLog: React.FC = () => {
         </div>
       </div>
 
-      {/* Research Statistical Summary KPI Metrics */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
-        <div className="fluent-box-nested rounded-[2px] border border-white/10 p-3 flex flex-col justify-center text-center shadow-lg">
-          <span className="text-[11px] text-slate-400 font-semibold mb-1 flex items-center justify-center gap-1">
-            <Layers className="w-3.5 h-3.5 text-cyan-400" /> Dung Lượng Mẫu (N)
+      {/* Research Statistical Summary KPI Hairline Matrix */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 bg-[#160832] border border-white/10 rounded-[2px] divide-x divide-y lg:divide-y-0 divide-white/10 tabular-nums">
+        <div className="p-3 flex flex-col justify-center text-center">
+          <span className="text-[11px] text-white/55 font-semibold mb-1 flex items-center justify-center gap-1">
+            <Layers className="w-3.5 h-3.5 text-[#92A8D1]" /> Dung Lượng (N)
           </span>
-          <span className="text-xl sm:text-2xl font-black text-white">{stats.total}</span>
+          <span className="text-xl font-black text-white font-mono">{stats.total}</span>
           <span className="text-[10px] text-white/40 mt-0.5">Biến cố ghi nhận</span>
         </div>
 
-        <div className="fluent-box-nested rounded-[2px] border border-white/10 p-3 flex flex-col justify-center text-center shadow-lg">
-          <span className="text-[11px] text-slate-400 font-semibold mb-1 flex items-center justify-center gap-1">
+        <div className="p-3 flex flex-col justify-center text-center">
+          <span className="text-[11px] text-white/55 font-semibold mb-1 flex items-center justify-center gap-1">
             <ShieldCheck className="w-3.5 h-3.5 text-cyan-400" /> Thao Tác BTC
           </span>
-          <span className="text-xl sm:text-2xl font-black text-cyan-400">{stats.adminCount}</span>
+          <span className="text-xl font-black text-cyan-300 font-mono">{stats.adminCount}</span>
           <span className="text-[10px] text-white/40 mt-0.5">Đổi câu, Khóa, Reveal</span>
         </div>
 
-        <div className="fluent-box-nested rounded-[2px] border border-white/10 p-3 flex flex-col justify-center text-center shadow-lg">
-          <span className="text-[11px] text-slate-400 font-semibold mb-1 flex items-center justify-center gap-1">
+        <div className="p-3 flex flex-col justify-center text-center">
+          <span className="text-[11px] text-white/55 font-semibold mb-1 flex items-center justify-center gap-1">
             <Send className="w-3.5 h-3.5 text-emerald-400" /> Lượt Phản Hồi
           </span>
-          <span className="text-xl sm:text-2xl font-black text-emerald-400">{stats.userRespCount}</span>
+          <span className="text-xl font-black text-emerald-300 font-mono">{stats.userRespCount}</span>
           <span className="text-[10px] text-white/40 mt-0.5">Bài nộp thí sinh</span>
         </div>
 
-        <div className="fluent-box-nested rounded-[2px] border border-white/10 p-3 flex flex-col justify-center text-center shadow-lg">
-          <span className="text-[11px] text-slate-400 font-semibold mb-1 flex items-center justify-center gap-1">
+        <div className="p-3 flex flex-col justify-center text-center">
+          <span className="text-[11px] text-white/55 font-semibold mb-1 flex items-center justify-center gap-1">
             <Clock className="w-3.5 h-3.5 text-amber-400" /> Phản Xạ TB (RT)
           </span>
-          <span className="text-xl sm:text-2xl font-black text-amber-400">{stats.meanLatencySec}s</span>
-          <span className="text-[10px] text-white/40 mt-0.5">{stats.latencySampleCount} mẫu đo lường</span>
+          <span className="text-xl font-black text-amber-300 font-mono">{stats.meanLatencySec}s</span>
+          <span className="text-[10px] text-white/40 mt-0.5">{stats.latencySampleCount} mẫu đo</span>
         </div>
 
-        <div className="fluent-box-nested rounded-[2px] border border-white/10 p-3 flex flex-col justify-center text-center shadow-lg">
-          <span className="text-[11px] text-slate-400 font-semibold mb-1 flex items-center justify-center gap-1">
+        <div className="p-3 flex flex-col justify-center text-center">
+          <span className="text-[11px] text-white/55 font-semibold mb-1 flex items-center justify-center gap-1">
             <BarChart3 className="w-3.5 h-3.5 text-pink-400" /> VCNV &amp; Poll
           </span>
-          <span className="text-xl sm:text-2xl font-black text-pink-400">{stats.vcnvPollCount}</span>
+          <span className="text-xl font-black text-pink-300 font-mono">{stats.vcnvPollCount}</span>
           <span className="text-[10px] text-white/40 mt-0.5">Dự đoán &amp; Thăm dò</span>
         </div>
 
-        <div className="fluent-box-nested rounded-[2px] border border-white/10 p-3 flex flex-col justify-center text-center shadow-lg">
-          <span className="text-[11px] text-slate-400 font-semibold mb-1 flex items-center justify-center gap-1">
-            <Cpu className="w-3.5 h-3.5 text-purple-400" /> Telemetry &amp; Log
+        <div className="p-3 flex flex-col justify-center text-center">
+          <span className="text-[11px] text-white/55 font-semibold mb-1 flex items-center justify-center gap-1">
+            <Cpu className="w-3.5 h-3.5 text-purple-400" /> Telemetry
           </span>
-          <span className="text-xl sm:text-2xl font-black text-purple-400">{stats.systemCount}</span>
+          <span className="text-xl font-black text-purple-300 font-mono">{stats.systemCount}</span>
           <span className="text-[10px] text-white/40 mt-0.5">Snapshot, Cheer, Sync</span>
         </div>
       </div>
 
       {/* Main Research Log Explorer Card */}
-      <div className="fluent-box rounded-[2px] border border-white/10 shadow-2xl flex flex-col min-h-[640px]">
+      <div className="bg-[#160832] rounded-[2px] border border-white/10 flex flex-col min-h-[600px]">
         {/* Navigation & Research Category Filter Tabs */}
-        <div className="p-3 sm:p-4 border-b border-white/10 bg-black/20 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="p-3 sm:p-4 border-b border-white/10 bg-[#100526] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           {/* Category Tabs */}
-          <div className="flex flex-wrap items-center gap-1 sm:gap-1.5">
+          <div className="flex flex-wrap items-center gap-1 bg-[#160832] border border-white/10 p-1 rounded-[2px] tabular-nums">
             <button
+              type="button"
               onClick={() => setActiveCategory('ALL')}
-              className={`px-3 py-1.5 text-xs font-bold rounded-[2px] transition cursor-pointer ${
+              className={`min-h-[36px] px-3 py-1.5 text-xs font-bold rounded-[2px] transition cursor-pointer ${
                 activeCategory === 'ALL'
-                  ? 'bg-cyan-500 text-slate-950 shadow-md font-black'
-                  : 'fluent-box-nested text-white/70 hover:text-white hover:bg-white/10 border border-white/10'
+                  ? 'bg-[#F7CAC9] text-[#190839] font-black'
+                  : 'text-white/65 hover:text-white hover:bg-white/10'
               }`}
             >
               Tất Cả ({logs.length})
             </button>
             <button
+              type="button"
               onClick={() => setActiveCategory('ADMIN_CONTROL')}
-              className={`px-3 py-1.5 text-xs font-bold rounded-[2px] transition cursor-pointer flex items-center gap-1.5 ${
+              className={`min-h-[36px] px-3 py-1.5 text-xs font-bold rounded-[2px] transition cursor-pointer flex items-center gap-1.5 ${
                 activeCategory === 'ADMIN_CONTROL'
-                  ? 'bg-cyan-500 text-slate-950 shadow-md font-black'
-                  : 'fluent-box-nested text-cyan-300/80 hover:text-cyan-200 hover:bg-white/10 border border-cyan-500/20'
+                  ? 'bg-[#F7CAC9] text-[#190839] font-black'
+                  : 'text-white/65 hover:text-white hover:bg-white/10'
               }`}
             >
               <ShieldCheck className="w-3.5 h-3.5" />
               <span>Quản Trị BTC ({stats.adminCount})</span>
             </button>
             <button
+              type="button"
               onClick={() => setActiveCategory('USER_INTERACTION')}
-              className={`px-3 py-1.5 text-xs font-bold rounded-[2px] transition cursor-pointer flex items-center gap-1.5 ${
+              className={`min-h-[36px] px-3 py-1.5 text-xs font-bold rounded-[2px] transition cursor-pointer flex items-center gap-1.5 ${
                 activeCategory === 'USER_INTERACTION'
-                  ? 'bg-emerald-500 text-slate-950 shadow-md font-black'
-                  : 'fluent-box-nested text-emerald-300/80 hover:text-emerald-200 hover:bg-white/10 border border-emerald-500/20'
+                  ? 'bg-[#F7CAC9] text-[#190839] font-black'
+                  : 'text-white/65 hover:text-white hover:bg-white/10'
               }`}
             >
               <Send className="w-3.5 h-3.5" />
               <span>Thí Sinh ({stats.userRespCount})</span>
             </button>
             <button
+              type="button"
               onClick={() => setActiveCategory('VCNV_WORKFLOW')}
-              className={`px-3 py-1.5 text-xs font-bold rounded-[2px] transition cursor-pointer flex items-center gap-1.5 ${
+              className={`min-h-[36px] px-3 py-1.5 text-xs font-bold rounded-[2px] transition cursor-pointer flex items-center gap-1.5 ${
                 activeCategory === 'VCNV_WORKFLOW'
-                  ? 'bg-amber-500 text-slate-950 shadow-md font-black'
-                  : 'fluent-box-nested text-amber-300/80 hover:text-amber-200 hover:bg-white/10 border border-amber-500/20'
+                  ? 'bg-[#F7CAC9] text-[#190839] font-black'
+                  : 'text-white/65 hover:text-white hover:bg-white/10'
               }`}
             >
               <Sparkles className="w-3.5 h-3.5" />
               <span>VCNV</span>
             </button>
             <button
+              type="button"
               onClick={() => setActiveCategory('POLL_SURVEY')}
-              className={`px-3 py-1.5 text-xs font-bold rounded-[2px] transition cursor-pointer flex items-center gap-1.5 ${
+              className={`min-h-[36px] px-3 py-1.5 text-xs font-bold rounded-[2px] transition cursor-pointer flex items-center gap-1.5 ${
                 activeCategory === 'POLL_SURVEY'
-                  ? 'bg-pink-500 text-slate-950 shadow-md font-black'
-                  : 'fluent-box-nested text-pink-300/80 hover:text-pink-200 hover:bg-white/10 border border-pink-500/20'
+                  ? 'bg-[#F7CAC9] text-[#190839] font-black'
+                  : 'text-white/65 hover:text-white hover:bg-white/10'
               }`}
             >
               <BarChart3 className="w-3.5 h-3.5" />
               <span>Khảo Sát Poll</span>
             </button>
             <button
+              type="button"
               onClick={() => setActiveCategory('SYSTEM_TELEMETRY')}
-              className={`px-3 py-1.5 text-xs font-bold rounded-[2px] transition cursor-pointer flex items-center gap-1.5 ${
+              className={`min-h-[36px] px-3 py-1.5 text-xs font-bold rounded-[2px] transition cursor-pointer flex items-center gap-1.5 ${
                 activeCategory === 'SYSTEM_TELEMETRY'
-                  ? 'bg-purple-500 text-slate-950 shadow-md font-black'
-                  : 'fluent-box-nested text-purple-300/80 hover:text-purple-200 hover:bg-white/10 border border-purple-500/20'
+                  ? 'bg-[#F7CAC9] text-[#190839] font-black'
+                  : 'text-white/65 hover:text-white hover:bg-white/10'
               }`}
             >
               <Cpu className="w-3.5 h-3.5" />
@@ -508,18 +519,20 @@ export const AdminActivityLog: React.FC = () => {
           <div className="flex items-center gap-2">
             {activeCategory !== 'ALL' && (
               <button
+                type="button"
                 onClick={handleExportFilteredCSV}
-                className="px-2.5 py-1.5 text-xs rounded-[2px] fluent-box-nested hover:bg-white/15 text-white flex items-center gap-1.5 transition cursor-pointer border border-white/10"
+                className="min-h-[38px] px-3 py-1.5 text-xs rounded-[2px] bg-[#160832] hover:bg-white/10 text-white flex items-center gap-1.5 transition cursor-pointer border border-white/15"
                 title="Xuất CSV cho nhóm đang lọc"
               >
-                <Download className="w-3.5 h-3.5 text-cyan-300" />
+                <Download className="w-3.5 h-3.5 text-[#92A8D1]" />
                 <span>Xuất nhóm lọc</span>
               </button>
             )}
 
             <button
+              type="button"
               onClick={() => setIsClearDialogOpen(true)}
-              className="px-2.5 py-1.5 text-xs rounded-[2px] bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 flex items-center gap-1.5 transition cursor-pointer"
+              className="min-h-[38px] px-3 py-1.5 text-xs rounded-[2px] bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 flex items-center gap-1.5 transition cursor-pointer"
               title="Xóa tất cả bản ghi nhật ký khỏi database"
             >
               <Trash2 className="w-3.5 h-3.5" />
@@ -529,20 +542,21 @@ export const AdminActivityLog: React.FC = () => {
         </div>
 
         {/* Search Bar & Secondary Controls */}
-        <div className="p-3 sm:p-4 border-b border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 bg-white/[0.02]">
+        <div className="p-3 sm:p-4 border-b border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="relative w-full sm:max-w-md">
-            <Search className="w-4 h-4 text-[#F7CAC9] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#F7CAC9] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Tìm theo MSSV, Tên thí sinh, Q_ID, Action code..."
-              className="w-full pl-9 pr-3 py-1.5 text-xs rounded-[2px] fluent-box-nested border border-white/10 text-white placeholder-white/40 focus:outline-none focus:border-cyan-400"
+              className="w-full min-h-[38px] pl-9 pr-8 py-1.5 text-xs rounded-[2px] bg-[#100526] border border-white/10 text-white placeholder-white/40 focus:outline-none focus:border-[#F7CAC9]"
             />
             {searchQuery && (
               <button
+                type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-white/40 hover:text-white text-xs"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-white/40 hover:text-white text-xs p-1 cursor-pointer"
               >
                 ×
               </button>
@@ -555,23 +569,23 @@ export const AdminActivityLog: React.FC = () => {
               <select
                 value={limitCount}
                 onChange={(e) => setLimitCount(Number(e.target.value))}
-                className="fluent-box-nested text-xs rounded-[2px] px-2 py-1 text-white border border-white/10 bg-transparent focus:outline-none"
+                className="bg-[#100526] text-xs rounded-[2px] px-2.5 py-1.5 text-white border border-white/10 focus:outline-none focus:border-[#F7CAC9]"
               >
-                <option value={100} className="bg-slate-900 text-white">100 bản ghi</option>
-                <option value={300} className="bg-slate-900 text-white">300 bản ghi</option>
-                <option value={500} className="bg-slate-900 text-white">500 bản ghi</option>
-                <option value={1000} className="bg-slate-900 text-white">1000 bản ghi</option>
+                <option value={100} className="bg-[#160832] text-white">100 bản ghi</option>
+                <option value={300} className="bg-[#160832] text-white">300 bản ghi</option>
+                <option value={500} className="bg-[#160832] text-white">500 bản ghi</option>
+                <option value={1000} className="bg-[#160832] text-white">1000 bản ghi</option>
               </select>
             </div>
 
-            <span className="text-xs text-white/50 font-mono">
+            <span className="text-xs text-white/50 font-mono tabular-nums">
               {filteredLogs.length} / {logs.length} bản ghi
             </span>
           </div>
         </div>
 
         {/* Log Entries Stream Table */}
-        <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-2.5 custom-scrollbar max-h-[600px]">
+        <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-2 custom-scrollbar max-h-[600px]">
           {filteredLogs.map((log, idx) => {
             const isExpanded = log.id ? expandedLogIds.has(log.id) : false;
             const hasMetadata = log.metadata && Object.keys(log.metadata).length > 0;
@@ -579,18 +593,18 @@ export const AdminActivityLog: React.FC = () => {
             return (
               <div
                 key={log.id || `${log.timestamp}-${idx}`}
-                className="fluent-box-nested border border-white/10 rounded-[2px] p-3 hover:bg-white/[0.08] transition relative group"
+                className="bg-[#100526] border border-white/10 rounded-[2px] p-3 hover:border-white/25 transition relative group"
               >
                 <div className="flex items-start justify-between gap-3">
                   {/* Left: Icon & Core Content */}
                   <div className="flex items-start gap-3 flex-1 min-w-0">
-                    <div className="mt-0.5 shrink-0 p-1.5 rounded-[2px] fluent-box border border-white/10">
+                    <div className="mt-0.5 shrink-0 p-1.5 rounded-[2px] bg-[#160832] border border-white/10">
                       {getIcon(log.type, log.category)}
                     </div>
 
                     <div className="flex-1 min-w-0 space-y-1">
                       {/* Top Badges & Timestamps */}
-                      <div className="flex flex-wrap items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-1.5">
                         {getCategoryBadge(log.category)}
                         
                         <span className="text-[11px] font-mono font-bold text-slate-300 bg-white/10 px-1.5 py-0.5 rounded-[2px]">
@@ -610,7 +624,7 @@ export const AdminActivityLog: React.FC = () => {
                         )}
 
                         {typeof log.latency_ms === 'number' && log.latency_ms > 0 && (
-                          <span className="text-[10px] font-mono text-amber-300 bg-amber-950/60 border border-amber-500/30 px-1.5 py-0.5 rounded-[2px]">
+                          <span className="text-[10px] font-mono text-amber-300 bg-amber-950/60 border border-amber-500/30 px-1.5 py-0.5 rounded-[2px] tabular-nums">
                             RT: {(log.latency_ms / 1000).toFixed(3)}s ({log.latency_ms}ms)
                           </span>
                         )}
@@ -629,15 +643,16 @@ export const AdminActivityLog: React.FC = () => {
                       {hasMetadata && (
                         <div className="pt-1">
                           <button
+                            type="button"
                             onClick={() => log.id && toggleExpand(log.id)}
-                            className="text-[11px] text-cyan-400 hover:text-cyan-300 flex items-center gap-1 font-mono cursor-pointer"
+                            className="text-[11px] text-[#92A8D1] hover:text-white flex items-center gap-1 font-mono cursor-pointer"
                           >
                             {isExpanded ? <ChevronDown className="w-3 h-3" /> : <ChevronRight className="w-3 h-3" />}
                             <span>{isExpanded ? 'Ẩn thông số JSON chi tiết' : 'Xem thông số JSON (Metadata / Payload)'}</span>
                           </button>
 
                           {isExpanded && (
-                            <div className="mt-2 fluent-box p-2.5 rounded-[2px] text-[11px] font-mono text-cyan-200/90 overflow-x-auto border border-cyan-500/20 bg-slate-950/80 max-h-48 custom-scrollbar">
+                            <div className="mt-2 bg-[#0D0420] p-2.5 rounded-[2px] text-[11px] font-mono text-cyan-200/90 overflow-x-auto border border-white/10 max-h-48 custom-scrollbar">
                               <pre className="whitespace-pre-wrap">{JSON.stringify(log.metadata, null, 2)}</pre>
                             </div>
                           )}
@@ -648,7 +663,7 @@ export const AdminActivityLog: React.FC = () => {
 
                   {/* Right: Timestamp & Action buttons */}
                   <div className="flex flex-col items-end gap-2 shrink-0">
-                    <div className="text-right">
+                    <div className="text-right tabular-nums">
                       <div className="text-xs font-mono font-bold text-white/80">
                         {new Date(log.timestamp).toLocaleTimeString('vi-VN', {
                           hour: '2-digit',
@@ -664,8 +679,9 @@ export const AdminActivityLog: React.FC = () => {
 
                     <div className="flex items-center gap-1 opacity-80 group-hover:opacity-100 transition-opacity">
                       <button
+                        type="button"
                         onClick={() => handleCopyLogItem(log)}
-                        className="p-1.5 rounded-[2px] fluent-box-nested hover:bg-white/20 text-slate-300 hover:text-white transition cursor-pointer border border-white/10"
+                        className="p-1.5 rounded-[2px] bg-[#160832] hover:bg-white/15 text-slate-300 hover:text-white transition cursor-pointer border border-white/10"
                         title="Sao chép chi tiết bản ghi (Audit Log Format)"
                       >
                         <Copy className="w-3.5 h-3.5" />
@@ -683,8 +699,9 @@ export const AdminActivityLog: React.FC = () => {
               <div>Không tìm thấy bản ghi nhật ký nào phù hợp với bộ lọc</div>
               {searchQuery && (
                 <button
+                  type="button"
                   onClick={() => setSearchQuery('')}
-                  className="text-xs text-cyan-400 underline cursor-pointer"
+                  className="text-xs text-[#F7CAC9] underline cursor-pointer"
                 >
                   Xóa từ khóa tìm kiếm
                 </button>
@@ -695,40 +712,21 @@ export const AdminActivityLog: React.FC = () => {
       </div>
 
       {/* Clear Confirmation Dialog */}
-      {isClearDialogOpen && (
-        <div className="fluent-dialog-overlay animate-fadeIn">
-          <div className="max-w-md w-full fluent-box border border-rose-500/40 rounded-[2px] p-6 shadow-2xl text-white space-y-4">
-            <div className="flex items-center gap-3 text-rose-400">
-              <AlertCircle className="w-6 h-6 shrink-0" />
-              <h3 className="font-black text-lg text-white">Xóa Toàn Bộ Nhật Ký Nghiên Cứu?</h3>
-            </div>
-            <p className="text-white/70 text-sm leading-relaxed">
-              Hành động này sẽ xóa vĩnh viễn tất cả <strong>{logs.length} bản ghi</strong> nhật ký hoạt động (Audit Action Logs) trên cơ sở dữ liệu. Dữ liệu sau khi xóa sẽ không thể phục hồi. Bạn đã chắc chắn xuất dữ liệu dự phòng chưa?
-            </p>
-            <div className="pt-2 flex justify-end gap-3">
-              <button
-                type="button"
-                onClick={() => setIsClearDialogOpen(false)}
-                className="px-4 py-2 rounded-[2px] fluent-box-nested hover:bg-white/20 text-white font-bold text-sm transition cursor-pointer border border-white/10"
-              >
-                Hủy bỏ
-              </button>
-              <button
-                type="button"
-                onClick={handleClearLogs}
-                className="px-4 py-2 rounded-[2px] bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm transition shadow-lg cursor-pointer"
-              >
-                Xác nhận Xóa Hết
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmDialog
+        isOpen={isClearDialogOpen}
+        onClose={() => setIsClearDialogOpen(false)}
+        onConfirm={handleClearLogs}
+        tone="danger"
+        title="Xóa Toàn Bộ Nhật Ký Nghiên Cứu?"
+        description={`Hành động này sẽ xóa vĩnh viễn tất cả ${logs.length} bản ghi nhật ký hoạt động (Audit Action Logs) trên cơ sở dữ liệu. Dữ liệu sau khi xóa sẽ không thể phục hồi. Bạn đã chắc chắn xuất dữ liệu dự phòng chưa?`}
+        confirmLabel="Xác nhận Xóa Hết"
+        cancelLabel="Hủy bỏ"
+      />
 
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-[350] fluent-box border border-cyan-500/40 text-cyan-200 px-4 py-3 rounded-[2px] shadow-2xl flex items-center gap-2 animate-fadeIn text-sm">
-          <CheckCircle2 className="w-4 h-4 text-cyan-400 shrink-0" />
+        <div className="fixed bottom-6 right-6 z-[350] bg-[#160832] border border-[#F7CAC9]/40 text-white px-4 py-3 rounded-[2px] flex items-center gap-2 text-sm">
+          <CheckCircle2 className="w-4 h-4 text-[#F7CAC9] shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}

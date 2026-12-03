@@ -11,14 +11,13 @@ import {
 import { GameState } from '../types';
 import { syncService } from '../services/syncService';
 import { soundFx } from '../services/audioEffects';
-import { RotatingSplitBackground } from './RotatingSplitBackground';
 
 interface MatchBreakAudienceOverlayProps {
   gameState: GameState;
   activeCount: number;
 }
 
-export const MatchBreakAudienceOverlay: React.FC<MatchBreakAudienceOverlayProps> = ({
+export const MatchBreakAudienceOverlay: React.FC<MatchBreakAudienceOverlayProps> = React.memo(({
   gameState,
   activeCount
 }) => {
@@ -67,58 +66,48 @@ export const MatchBreakAudienceOverlay: React.FC<MatchBreakAudienceOverlayProps>
   };
 
   return (
-    <div className="p-4 sm:p-6 rounded-[3px] bg-gradient-to-br from-[#1d0e33]/90 via-[#130722]/95 to-[#0b0314]/95 border border-amber-400/40 shadow-2xl backdrop-blur-xl text-center space-y-4 animate-fadeIn my-auto max-w-lg mx-auto w-full relative overflow-hidden">
-      {/* Rotating Split Background (MBC Movement) */}
-      <RotatingSplitBackground durationSeconds={10} darkColor="#190839" lightColor="#F7CAC9" opacity={0.08} isFixed={true} />
-
-      {/* Background Motion Layers */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden z-0">
-        <div className="absolute -top-1/2 -left-1/2 w-[200%] h-[200%] bg-[radial-gradient(ellipse_at_center,rgba(245,158,11,0.15)_0%,rgba(168,85,247,0.1)_35%,transparent_70%)] animate-spin-slow opacity-80" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 border border-amber-400/25 rounded-full animate-countdown-ripple" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 border border-purple-400/15 rounded-full animate-countdown-ripple" style={{ animationDelay: '1s' }} />
-      </div>
-
-      {/* Header Pill */}
-      <div className="relative z-10 inline-flex items-center gap-2 px-3 py-1 rounded-[2px] bg-amber-500/20 border border-amber-400/40 text-amber-300 font-mono text-xs font-bold uppercase tracking-wider">
-        <Coffee className="w-3.5 h-3.5 animate-bounce" />
+    <div className="p-5 sm:p-6 rounded-[2px] bg-[#160832] border border-amber-400/40 text-center space-y-4 animate-fadeIn my-auto max-w-lg mx-auto w-full">
+      {/* Header Badge */}
+      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-[2px] bg-[#100526] border border-amber-400/35 text-amber-300 font-mono text-xs font-bold uppercase tracking-wider">
+        <Coffee className="w-3.5 h-3.5" />
         <span>{matchBreak.title || 'TẠM DỪNG GIẢI LAO'}</span>
       </div>
 
       {/* Subtitle / Advisory */}
       {matchBreak.subtitle && (
-        <p className="relative z-10 text-xs sm:text-sm text-white/80 font-medium leading-relaxed">
+        <p className="text-xs sm:text-sm text-[#E2DBEC] font-medium leading-relaxed">
           {matchBreak.subtitle}
         </p>
       )}
 
       {/* Synchronized Countdown Clock */}
-      <div className="relative z-10 py-2">
-        <div className={`font-mono font-black text-5xl sm:text-6xl tracking-tight leading-none ${
-          isFinished 
-            ? 'text-emerald-300' 
-            : remainingSeconds <= 10 
-            ? 'text-rose-400 animate-pulse' 
+      <div className="py-2">
+        <div className={`font-mono font-black text-5xl sm:text-6xl tracking-tight leading-none tabular-nums ${
+          isFinished
+            ? 'text-emerald-300'
+            : remainingSeconds <= 10
+            ? 'text-rose-400'
             : 'text-amber-300'
         }`}>
           {formattedTime}
         </div>
 
-        <div className="w-full max-w-xs mx-auto mt-3 space-y-1">
-          <div className="w-full h-2 rounded-full bg-white/10 overflow-hidden border border-white/10">
-            <div 
-              className="h-full bg-gradient-to-r from-amber-400 to-purple-400 transition-all duration-300"
+        <div className="w-full max-w-xs mx-auto mt-3 space-y-1.5">
+          <div className="w-full h-2 rounded-[2px] bg-[#100526] overflow-hidden border border-white/10">
+            <div
+              className="h-full bg-[#F7CAC9] transition-all duration-300"
               style={{ width: `${progressPercent}%` }}
             />
           </div>
-          <div className="flex justify-between text-[10px] font-mono text-white/40">
-            <span>{isPaused ? '⏸️ Tạm dừng' : '⏳ Thời gian nghỉ'}</span>
+          <div className="flex justify-between text-[10px] font-mono text-[#B6A6D8] tabular-nums">
+            <span>{isPaused ? 'Tạm dừng' : 'Thời gian nghỉ'}</span>
             <span>{Math.floor(totalSeconds / 60)} phút</span>
           </div>
         </div>
       </div>
 
-      {/* Friendly Tip Box */}
-      <div className="p-3 rounded-[2px] bg-purple-950/50 border border-purple-500/30 text-[11px] text-purple-200 font-mono flex items-center justify-center gap-2">
+      {/* Tip Box */}
+      <div className="p-3 rounded-[2px] bg-[#100526] border border-white/10 text-[11px] text-[#E2DBEC] font-mono flex items-center justify-center gap-2">
         <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
         <span>Bạn giữ nguyên màn hình nhé, vòng thi kế tiếp sẽ tự động mở ngay khi hết giờ nghỉ!</span>
       </div>
@@ -129,12 +118,21 @@ export const MatchBreakAudienceOverlay: React.FC<MatchBreakAudienceOverlayProps>
           type="button"
           onClick={handleSendCheer}
           disabled={cheerSent}
-          className="w-full py-2.5 rounded-[2px] bg-gradient-to-r from-purple-600/80 to-amber-600/80 hover:from-purple-500 hover:to-amber-500 border border-amber-400/40 text-white font-bold text-xs uppercase tracking-wider shadow-lg flex items-center justify-center gap-2 transition active:scale-95 cursor-pointer"
+          className={`w-full min-h-[44px] py-2.5 px-4 rounded-[2px] font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition cursor-pointer ${
+            cheerSent
+              ? 'bg-emerald-500/20 border border-emerald-400/40 text-emerald-300'
+              : 'bg-[#F7CAC9] hover:bg-[#FCEEEC] text-[#190839]'
+          }`}
         >
-          <Heart className={`w-4 h-4 ${cheerSent ? 'fill-rose-400 text-rose-400 animate-ping' : 'text-rose-300'}`} />
-          <span>{cheerSent ? '💖 Đã gửi lời cổ vũ lên sân khấu!' : 'Thả Tim Tiếp Lửa Cho Thí Sinh'}</span>
+          <Heart className={`w-4 h-4 ${cheerSent ? 'fill-emerald-300 text-emerald-300' : 'text-[#190839]'}`} />
+          <span>{cheerSent ? 'Đã gửi lời cổ vũ lên sân khấu!' : 'Thả Tim Tiếp Lửa Cho Thí Sinh'}</span>
         </button>
       </div>
     </div>
   );
-};
+}, (prev, next) => {
+  return (
+    prev.activeCount === next.activeCount &&
+    prev.gameState.match_break === next.gameState.match_break
+  );
+});

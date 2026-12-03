@@ -34,6 +34,7 @@ import { syncService } from '../services/syncService';
 import { soundFx } from '../services/audioEffects';
 import { vibrateSelection, vibrateSuccess, vibrateWarning, vibrateTap } from '../utils/hapticUtils';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, Legend } from 'recharts';
+import { ConfirmDialog } from './ui/ConfirmDialog';
 
 interface PollHistoryTabProps {
   gameState: GameState;
@@ -244,7 +245,7 @@ export const PollHistoryTab: React.FC<PollHistoryTabProps> = ({
 
     const dateStr = new Date(item.created_at || Date.now()).toLocaleTimeString('vi-VN');
     const sourceLabel = item.source_name || (item.source_type ? SOURCE_CONFIG[item.source_type]?.label : 'MC');
-    const text = `📊 [KẾT QUẢ KHẢO SÁT BTI 2026 - ${dateStr}]
+    const text = `📊 [KẾT QUẢ KHẢO SÁT BTI 2027 - ${dateStr}]
 ❓ Câu hỏi: "${item.question}"
 📌 Nguồn: ${sourceLabel} ${item.context_note ? `(${item.context_note})` : ''}
 👥 Tổng số phiếu: ${item.totalVotes} phiếu
@@ -617,23 +618,20 @@ export const PollHistoryTab: React.FC<PollHistoryTabProps> = ({
   // Delete single poll from history
   // Clear all history
   return (
-    <div id="poll-history-tab" className="space-y-6 animate-fadeIn text-[#e5e5e5]">
+    <div id="poll-history-tab" className="space-y-4 sm:space-y-5 animate-fadeIn text-[#e5e5e5]">
       {/* Top Bento Header Banner */}
-      <section className="fluent-box border border-white/10 rounded-[2px] p-4 sm:p-6 shadow-2xl relative overflow-hidden">
+      <section className="bg-[#160832] border border-white/10 rounded-[2px] p-4 sm:p-5 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-4 border-b border-white/10">
           <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-[2px] fluent-box-nested text-purple-300 font-mono text-[10px] font-bold border border-purple-500/40 uppercase tracking-widest">
-                Real-Time Audience Sentiment Archive
-              </span>
-              <span className="text-xs text-white/40 font-mono">• BTI 2026 Telemetry</span>
+            <div className="text-[11px] font-mono font-bold uppercase tracking-widest text-[#F7CAC9]">
+              BTI 2027 Telemetry · Real-Time Archive
             </div>
-            <h2 className="text-xl sm:text-2xl font-black text-white flex items-center gap-2.5 tracking-tight font-mono">
-              <History className="w-6 h-6 text-[#F7CAC9]" />
+            <h2 className="text-lg sm:text-xl font-black text-white flex items-center gap-2 tracking-tight font-mono">
+              <History className="w-5 h-5 text-[#F7CAC9]" />
               LỊCH SỬ KHẢO SÁT TỨC THÌ (POLL HISTORY)
             </h2>
             <p className="text-xs text-white/60 max-w-3xl">
-              Tra cứu và đối chiếu toàn bộ các câu hỏi thăm dò khẩn cấp, khảo sát ý kiến do Cố vấn, Thí sinh hoặc Ban Giám Khảo đề xuất trong suốt các vòng thi.
+              Tra cứu và đối chiếu toàn bộ các câu hỏi thăm dò khẩn cấp do Cố vấn, Thí sinh hoặc Ban Giám Khảo đề xuất.
             </p>
           </div>
 
@@ -643,7 +641,7 @@ export const PollHistoryTab: React.FC<PollHistoryTabProps> = ({
               <button
                 type="button"
                 onClick={handleExportActivePollCSV}
-                className="px-3.5 py-2 fluent-box hover:bg-white/15 border border-amber-500/50 text-amber-200 rounded-[2px] text-xs font-bold font-mono transition flex items-center gap-1.5 shadow-sm ring-1 ring-amber-500/30 animate-pulse cursor-pointer"
+                className="min-h-[40px] sm:min-h-[38px] px-3.5 py-2 bg-[#100526] hover:bg-white/10 border border-amber-500/45 text-amber-200 rounded-[2px] text-xs font-bold font-mono transition flex items-center gap-1.5 cursor-pointer"
                 title="Tải ngay file CSV toàn bộ phiếu bầu của câu hỏi đang diễn ra"
               >
                 <Download className="w-3.5 h-3.5 text-amber-300" />
@@ -654,7 +652,7 @@ export const PollHistoryTab: React.FC<PollHistoryTabProps> = ({
             <button
               type="button"
               onClick={handleExportCSV}
-              className="px-3.5 py-2 fluent-box hover:bg-white/15 border border-emerald-500/40 text-emerald-300 rounded-[2px] text-xs font-bold font-mono transition flex items-center gap-1.5 shadow-sm cursor-pointer"
+              className="min-h-[40px] sm:min-h-[38px] px-3.5 py-2 bg-[#100526] hover:bg-white/10 border border-emerald-500/40 text-emerald-300 rounded-[2px] text-xs font-bold font-mono transition flex items-center gap-1.5 cursor-pointer"
               title="Xuất bảng tổng kết thống kê các cuộc khảo sát sang file CSV (SPSS / Excel)"
             >
               <FileSpreadsheet className="w-3.5 h-3.5" />
@@ -664,7 +662,7 @@ export const PollHistoryTab: React.FC<PollHistoryTabProps> = ({
             <button
               type="button"
               onClick={handleExportAllVotersGranularCSV}
-              className="px-3.5 py-2 fluent-box hover:bg-white/15 border border-sky-500/40 text-sky-300 rounded-[2px] text-xs font-bold font-mono transition flex items-center gap-1.5 shadow-sm cursor-pointer"
+              className="min-h-[40px] sm:min-h-[38px] px-3.5 py-2 bg-[#100526] hover:bg-white/10 border border-sky-500/40 text-sky-300 rounded-[2px] text-xs font-bold font-mono transition flex items-center gap-1.5 cursor-pointer"
               title="Xuất file CSV chi tiết từng lượt bình chọn của toàn bộ các cuộc khảo sát"
             >
               <Users className="w-3.5 h-3.5" />
@@ -674,7 +672,7 @@ export const PollHistoryTab: React.FC<PollHistoryTabProps> = ({
             <button
               type="button"
               onClick={handleExportJSON}
-              className="px-3.5 py-2 fluent-box hover:bg-white/15 border border-white/15 text-white rounded-[2px] text-xs font-bold font-mono transition flex items-center gap-1.5 cursor-pointer"
+              className="min-h-[40px] sm:min-h-[38px] px-3.5 py-2 bg-[#100526] hover:bg-white/10 border border-white/15 text-white rounded-[2px] text-xs font-bold font-mono transition flex items-center gap-1.5 cursor-pointer"
               title="Xuất file JSON kèm danh sách chi tiết người bình chọn"
             >
               <Download className="w-3.5 h-3.5" />
@@ -685,7 +683,7 @@ export const PollHistoryTab: React.FC<PollHistoryTabProps> = ({
               <button
                 type="button"
                 onClick={() => setIsClearHistoryDialogOpen(true)}
-                className="px-3.5 py-2 fluent-box hover:bg-white/15 border border-rose-500/40 text-rose-300 rounded-[2px] text-xs font-bold font-mono transition flex items-center gap-1.5 cursor-pointer"
+                className="min-h-[40px] sm:min-h-[38px] px-3.5 py-2 bg-[#100526] hover:bg-white/10 border border-rose-500/40 text-rose-300 rounded-[2px] text-xs font-bold font-mono transition flex items-center gap-1.5 cursor-pointer"
                 title="Xóa toàn bộ lịch sử khảo sát"
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -695,17 +693,16 @@ export const PollHistoryTab: React.FC<PollHistoryTabProps> = ({
           </div>
         </div>
 
-
-        {/* 4 Bento KPI Metric Cards */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 pt-4">
+        {/* Hairline 4-KPI Strip */}
+        <div className="grid grid-cols-2 md:grid-cols-4 border border-white/10 rounded-[2px] bg-[#100526] divide-x divide-y md:divide-y-0 divide-white/10 overflow-hidden">
           {/* Card 1 */}
-          <div className="p-3.5 rounded-[2px] fluent-box-nested border border-white/10 space-y-1">
+          <div className="p-3.5 space-y-1">
             <div className="text-[10px] font-mono uppercase tracking-wider text-white/50 flex items-center justify-between">
               <span>Tổng số cuộc khảo sát</span>
               <BarChart3 className="w-3.5 h-3.5 text-[#F7CAC9]" />
             </div>
-            <div className="text-2xl font-black text-white font-mono">
-              {totalPolls} <span className="text-xs font-normal text-white/40">cuộc</span>
+            <div className="text-2xl font-black text-white font-mono tabular-nums">
+              {totalPolls} <span className="text-xs font-normal text-white/45">cuộc</span>
             </div>
             <div className="text-[11px] text-[#F7CAC9]/80">
               Đã kích hoạt trong phiên
@@ -713,27 +710,27 @@ export const PollHistoryTab: React.FC<PollHistoryTabProps> = ({
           </div>
 
           {/* Card 2 */}
-          <div className="p-3.5 rounded-[2px] fluent-box-nested border border-white/10 space-y-1">
+          <div className="p-3.5 space-y-1">
             <div className="text-[10px] font-mono uppercase tracking-wider text-white/50 flex items-center justify-between">
               <span>Tổng lượt bình chọn</span>
               <Users className="w-3.5 h-3.5 text-emerald-400" />
             </div>
-            <div className="text-2xl font-black text-emerald-400 font-mono">
-              {totalVotesAcrossAll} <span className="text-xs font-normal text-white/40">phiếu</span>
+            <div className="text-2xl font-black text-emerald-400 font-mono tabular-nums">
+              {totalVotesAcrossAll} <span className="text-xs font-normal text-white/45">phiếu</span>
             </div>
-            <div className="text-[11px] text-emerald-300/80">
+            <div className="text-[11px] text-emerald-300/80 tabular-nums">
               TB {avgVotes} phiếu / cuộc
             </div>
           </div>
 
           {/* Card 3 */}
-          <div className="p-3.5 rounded-[2px] fluent-box-nested border border-white/10 space-y-1">
+          <div className="p-3.5 space-y-1">
             <div className="text-[10px] font-mono uppercase tracking-wider text-white/50 flex items-center justify-between">
               <span>Khán phòng trực tuyến</span>
               <Zap className="w-3.5 h-3.5 text-sky-400" />
             </div>
-            <div className="text-2xl font-black text-sky-400 font-mono">
-              {activeCount} <span className="text-xs font-normal text-white/40">khán giả</span>
+            <div className="text-2xl font-black text-sky-400 font-mono tabular-nums">
+              {activeCount} <span className="text-xs font-normal text-white/45">khán giả</span>
             </div>
             <div className="text-[11px] text-sky-300/80">
               Sẵn sàng phản hồi
@@ -741,54 +738,50 @@ export const PollHistoryTab: React.FC<PollHistoryTabProps> = ({
           </div>
 
           {/* Card 4: Source Breakdown */}
-          <div className="p-3.5 rounded-[2px] fluent-box-nested border border-white/10 space-y-1.5">
+          <div className="p-3.5 space-y-1.5">
             <div className="text-[10px] font-mono uppercase tracking-wider text-white/50">
               Nguồn khởi xướng
             </div>
-            <div className="flex flex-wrap gap-1 text-[10px] font-mono font-bold">
-              <span className="px-1.5 py-0.5 rounded-[2px] fluent-box text-sky-300 border border-sky-500/30">
-                🎓 Cố vấn: {sourceCounts.ADVISOR}
-              </span>
-              <span className="px-1.5 py-0.5 rounded-[2px] fluent-box text-amber-300 border border-amber-500/30">
-                ⚡ Thí sinh: {sourceCounts.CONTESTANT}
-              </span>
-              <span className="px-1.5 py-0.5 rounded-[2px] fluent-box text-purple-300 border border-purple-500/30">
-                ⚖️ BGK: {sourceCounts.JURY}
-              </span>
+            <div className="flex flex-wrap gap-x-2.5 gap-y-1 text-[11px] font-mono font-bold tabular-nums">
+              <span className="text-sky-300">Cố vấn: {sourceCounts.ADVISOR}</span>
+              <span className="text-white/20">·</span>
+              <span className="text-amber-300">Thí sinh: {sourceCounts.CONTESTANT}</span>
+              <span className="text-white/20">·</span>
+              <span className="text-[#B6A6D8]">BGK: {sourceCounts.JURY}</span>
             </div>
           </div>
         </div>
 
-        {/* Live Active Poll Quick-Access Banner (if currently running) */}
+        {/* Live Active Poll Quick-Access Banner */}
         {gameState.emergency_poll && gameState.emergency_poll.status !== 'DISMISSED' && (
-          <div className="mt-4 p-4 rounded-[2px] fluent-acrylic-surface border border-amber-500/50 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="p-4 rounded-[2px] bg-[#100526] border border-amber-500/45 border-l-2 border-l-amber-400 flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div className="space-y-1">
               <div className="flex items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-[2px] fluent-box-nested text-amber-300 border border-amber-500/40 text-[10px] font-mono font-black uppercase tracking-wider flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-[2px] bg-amber-400 animate-ping" />
-                  🔴 CÂU HỎI ĐANG PHÁT TRỰC TIẾP
+                <span className="px-2 py-0.5 rounded-[2px] bg-amber-500/15 text-amber-300 border border-amber-500/40 text-[10px] font-mono font-black uppercase tracking-wider inline-flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-[1px] bg-amber-400" />
+                  ĐANG PHÁT TRỰC TIẾP
                 </span>
-                <span className="text-xs text-white/50 font-mono">
+                <span className="text-xs text-white/55 font-mono">
                   Trạng thái: <strong className="text-amber-200">{gameState.emergency_poll.status}</strong>
                 </span>
               </div>
               <p className="text-sm font-bold text-white leading-snug">
                 "{gameState.emergency_poll.question}"
               </p>
-              <div className="text-xs text-white/70 flex items-center gap-3 pt-0.5 font-mono">
-                <span>🅰️ {gameState.emergency_poll.options.A}: <strong className="text-emerald-400">{gameState.emergency_poll.counts?.A || 0} phiếu</strong></span>
-                <span>🅱️ {gameState.emergency_poll.options.B}: <strong className="text-rose-400">{gameState.emergency_poll.counts?.B || 0} phiếu</strong></span>
-                <span>👥 Tổng: <strong>{(gameState.emergency_poll.counts?.A || 0) + (gameState.emergency_poll.counts?.B || 0)} phiếu</strong></span>
+              <div className="text-xs text-white/75 flex items-center gap-3 pt-0.5 font-mono tabular-nums flex-wrap">
+                <span>A. {gameState.emergency_poll.options.A}: <strong className="text-emerald-400">{gameState.emergency_poll.counts?.A || 0} phiếu</strong></span>
+                <span>B. {gameState.emergency_poll.options.B}: <strong className="text-rose-400">{gameState.emergency_poll.counts?.B || 0} phiếu</strong></span>
+                <span>Tổng: <strong>{(gameState.emergency_poll.counts?.A || 0) + (gameState.emergency_poll.counts?.B || 0)} phiếu</strong></span>
               </div>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0 relative z-10">
+            <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={handleExportActivePollCSV}
-                className="px-4 py-2.5 bg-amber-500 hover:bg-amber-400 text-[#190839] font-black rounded-[2px] text-xs font-mono transition flex items-center gap-1.5 shadow-md active:scale-95 cursor-pointer"
+                className="min-h-[44px] sm:min-h-[38px] px-4 py-2 bg-[#F7CAC9] hover:bg-[#FCEEEC] text-[#190839] font-black rounded-[2px] text-xs font-mono transition flex items-center gap-1.5 cursor-pointer"
               >
-                <Download className="w-4 h-4 text-[#190839]" />
+                <Download className="w-4 h-4" />
                 <span>Tải CSV Phiếu Bầu Câu Này</span>
               </button>
             </div>
@@ -797,7 +790,7 @@ export const PollHistoryTab: React.FC<PollHistoryTabProps> = ({
       </section>
 
       {/* Filter & Search Bar */}
-      <section className="fluent-box border border-white/10 rounded-[2px] p-4 space-y-3">
+      <section className="bg-[#160832] border border-white/10 rounded-[2px] p-4 space-y-3">
         <div className="flex flex-col md:flex-row items-center gap-3">
           {/* Search Input */}
           <div className="relative flex-1 w-full">
@@ -1273,76 +1266,42 @@ export const PollHistoryTab: React.FC<PollHistoryTabProps> = ({
       )}
 
       {/* Clear History Confirmation Modal */}
-      {isClearHistoryDialogOpen && (
-        <div className="fluent-dialog-overlay animate-fadeIn">
-          <div className="max-w-md w-full bg-[#160731]/90 backdrop-blur-xl border border-rose-500/30 rounded-[2px] p-6 shadow-2xl text-white">
-            <h3 className="font-black text-rose-300 text-lg">Xác nhận Xóa Lịch Sử?</h3>
-            <p className="text-white/70 text-sm mt-2">
-              Cảnh báo: Hành động này sẽ xóa sạch toàn bộ lịch sử các cuộc khảo sát khẩn cấp đã thực hiện trong phiên đấu. Bạn có chắc chắn không?
-            </p>
-            <div className="mt-6 flex justify-end gap-3">
-              <button
-                type="button"
-                onClick={() => setIsClearHistoryDialogOpen(false)}
-                className="px-4 py-2 rounded-[2px] fluent-box hover:bg-white/15 text-white font-bold text-sm transition cursor-pointer"
-              >
-                Hủy
-              </button>
-              <button
-                type="button"
-                onClick={async () => {
-                  vibrateWarning();
-                  soundFx.playClick();
-                  await syncService.clearPollHistory();
-                  setIsClearHistoryDialogOpen(false);
-                  notify('Đã xóa sạch lịch sử khảo sát');
-                }}
-                className="px-4 py-2 rounded-[2px] bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm transition shadow-lg shadow-rose-900/50 cursor-pointer"
-              >
-                Đồng ý Xóa Sạch
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmDialog
+        isOpen={isClearHistoryDialogOpen}
+        onClose={() => setIsClearHistoryDialogOpen(false)}
+        onConfirm={async () => {
+          vibrateWarning();
+          soundFx.playClick();
+          await syncService.clearPollHistory();
+          setIsClearHistoryDialogOpen(false);
+          notify('Đã xóa sạch lịch sử khảo sát');
+        }}
+        title="Xác nhận Xóa Lịch Sử?"
+        description="Cảnh báo: Hành động này sẽ xóa sạch toàn bộ lịch sử các cuộc khảo sát khẩn cấp đã thực hiện trong phiên đấu. Bạn có chắc chắn không?"
+        tone="danger"
+        confirmLabel="Đồng ý Xóa Sạch"
+      />
 
-      {deleteTargetPollId && (
-        <div className="fluent-dialog-overlay animate-fadeIn">
-          <div className="max-w-md w-full bg-[#160731]/90 backdrop-blur-xl border border-rose-500/30 rounded-[2px] p-6 shadow-2xl text-white">
-            <h3 className="font-black text-rose-300 text-lg">Xác nhận Xóa?</h3>
-            <p className="text-white/70 text-sm mt-2">
-              Bạn có chắc chắn muốn xóa bản ghi khảo sát này khỏi lịch sử không?
-            </p>
-            <div className="mt-6 flex justify-end gap-3">
-              <button
-                type="button"
-                onClick={() => setDeleteTargetPollId(null)}
-                className="px-4 py-2 rounded-[2px] fluent-box hover:bg-white/15 text-white font-bold text-sm transition cursor-pointer"
-              >
-                Hủy
-              </button>
-              <button
-                type="button"
-                onClick={async () => {
-                  vibrateWarning();
-                  soundFx.playClick();
-                  await syncService.deletePollFromHistory(deleteTargetPollId);
-                  setDeleteTargetPollId(null);
-                  notify('Đã xóa bản ghi khảo sát');
-                }}
-                className="px-4 py-2 rounded-[2px] bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm transition shadow-lg shadow-rose-900/50 cursor-pointer"
-              >
-                Đồng ý Xóa
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmDialog
+        isOpen={Boolean(deleteTargetPollId)}
+        onClose={() => setDeleteTargetPollId(null)}
+        onConfirm={async () => {
+          if (!deleteTargetPollId) return;
+          vibrateWarning();
+          soundFx.playClick();
+          await syncService.deletePollFromHistory(deleteTargetPollId);
+          setDeleteTargetPollId(null);
+          notify('Đã xóa bản ghi khảo sát');
+        }}
+        title="Xác nhận Xóa?"
+        description="Bạn có chắc chắn muốn xóa bản ghi khảo sát này khỏi lịch sử không?"
+        tone="danger"
+        confirmLabel="Đồng ý Xóa"
+      />
 
       {toastMessage && (
-
-        <div className="fixed bottom-6 right-6 z-[350] bg-purple-950/90 border border-purple-500/40 text-purple-200 px-4 py-3 rounded-[2px] shadow-2xl flex items-center gap-2 animate-fadeIn text-sm">
-          <AlertCircle className="w-4 h-4 text-purple-400 shrink-0" />
+        <div className="fixed bottom-6 right-6 z-[350] bg-[#160832] border border-[#F7CAC9]/40 text-[#F7CAC9] px-4 py-3 rounded-[2px] flex items-center gap-2 animate-fadeIn text-sm">
+          <AlertCircle className="w-4 h-4 text-[#F7CAC9] shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}

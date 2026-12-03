@@ -582,17 +582,17 @@ export const LuckyDrawAdmin: React.FC<LuckyDrawAdminProps> = ({ gameState, allRe
   }, [contestants, questionPredictions]);
 
   return (
-    <div className="fluent-box border border-white/10 rounded-[2px] p-4 sm:p-6 space-y-6 text-white shadow-2xl">
+    <div className="bg-[#160832] border border-white/10 rounded-[2px] p-4 sm:p-6 space-y-5 text-white">
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
         <div className="flex items-center gap-2.5 flex-wrap">
           <h2 className="text-xs uppercase text-white font-bold tracking-widest font-mono flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-[#F7CAC9]" /> QUY TRÌNH QUAY SỐ TRÚNG THƯỞNG
           </h2>
-          <span className="px-2 py-0.5 rounded-[2px] bg-amber-500/20 text-amber-300 font-mono text-[10px] font-bold border border-amber-400/30">
+          <span className="px-2 py-0.5 rounded-[2px] bg-amber-500/15 text-amber-300 font-mono text-[10px] font-bold border border-amber-400/30">
             MÀN CHIẾU: LUCKY DRAW
           </span>
-          <span className="px-2 py-0.5 rounded-[2px] bg-purple-500/20 text-purple-300 font-mono text-[10px] font-bold border border-purple-400/30">
+          <span className="px-2 py-0.5 rounded-[2px] bg-white/5 text-[#B6A6D8] font-mono text-[10px] font-bold border border-white/10">
             {currentFilterLabel}
           </span>
         </div>
@@ -602,10 +602,10 @@ export const LuckyDrawAdmin: React.FC<LuckyDrawAdminProps> = ({ gameState, allRe
             id="btn-admin-lucky-draw-music-mute"
             onClick={handleToggleMusicMute}
             aria-pressed={isMusicMuted}
-            className={`px-3 py-1.5 rounded-[2px] font-mono font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shadow-md active:scale-95 border ${
+            className={`min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-[2px] font-mono font-bold text-xs flex items-center gap-1.5 transition cursor-pointer border ${
               isMusicMuted
-                ? 'bg-rose-950/80 hover:bg-rose-900/90 text-rose-200 border-rose-400/60'
-                : 'bg-emerald-950/80 hover:bg-emerald-900/90 text-emerald-200 border-emerald-400/60'
+                ? 'bg-rose-950/70 hover:bg-rose-900/80 text-rose-200 border-rose-400/50'
+                : 'bg-emerald-950/70 hover:bg-emerald-900/80 text-emerald-200 border-emerald-400/50'
             }`}
             title={
               isMusicMuted
@@ -620,7 +620,7 @@ export const LuckyDrawAdmin: React.FC<LuckyDrawAdminProps> = ({ gameState, allRe
               </>
             ) : (
               <>
-                <Volume2 className={`w-3.5 h-3.5 text-emerald-300 ${musicState.isPlaying ? 'animate-pulse' : ''}`} />
+                <Volume2 className="w-3.5 h-3.5 text-emerald-300" />
                 <span>
                   {musicState.isPlaying && musicState.activeTrack === 'waiting'
                     ? 'Nhạc Chờ: Xổ Số (Đang phát)'
@@ -643,7 +643,7 @@ export const LuckyDrawAdmin: React.FC<LuckyDrawAdminProps> = ({ gameState, allRe
               type="button"
               id="btn-admin-lucky-draw-music-enable-global"
               onClick={() => soundFx.unlockLuckyDrawMusic(true)}
-              className="px-3 py-1.5 rounded-[2px] bg-amber-400 hover:bg-amber-300 text-slate-950 font-mono font-bold text-xs flex items-center gap-1.5 shadow-md animate-pulse cursor-pointer"
+              className="min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-[2px] bg-amber-400 hover:bg-amber-300 text-slate-950 font-mono font-bold text-xs flex items-center gap-1.5 cursor-pointer"
             >
               <Volume2 className="w-3.5 h-3.5" />
               <span>{!musicState.globalSoundEnabled ? 'Bật Âm Thanh Chung' : 'Tăng Âm Lượng Nhạc'}</span>
@@ -658,7 +658,7 @@ export const LuckyDrawAdmin: React.FC<LuckyDrawAdminProps> = ({ gameState, allRe
               type="button"
               id="btn-admin-lucky-draw-music-unlock"
               onClick={() => soundFx.unlockLuckyDrawMusic(true)}
-              className="px-3 py-1.5 rounded-[2px] bg-amber-400 hover:bg-amber-300 text-slate-950 font-mono font-bold text-xs flex items-center gap-1.5 shadow-md animate-pulse cursor-pointer"
+              className="min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-[2px] bg-amber-400 hover:bg-amber-300 text-slate-950 font-mono font-bold text-xs flex items-center gap-1.5 cursor-pointer"
             >
               <Music className="w-3.5 h-3.5" />
               <span>Nhấn Để Phát Nhạc</span>
@@ -670,11 +670,11 @@ export const LuckyDrawAdmin: React.FC<LuckyDrawAdminProps> = ({ gameState, allRe
               type="button"
               id="btn-admin-lucky-draw-music-retry"
               onClick={() => soundFx.unlockLuckyDrawMusic(true)}
-              className="px-3 py-1.5 rounded-[2px] bg-rose-500 hover:bg-rose-400 text-white font-mono font-bold text-xs flex items-center gap-1.5 shadow-md cursor-pointer"
+              className="min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-[2px] bg-rose-500 hover:bg-rose-400 text-white font-mono font-bold text-xs flex items-center gap-1.5 cursor-pointer"
               title={musicState.error}
             >
               <AlertCircle className="w-3.5 h-3.5" />
-              <span>{musicState.error} • Thử lại</span>
+              <span>{musicState.error} · Thử lại</span>
             </button>
           )}
 
@@ -682,10 +682,10 @@ export const LuckyDrawAdmin: React.FC<LuckyDrawAdminProps> = ({ gameState, allRe
             type="button"
             id="btn-admin-lucky-draw-music-preview"
             onClick={handleTogglePreviewMusic}
-            className={`px-3 py-1.5 rounded-[2px] font-mono font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shadow-md active:scale-95 border ${
+            className={`min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-[2px] font-mono font-bold text-xs flex items-center gap-1.5 transition cursor-pointer border ${
               musicState.previewActive
                 ? 'bg-amber-400 text-slate-950 border-amber-300'
-                : 'bg-white/10 hover:bg-white/20 text-white border-white/15'
+                : 'bg-[#100526] hover:bg-white/10 text-white border-white/15'
             }`}
             title="Nghe thử nhạc Quay Nón trực tiếp trên máy Admin (không phát ra màn chiếu)"
           >
@@ -702,8 +702,8 @@ export const LuckyDrawAdmin: React.FC<LuckyDrawAdminProps> = ({ gameState, allRe
             )}
           </button>
 
-          <div className="text-white/70 text-xs font-mono fluent-box-nested px-3 py-1.5 rounded-[2px] border border-white/10 flex items-center gap-2">
-            <span>Ứng viên đủ điều kiện:</span>
+          <div className="text-white/75 text-xs font-mono bg-[#100526] px-3 py-1.5 rounded-[2px] border border-white/10 flex items-center gap-2 tabular-nums">
+            <span>Ứng viên:</span>
             <strong className="text-amber-300 text-sm font-bold">
               {candidates.length} / {allUsersMap.size}
             </strong>
@@ -711,7 +711,7 @@ export const LuckyDrawAdmin: React.FC<LuckyDrawAdminProps> = ({ gameState, allRe
           <button
             type="button"
             onClick={handleExitLuckyDraw}
-            className="px-3 py-1.5 bg-rose-600 hover:bg-rose-500 text-white rounded-[2px] font-mono font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shadow-md active:scale-95 border border-rose-400/40"
+            className="min-h-[40px] sm:min-h-[36px] px-3 py-1.5 bg-rose-600 hover:bg-rose-500 text-white rounded-[2px] font-mono font-bold text-xs flex items-center gap-1.5 transition cursor-pointer border border-rose-400/40"
             title="Thoát chế độ quay số và trở về Đấu Trường câu hỏi (Tránh xung đột)"
           >
             <X className="w-3.5 h-3.5" />
@@ -721,7 +721,7 @@ export const LuckyDrawAdmin: React.FC<LuckyDrawAdminProps> = ({ gameState, allRe
       </div>
 
       {/* FILTER CONTROLS: Tách biệt rõ ràng Bình Chọn Quán Quân vs Đặt Điểm Tín Nhiệm */}
-      <div className="fluent-box-nested rounded-[2px] p-4 border border-[#F7CAC9]/25 space-y-4 bg-[#190839]/60">
+      <div className="bg-[#100526] rounded-[2px] p-4 border border-white/10 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/10 pb-3">
           <div className="flex items-center gap-2">
             <Filter className="w-4 h-4 text-[#F7CAC9]" />
@@ -1019,18 +1019,18 @@ export const LuckyDrawAdmin: React.FC<LuckyDrawAdminProps> = ({ gameState, allRe
       </div>
 
       {/* Main Spinning Arena */}
-      <div className="flex flex-col items-center justify-center p-8 fluent-box-nested rounded-[2px] min-h-[280px] border border-white/10 bg-gradient-to-b from-[#190839]/80 to-[#0D0420]/90">
+      <div className="flex flex-col items-center justify-center p-6 sm:p-8 bg-[#100526] rounded-[2px] min-h-[250px] border border-white/10">
         {luckyDraw.status === 'IDLE' && (
           <div className="text-center space-y-4 text-white/60 max-w-md">
-            <div className="w-14 h-14 mx-auto rounded-[2px] bg-white/5 border border-white/15 flex items-center justify-center text-[#F7CAC9]">
-              <Sparkles className="w-7 h-7" />
+            <div className="w-12 h-12 mx-auto rounded-[2px] bg-[#160832] border border-white/15 flex items-center justify-center text-[#F7CAC9]">
+              <Sparkles className="w-6 h-6" />
             </div>
             <div className="space-y-1">
               <p className="text-sm font-bold text-white uppercase font-mono tracking-wider">
                 {currentFilterLabel}
               </p>
               <p className="text-xs text-[#B6A6D8]">
-                Đã sẵn sàng với <strong className="text-amber-300">{candidates.length}</strong> ứng viên hợp lệ. Nhấn nút bên dưới để bắt đầu quay!
+                Đã sẵn sàng với <strong className="text-amber-300 tabular-nums">{candidates.length}</strong> ứng viên hợp lệ. Nhấn nút bên dưới để bắt đầu quay!
               </p>
             </div>
           </div>
@@ -1038,32 +1038,32 @@ export const LuckyDrawAdmin: React.FC<LuckyDrawAdminProps> = ({ gameState, allRe
 
         {luckyDraw.status === 'SPINNING' && (
           <div className="text-center space-y-4 w-full max-w-lg">
-            <div className="text-xs font-mono uppercase tracking-[0.2em] text-amber-300 animate-pulse">
+            <div className="text-xs font-mono uppercase tracking-[0.2em] text-amber-300">
               {currentFilterLabel}
             </div>
-            <div className="text-5xl font-bold font-mono text-white/80 blur-[1px] transition-all animate-pulse">
+            <div className="text-5xl font-bold font-mono text-white/80 tracking-widest tabular-nums">
               XXXXXXXXXX
             </div>
-            <p className="text-[#F7CAC9] uppercase tracking-[0.3em] font-mono mt-4 text-sm">
+            <p className="text-[#F7CAC9] uppercase tracking-[0.25em] font-mono mt-4 text-sm tabular-nums">
               Đang quay số trong {candidates.length} ứng viên...
             </p>
             {activeAutoStop && (
               <div
                 id="admin-lucky-draw-auto-progress"
-                className="mt-4 p-3 rounded-[2px] bg-amber-950/40 border border-amber-400/40 space-y-2 text-left"
+                className="mt-4 p-3 rounded-[2px] bg-[#160832] border border-amber-400/40 space-y-2 text-left"
               >
                 <div className="flex items-center justify-between text-xs font-mono">
                   <span className="text-amber-300 font-bold flex items-center gap-1.5">
-                    <Timer className="w-3.5 h-3.5 animate-pulse" />
+                    <Timer className="w-3.5 h-3.5" />
                     Tự động chốt khi hết nhạc
                   </span>
-                  <span className="text-white font-bold">
+                  <span className="text-white font-bold tabular-nums">
                     Còn {spinProgress.remainingSec.toFixed(1)}s / {spinProgress.durationSec.toFixed(1)}s
                   </span>
                 </div>
                 <div className="w-full h-2 rounded-[1px] bg-black/50 overflow-hidden border border-white/10">
                   <div
-                    className="h-full bg-gradient-to-r from-amber-400 to-[#F7CAC9] transition-all duration-200"
+                    className="h-full bg-[#F7CAC9] transition-all duration-200"
                     style={{ width: `${Math.round(spinProgress.progressRatio * 100)}%` }}
                   />
                 </div>
@@ -1073,20 +1073,20 @@ export const LuckyDrawAdmin: React.FC<LuckyDrawAdminProps> = ({ gameState, allRe
         )}
 
         {luckyDraw.status === 'REVEALED' && luckyDraw.winner && (
-          <div className="text-center space-y-6 animate-fadeIn">
-            <div className="inline-flex items-center justify-center w-16 h-16 fluent-box text-amber-300 rounded-[2px] border-2 border-amber-400/40 mb-2 shadow-lg">
-              <Trophy className="w-8 h-8" />
+          <div className="text-center space-y-5 animate-fadeIn">
+            <div className="inline-flex items-center justify-center w-14 h-14 bg-[#160832] text-amber-300 rounded-[2px] border border-amber-400/40 mb-1">
+              <Trophy className="w-7 h-7" />
             </div>
             <div className="space-y-2">
               <div className="text-xs uppercase text-amber-300 font-bold tracking-widest font-mono">
                 {luckyDraw.filter_label || currentFilterLabel}
               </div>
-              <div className="text-3xl font-black font-mono text-white fluent-box py-2.5 px-6 rounded-[2px] border-2 border-amber-400/60 inline-block shadow-lg">
+              <div className="text-3xl font-black font-mono text-white bg-[#160832] py-2.5 px-6 rounded-[2px] border border-amber-400/60 inline-block tabular-nums">
                 UID: {getUserDisplayUid(luckyDraw.winner)}
               </div>
-              <div className="pt-2 text-xs font-mono text-white/70 fluent-box-nested py-1.5 px-4 rounded-[2px] border border-white/10 inline-block">
-                🔒 Xác minh BTC: <strong className="text-white">{luckyDraw.winner.name}</strong> - MSSV:{' '}
-                <strong className="text-white">{luckyDraw.winner.mssv || 'Không có'}</strong>
+              <div className="pt-1 text-xs font-mono text-white/75 bg-[#160832] py-1.5 px-4 rounded-[2px] border border-white/10 inline-block">
+                Xác minh BTC: <strong className="text-white">{luckyDraw.winner.name}</strong> - MSSV:{' '}
+                <strong className="text-white tabular-nums">{luckyDraw.winner.mssv || 'Không có'}</strong>
               </div>
             </div>
           </div>
@@ -1094,14 +1094,14 @@ export const LuckyDrawAdmin: React.FC<LuckyDrawAdminProps> = ({ gameState, allRe
       </div>
 
       {/* Spin Mode Selector (Manual vs Auto-Reveal on Music End) */}
-      <div className="fluent-box-nested rounded-[2px] p-3 border border-white/10 bg-[#190839]/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-[#100526] rounded-[2px] p-3.5 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <Timer className="w-4 h-4 text-amber-300 shrink-0" />
           <div className="text-xs font-mono">
             <div className="font-bold text-white uppercase tracking-wider">Chế độ dừng & công bố kết quả</div>
             <div className="text-[11px] text-[#B6A6D8]">
               {autoStopOnMusicEnd
-                ? 'Tự động: Phát nhạc quay nón (~14.4s), vừa dứt nhạc (cắt khoảng lặng 3s) tự động công bố người trúng thưởng.'
+                ? 'Tự động: Phát nhạc quay nón (~14.4s), vừa dứt nhạc tự động công bố người trúng thưởng.'
                 : 'Thủ công: Lặp nhạc quay nón cho đến khi BTC chủ động bấm nút Dừng Quay.'}
             </div>
           </div>
@@ -1112,10 +1112,10 @@ export const LuckyDrawAdmin: React.FC<LuckyDrawAdminProps> = ({ gameState, allRe
             id="btn-admin-lucky-draw-mode-manual"
             onClick={() => handleToggleAutoStopMode(false)}
             aria-pressed={!autoStopOnMusicEnd}
-            className={`px-3 py-1.5 rounded-[2px] font-mono text-xs font-bold border transition cursor-pointer ${
+            className={`min-h-[38px] px-3 py-1.5 rounded-[2px] font-mono text-xs font-bold border transition cursor-pointer ${
               !autoStopOnMusicEnd
-                ? 'bg-[#F7CAC9] text-[#190839] border-[#F7CAC9] shadow-md'
-                : 'bg-white/5 text-white/70 border-white/15 hover:bg-white/10 hover:text-white'
+                ? 'bg-[#F7CAC9] text-[#190839] border-[#F7CAC9]'
+                : 'bg-[#160832] text-white/70 border-white/15 hover:bg-white/10 hover:text-white'
             }`}
           >
             Thủ công (Bấm dừng)
@@ -1125,10 +1125,10 @@ export const LuckyDrawAdmin: React.FC<LuckyDrawAdminProps> = ({ gameState, allRe
             id="btn-admin-lucky-draw-mode-auto"
             onClick={() => handleToggleAutoStopMode(true)}
             aria-pressed={autoStopOnMusicEnd}
-            className={`px-3 py-1.5 rounded-[2px] font-mono text-xs font-bold border transition cursor-pointer flex items-center gap-1.5 ${
+            className={`min-h-[38px] px-3 py-1.5 rounded-[2px] font-mono text-xs font-bold border transition cursor-pointer flex items-center gap-1.5 ${
               autoStopOnMusicEnd
-                ? 'bg-amber-400 text-slate-950 border-amber-300 shadow-md ring-1 ring-amber-300/70'
-                : 'bg-white/5 text-white/70 border-white/15 hover:bg-white/10 hover:text-white'
+                ? 'bg-amber-400 text-slate-950 border-amber-300'
+                : 'bg-[#160832] text-white/70 border-white/15 hover:bg-white/10 hover:text-white'
             }`}
           >
             <Timer className="w-3.5 h-3.5" />
@@ -1144,7 +1144,7 @@ export const LuckyDrawAdmin: React.FC<LuckyDrawAdminProps> = ({ gameState, allRe
             id="btn-admin-lucky-draw-start"
             onClick={handleStartSpin}
             disabled={candidates.length === 0}
-            className={`flex items-center gap-2 px-6 py-3 rounded-[2px] font-bold font-mono text-sm transition cursor-pointer shadow-lg active:scale-95 ${
+            className={`min-h-[44px] flex items-center gap-2 px-6 py-3 rounded-[2px] font-bold font-mono text-sm transition cursor-pointer tabular-nums ${
               candidates.length === 0
                 ? 'bg-white/10 text-white/30 cursor-not-allowed border border-white/10'
                 : 'bg-[#F7CAC9] hover:bg-[#FCEEEC] text-[#190839]'
@@ -1152,7 +1152,7 @@ export const LuckyDrawAdmin: React.FC<LuckyDrawAdminProps> = ({ gameState, allRe
           >
             <Play className="w-4 h-4 fill-current" />{' '}
             {filterMode === 'CORRECT_PREDICTION'
-              ? `⚡ BẮT ĐẦU PREDICTOR DRAW (${candidates.length})`
+              ? `BẮT ĐẦU PREDICTOR DRAW (${candidates.length})`
               : autoStopOnMusicEnd
               ? `BẮT ĐẦU QUAY TỰ ĐỘNG (${candidates.length})`
               : `BẮT ĐẦU QUAY (${candidates.length})`}
@@ -1161,7 +1161,7 @@ export const LuckyDrawAdmin: React.FC<LuckyDrawAdminProps> = ({ gameState, allRe
           <button
             id="btn-admin-lucky-draw-stop"
             onClick={handleStopSpin}
-            className="flex items-center gap-2 px-6 py-3 bg-rose-600 hover:bg-rose-500 text-white rounded-[2px] font-bold font-mono text-sm transition cursor-pointer shadow-lg active:scale-95"
+            className="min-h-[44px] flex items-center gap-2 px-6 py-3 bg-rose-600 hover:bg-rose-500 text-white rounded-[2px] font-bold font-mono text-sm transition cursor-pointer"
           >
             <Square className="w-4 h-4 fill-current" />{' '}
             {activeAutoStop ? 'DỪNG NGAY & CHỐT KẾT QUẢ' : 'DỪNG QUAY & CHỌN NGƯỜI THẮNG'}
@@ -1171,7 +1171,7 @@ export const LuckyDrawAdmin: React.FC<LuckyDrawAdminProps> = ({ gameState, allRe
         <button
           type="button"
           onClick={handleToggleMusicMute}
-          className={`flex items-center gap-2 px-4 py-3 rounded-[2px] font-bold font-mono text-sm transition border cursor-pointer shadow ${
+          className={`min-h-[44px] flex items-center gap-2 px-4 py-3 rounded-[2px] font-bold font-mono text-sm transition border cursor-pointer ${
             isMusicMuted
               ? 'bg-rose-950/70 hover:bg-rose-900/80 text-rose-200 border-rose-400/50'
               : 'bg-emerald-950/60 hover:bg-emerald-900/70 text-emerald-200 border-emerald-400/40'
@@ -1185,7 +1185,7 @@ export const LuckyDrawAdmin: React.FC<LuckyDrawAdminProps> = ({ gameState, allRe
         {luckyDraw.status === 'REVEALED' && (
           <button
             onClick={handleReset}
-            className="px-5 py-3 fluent-box hover:bg-white/15 text-white rounded-[2px] font-bold font-mono text-sm transition border border-white/10 cursor-pointer shadow"
+            className="min-h-[44px] px-5 py-3 bg-[#100526] hover:bg-white/10 text-white rounded-[2px] font-bold font-mono text-sm transition border border-white/15 cursor-pointer"
           >
             Quay Lại Lượt Này
           </button>

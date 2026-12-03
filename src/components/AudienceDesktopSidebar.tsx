@@ -28,7 +28,8 @@ import {
   BarChart3,
   Flame,
   HelpCircle,
-  Sliders
+  Sliders,
+  Focus
 } from 'lucide-react';
 import { t } from '../utils/i18n';
 import { soundFx } from '../services/audioEffects';
@@ -55,6 +56,8 @@ interface AudienceDesktopSidebarProps {
   } | null;
   isHighContrast?: boolean;
   onToggleHighContrast?: () => void;
+  isStageFocus?: boolean;
+  onToggleStageFocus?: () => void;
   isWakeLockLocked?: boolean;
   isWakeLockSupported?: boolean;
   onToggleWakeLock?: () => void;
@@ -66,6 +69,7 @@ interface AudienceDesktopSidebarProps {
   selectedChoice?: string;
   hasVotedThisQuestion?: boolean;
   timeLeft?: number;
+  isTimeExpired?: boolean;
   lastKeyPressed?: string;
 }
 
@@ -77,6 +81,8 @@ export const AudienceDesktopSidebar: React.FC<AudienceDesktopSidebarProps> = Rea
   userPerformance,
   isHighContrast = false,
   onToggleHighContrast,
+  isStageFocus = false,
+  onToggleStageFocus,
   isWakeLockLocked = false,
   isWakeLockSupported = true,
   onToggleWakeLock,
@@ -88,6 +94,7 @@ export const AudienceDesktopSidebar: React.FC<AudienceDesktopSidebarProps> = Rea
   selectedChoice = '',
   hasVotedThisQuestion = false,
   timeLeft = 0,
+  isTimeExpired,
   lastKeyPressed = ''
 }) => {
   const { localLanguage } = useLanguage();
@@ -172,7 +179,7 @@ export const AudienceDesktopSidebar: React.FC<AudienceDesktopSidebarProps> = Rea
     setIsOpen(true);
   };
 
-  const isQuestionActive = gameState.status === 'ACTIVE' && timeLeft > 0;
+  const isQuestionActive = gameState.status === 'ACTIVE' && (isTimeExpired !== undefined ? !isTimeExpired : timeLeft > 0);
 
   const sidebarContent = (
     <>
@@ -233,7 +240,7 @@ export const AudienceDesktopSidebar: React.FC<AudienceDesktopSidebarProps> = Rea
           >
             <Keyboard className="w-4 h-4 shrink-0" />
             {isQuestionActive && (
-              <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400 border border-black animate-ping" />
+              <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400 border border-[#0D0420]" />
             )}
           </button>
 
@@ -296,10 +303,10 @@ export const AudienceDesktopSidebar: React.FC<AudienceDesktopSidebarProps> = Rea
 
           <div
             id="audience-floating-tab-panel"
-            className="hidden sm:flex fixed right-0 top-14 bottom-0 w-[85vw] sm:w-[360px] lg:w-[400px] max-w-full z-[46] rounded-l-[2px] fluent-box border-y border-l border-white/10 shadow-2xl flex-col overflow-hidden animate-slideInRight"
+            className="hidden sm:flex fixed right-0 top-14 bottom-0 w-[85vw] sm:w-[360px] lg:w-[400px] max-w-full z-[46] rounded-l-[2px] fluent-box bg-[#160832] border-y border-l border-white/15 shadow-2xl flex-col overflow-hidden animate-slideInRight"
           >
             {/* Header: Tabs selector and Close button */}
-            <div className="p-3.5 pb-2.5 border-b border-white/10 fluent-box-nested flex flex-col gap-2">
+            <div className="p-3.5 pb-2.5 border-b border-white/15 fluent-box-nested bg-[#100526] flex flex-col gap-2">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <div className="p-1.5 rounded-[2px] fluent-box text-[#F7CAC9] border border-[#F7CAC9]/30">
@@ -355,7 +362,7 @@ export const AudienceDesktopSidebar: React.FC<AudienceDesktopSidebarProps> = Rea
                   <Keyboard className="w-3.5 h-3.5 shrink-0" />
                   <span className="truncate">{localLanguage !== 'vi' ? 'Keys' : 'Phím Tắt'}</span>
                   {isQuestionActive && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping absolute top-1 right-1" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 absolute top-1 right-1" />
                   )}
                 </button>
 
@@ -428,7 +435,7 @@ export const AudienceDesktopSidebar: React.FC<AudienceDesktopSidebarProps> = Rea
                           <span className="text-[9px] font-mono uppercase font-bold text-amber-400/90 tracking-wider">
                             {localLanguage !== 'vi' ? 'RANK' : 'HẠNG'}
                           </span>
-                          <span className="text-base font-black font-mono leading-none">#{userPerformance.rank}</span>
+                          <span className="text-base font-black font-mono tabular-nums leading-none">#{userPerformance.rank}</span>
                         </div>
                       )}
                     </div>
@@ -436,21 +443,21 @@ export const AudienceDesktopSidebar: React.FC<AudienceDesktopSidebarProps> = Rea
                     {/* Stats Grid */}
                     {userPerformance ? (
                       <div className="grid grid-cols-2 gap-2">
-                        <div className="p-3 rounded-[2px] fluent-box-nested">
+                        <div className="p-3 rounded-[2px] fluent-box-nested bg-[#100526]">
                           <span className="text-[10px] font-mono text-white/60 uppercase tracking-wider font-semibold flex items-center gap-1">
                             <Trophy className="w-3.5 h-3.5 text-amber-400" /> {t("sidebar_total_score", localLanguage)}
                           </span>
-                          <span className="text-xl font-black font-mono text-white tracking-tight mt-1 block">
+                          <span className="text-xl font-black font-mono tabular-nums text-white tracking-tight mt-1 block">
                             {userPerformance.totalScore.toLocaleString('vi-VN')}
                             <span className="text-[10px] font-sans font-normal text-amber-300 ml-1">{localLanguage !== 'vi' ? 'p' : 'đ'}</span>
                           </span>
                         </div>
 
-                        <div className="p-3 rounded-[2px] fluent-box-nested">
+                        <div className="p-3 rounded-[2px] fluent-box-nested bg-[#100526]">
                           <span className="text-[10px] font-mono text-white/60 uppercase tracking-wider font-semibold flex items-center gap-1">
                             <Activity className="w-3.5 h-3.5 text-emerald-400" /> {t("sidebar_correct_rate", localLanguage)}
                           </span>
-                          <div className="flex items-baseline gap-1 mt-1">
+                          <div className="flex items-baseline gap-1 mt-1 tabular-nums">
                             <span className="text-xl font-black font-mono text-emerald-400">
                               {userPerformance.accuracyRate}%
                             </span>
@@ -625,6 +632,10 @@ export const AudienceDesktopSidebar: React.FC<AudienceDesktopSidebarProps> = Rea
                         <span className="text-white/80 text-[11px]">{localLanguage !== 'vi' ? 'High Contrast Mode' : 'Nền đen tương phản'}</span>
                       </div>
                       <div className="p-2 rounded-[2px] fluent-box-nested border-white/10 flex items-center gap-2">
+                        <kbd className="px-1.5 py-0.5 rounded-[2px] bg-white/10 text-[#F7CAC9] border border-[#F7CAC9]/40 font-bold">V</kbd>
+                        <span className="text-white/80 text-[11px]">{localLanguage !== 'vi' ? 'Stage-Focus Mode' : 'Chế độ Stage-Focus'}</span>
+                      </div>
+                      <div className="p-2 rounded-[2px] fluent-box-nested border-white/10 flex items-center gap-2">
                         <kbd className="px-1.5 py-0.5 rounded-[2px] bg-white/10 text-pink-300 border border-pink-500/40 font-bold">H</kbd>
                         <span className="text-white/80 text-[11px]">{t("sidebar_close_tab", localLanguage)}</span>
                       </div>
@@ -638,6 +649,29 @@ export const AudienceDesktopSidebar: React.FC<AudienceDesktopSidebarProps> = Rea
               {/* ========================================================= */}
               {activeTab === 'TOOLS' && (
                 <div className="space-y-2.5 animate-fadeIn">
+                  {onToggleStageFocus && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundFx.playClick();
+                        vibrateTap();
+                        onToggleStageFocus();
+                      }}
+                      className={`w-full p-3 rounded-[2px] border text-xs font-semibold flex items-center justify-between transition cursor-pointer hover-effect ${
+                        isStageFocus
+                          ? 'bg-[#F7CAC9] border-white text-[#0D0420] font-extrabold'
+                          : 'fluent-box-nested text-white/85 hover:text-white'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <Focus className={`w-4 h-4 ${isStageFocus ? 'text-[#0D0420]' : 'text-[#F7CAC9]'}`} />
+                        <span>{localLanguage !== 'vi' ? 'Broadcast Stage-Focus' : 'Chế độ Stage-Focus Studio'}</span>
+                      </div>
+                      <span className={`font-mono text-[11px] px-2 py-0.5 rounded-[2px] ${isStageFocus ? 'bg-black/15 text-[#0D0420]' : 'bg-white/10'}`}>
+                        {isStageFocus ? 'ON (V)' : localLanguage !== 'vi' ? 'V Key' : 'Phím V'}
+                      </span>
+                    </button>
+                  )}
                   {/* Fullscreen Toggle */}
                   <button
                     type="button"
@@ -701,7 +735,7 @@ export const AudienceDesktopSidebar: React.FC<AudienceDesktopSidebarProps> = Rea
                       }`}
                     >
                       <div className="flex items-center gap-2.5">
-                        {isWakeLockLocked ? <Sun className="w-4 h-4 text-amber-400 animate-pulse" /> : <SunMedium className="w-4 h-4 text-white/40" />}
+                        {isWakeLockLocked ? <Sun className="w-4 h-4 text-amber-400" /> : <SunMedium className="w-4 h-4 text-white/40" />}
                         <span>{t("sidebar_keep_awake", localLanguage)}</span>
                       </div>
                       <span className="font-mono text-[11px] px-2 py-0.5 rounded-[2px] bg-white/10">
@@ -812,6 +846,41 @@ export const AudienceDesktopSidebar: React.FC<AudienceDesktopSidebarProps> = Rea
     </>
   );
 
-  if (typeof document === 'undefined' || !document.body) return null;
+  if (typeof document === 'undefined' || !document.body || typeof (document.body as any).appendChild !== 'function') return null;
   return createPortal(sidebarContent, document.body);
+}, (prev, next) => {
+  if (
+    prev.user?.uid !== next.user?.uid ||
+    prev.user?.name !== next.user?.name ||
+    prev.user?.mssv !== next.user?.mssv ||
+    prev.userPerformance !== next.userPerformance ||
+    prev.isHighContrast !== next.isHighContrast ||
+    prev.onToggleHighContrast !== next.onToggleHighContrast ||
+    prev.isStageFocus !== next.isStageFocus ||
+    prev.onToggleStageFocus !== next.onToggleStageFocus ||
+    prev.isWakeLockLocked !== next.isWakeLockLocked ||
+    prev.isWakeLockSupported !== next.isWakeLockSupported ||
+    prev.onToggleWakeLock !== next.onToggleWakeLock ||
+    prev.onOpenShareModal !== next.onOpenShareModal ||
+    prev.onOpenProfile !== next.onOpenProfile ||
+    prev.onOpenLogModal !== next.onOpenLogModal ||
+    prev.onOpenQAModal !== next.onOpenQAModal ||
+    prev.onOpenLeaderboard !== next.onOpenLeaderboard ||
+    prev.selectedChoice !== next.selectedChoice ||
+    prev.hasVotedThisQuestion !== next.hasVotedThisQuestion ||
+    prev.isTimeExpired !== next.isTimeExpired ||
+    prev.timeLeft !== next.timeLeft ||
+    prev.lastKeyPressed !== next.lastKeyPressed
+  ) {
+    return false;
+  }
+  const pg = prev.gameState;
+  const ng = next.gameState;
+  const qId = ng.question_id;
+  return (
+    pg.status === ng.status &&
+    pg.question_id === qId &&
+    pg.question_likes?.[qId] === ng.question_likes?.[qId] &&
+    pg.question_likes_uids?.[qId] === ng.question_likes_uids?.[qId]
+  );
 });

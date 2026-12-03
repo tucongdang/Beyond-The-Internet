@@ -209,7 +209,7 @@ export const AdminSurveyControlModal: React.FC<AdminSurveyControlModalProps> = (
     setIsCreatingForm(true);
     try {
       const result = await googleFormsService.createDefaultSurveyForm({
-        eventTitle: 'Beyond The Internet 2026',
+        eventTitle: 'Beyond The Internet 2027',
         giftNote: giftNote
       });
 
@@ -228,7 +228,7 @@ export const AdminSurveyControlModal: React.FC<AdminSurveyControlModalProps> = (
         enabled: true
       });
 
-      showToast('Đã tạo Google Form BTI 2026 tự động trên Drive thành công!');
+      showToast('Đã tạo Google Form BTI 2027 tự động trên Drive thành công!');
       setActiveTab('SETTINGS');
     } catch (err: any) {
       console.error('Create form failed:', err);
@@ -965,7 +965,7 @@ export const AdminSurveyControlModal: React.FC<AdminSurveyControlModalProps> = (
                     ) : (
                       <PlusCircle className="w-3 h-3" />
                     )}
-                    1-Click Tạo Form Khảo Sát BTI 2026 trên Google Drive
+                    1-Click Tạo Form Khảo Sát BTI 2027 trên Google Drive
                   </button>
 
                   {formUrl && (
@@ -1125,7 +1125,7 @@ export const AdminSurveyControlModal: React.FC<AdminSurveyControlModalProps> = (
                     type="text"
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
-                    placeholder="Khảo Sát Khán Giả BTI 2026"
+                    placeholder="Khảo Sát Khán Giả BTI 2027"
                     className="w-full px-3 py-2 rounded-[3px] bg-slate-950 border border-slate-700 text-white text-xs outline-none focus:border-[#F7CAC9]"
                   />
                 </div>
@@ -1811,7 +1811,7 @@ export const AdminSurveyControlModal: React.FC<AdminSurveyControlModalProps> = (
                   <div>
                     <h4 className="text-sm font-bold text-white flex items-center gap-2">
                       <Sparkles className="w-4 h-4 text-pink-400" />
-                      Tạo Biểu Mẫu Khảo Sát BTI 2026 Chuẩn Tự Động
+                      Tạo Biểu Mẫu Khảo Sát BTI 2027 Chuẩn Tự Động
                     </h4>
                     <p className="text-xs text-slate-300 mt-1">
                       Hệ thống sẽ gọi trực tiếp Google Forms API để khởi tạo ngay 1 Google Form chuẩn trên Google Drive của bạn, bao gồm đầy đủ 5 câu hỏi đánh giá:
@@ -2323,7 +2323,7 @@ export const AdminSurveyControlModal: React.FC<AdminSurveyControlModalProps> = (
               <div className="p-4 sm:p-5 overflow-y-auto space-y-4 text-slate-200 min-h-0 flex-1">
                 {previewStage === 'INVITE' && (() => {
                   const previewTrans = previewLanguage !== 'vi' ? (translations[previewLanguage] || surveyTransPreview) : null;
-                  const pTitle = previewTrans?.title || title || 'Khảo Sát Ý Kiến Khán Giả BTI 2026';
+                  const pTitle = previewTrans?.title || title || 'Khảo Sát Ý Kiến Khán Giả BTI 2027';
                   const pDesc = previewTrans?.description || description || DEFAULT_SURVEY_CONFIG.description;
                   const pGift = previewTrans?.gift_note || giftNote;
                   const isPForeign = previewLanguage !== 'vi';
@@ -2501,7 +2501,7 @@ export const AdminSurveyControlModal: React.FC<AdminSurveyControlModalProps> = (
                         Hoàn Tất Khảo Sát Thành Công!
                       </h4>
                       <p className="text-xs text-slate-300">
-                        Cảm ơn bạn đã đóng góp ý kiến đại diện cho khán giả Beyond The Internet 2026.
+                        Cảm ơn bạn đã đóng góp ý kiến đại diện cho khán giả Beyond The Internet 2027.
                       </p>
                     </div>
 
@@ -2525,13 +2525,13 @@ export const AdminSurveyControlModal: React.FC<AdminSurveyControlModalProps> = (
                         </span>
                         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-[4px] bg-slate-950 border border-[#F7CAC9]/50">
                           <span className="text-xl font-mono font-black text-[#F7CAC9] tracking-wider">
-                            BTI-GIFT-A8F2-2026
+                            BTI-GIFT-A8F2-2027
                           </span>
                           <button
                             type="button"
                             onClick={() => {
                               if (typeof navigator !== 'undefined' && navigator.clipboard) {
-                                navigator.clipboard.writeText('BTI-GIFT-A8F2-2026');
+                                navigator.clipboard.writeText('BTI-GIFT-A8F2-2027');
                                 setHasCopiedVoucher(true);
                                 setTimeout(() => setHasCopiedVoucher(false), 2000);
                               }
@@ -2554,7 +2554,7 @@ export const AdminSurveyControlModal: React.FC<AdminSurveyControlModalProps> = (
                         </div>
                         <div className="p-2 rounded-[3px] bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs">
                           <strong className="block text-amber-300">Hướng dẫn nhận quà:</strong>
-                          <span>{giftNote || 'Đưa mã này cho lễ tân tại sảnh hội trường để nhận phần quà lưu niệm Beyond The Internet 2026.'}</span>
+                          <span>{giftNote || 'Đưa mã này cho lễ tân tại sảnh hội trường để nhận phần quà lưu niệm Beyond The Internet 2027.'}</span>
                         </div>
                       </div>
                     </div>

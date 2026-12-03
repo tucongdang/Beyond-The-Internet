@@ -49,27 +49,23 @@ export const AdminGuide: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="fluent-box p-5 sm:p-6 rounded-[4px] border border-white/10 relative overflow-hidden bg-gradient-to-r from-[#190839]/90 via-[#0d163a]/90 to-[#120a2e]/90 backdrop-blur-[24px]">
-        <div className="absolute top-0 right-0 p-8 opacity-10 pointer-events-none">
-          <BookOpen className="w-48 h-48 text-[#F7CAC9]" />
-        </div>
-        <div className="relative z-10 space-y-2">
-          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-[2px] bg-purple-500/20 text-purple-200 border border-purple-400/40 text-[11px] font-mono font-bold uppercase tracking-wider">
-            <BookOpen className="w-3.5 h-3.5 text-purple-300" />
-            CẨM NANG VẬN HÀNH & KIẾN TRÚC HỆ THỐNG • BTI 2026
+      <div className="bg-[#160832] p-4 sm:p-5 rounded-[2px] border border-white/10">
+        <div className="space-y-1.5">
+          <div className="inline-flex items-center gap-2 text-[#F7CAC9] text-[11px] font-mono font-bold uppercase tracking-wider">
+            <BookOpen className="w-3.5 h-3.5" />
+            05. CẨM NANG VẬN HÀNH &amp; KIẾN TRÚC HỆ THỐNG • BTI 2027
           </div>
-          <h2 className="text-xl sm:text-2xl font-black text-white flex items-center gap-2.5 tracking-wide">
-            Hướng Dẫn Quản Trị Viên & Ban Tổ Chức
+          <h2 className="text-lg sm:text-xl font-black text-white tracking-wide">
+            Hướng Dẫn Quản Trị Viên &amp; Ban Tổ Chức
           </h2>
-          <p className="text-xs sm:text-sm text-white/70 max-w-3xl leading-relaxed">
-            Tài liệu chi tiết cung cấp toàn bộ quy chuẩn vận hành trận đấu, cơ chế tính điểm phân tầng tốc độ, 
-            kịch bản xử lý sự cố trực tiếp và phương pháp trích xuất dữ liệu khoa học cho báo cáo nghiên cứu.
+          <p className="text-xs text-white/65 max-w-3xl leading-relaxed">
+            Quy chuẩn vận hành trận đấu, cơ chế tính điểm phân tầng tốc độ, kịch bản xử lý sự cố trực tiếp và trích xuất dữ liệu khoa học.
           </p>
         </div>
       </div>
 
       {/* Sub-Navigation Tab Bar */}
-      <div className="flex items-center gap-1.5 overflow-x-auto custom-scrollbar pb-1">
+      <div className="flex items-center gap-1 overflow-x-auto custom-scrollbar bg-[#100526] border border-white/10 p-1 rounded-[2px]">
         {sections.map(sec => {
           const Icon = sec.icon;
           const isActive = activeSection === sec.id;
@@ -79,13 +75,13 @@ export const AdminGuide: React.FC = () => {
               type="button"
               id={`btn-guide-tab-${sec.id.toLowerCase()}`}
               onClick={() => setActiveSection(sec.id)}
-              className={`fluent-subtab-btn px-3.5 py-2.5 rounded-[2px] border text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer ${
+              className={`min-h-[38px] px-3 py-1.5 rounded-[2px] text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer ${
                 isActive
-                  ? 'bg-gradient-to-r from-purple-600/90 to-cyan-600/90 text-white border-purple-400/60 shadow-lg shadow-purple-950/40 ring-1 ring-white/20'
-                  : 'fluent-box-nested border-white/10 text-white/70 hover:text-white hover:border-white/20'
+                  ? 'bg-[#F7CAC9] text-[#190839] font-black'
+                  : 'text-white/65 hover:text-white hover:bg-white/10'
               }`}
             >
-              <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-white/60'}`} />
+              <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-[#190839]' : 'text-white/60'}`} />
               <span>{sec.label}</span>
             </button>
           );
@@ -96,7 +92,7 @@ export const AdminGuide: React.FC = () => {
       {activeSection === 'SCORING' && (
         <div className="space-y-6 animate-fadeIn">
           {/* Tổng quan bảng điểm */}
-          <div className="fluent-box p-5 sm:p-6 rounded-[4px] border border-white/10 space-y-4">
+          <div className="bg-[#160832] p-5 sm:p-6 rounded-[2px] border border-white/10 space-y-4">
             <div className="flex items-center gap-2.5 pb-3 border-b border-white/10">
               <Award className="w-5 h-5 text-amber-400" />
               <h3 className="text-sm sm:text-base font-bold text-white uppercase tracking-wider font-mono">
@@ -164,7 +160,7 @@ export const AdminGuide: React.FC = () => {
 
           {/* Chi tiết thuật toán chuẩn hóa VCNV & chống gian lận */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="fluent-box-nested p-4 rounded-[2px] border border-white/10 space-y-2.5">
+            <div className="bg-[#100526] p-4 rounded-[2px] border border-white/10 space-y-2.5">
               <h4 className="text-xs font-bold text-cyan-300 uppercase font-mono flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-cyan-400" />
                 Thuật toán Chuẩn Hóa Đáp Án Tự Luận VCNV
@@ -180,7 +176,7 @@ export const AdminGuide: React.FC = () => {
               </ul>
             </div>
 
-            <div className="fluent-box-nested p-4 rounded-[2px] border border-white/10 space-y-2.5">
+            <div className="bg-[#100526] p-4 rounded-[2px] border border-white/10 space-y-2.5">
               <h4 className="text-xs font-bold text-amber-300 uppercase font-mono flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-amber-400" />
                 Cơ Chế Khóa Điểm & Chống Trực Trục (Anti-tamper)
@@ -202,7 +198,7 @@ export const AdminGuide: React.FC = () => {
       {activeSection === 'WORKFLOW' && (
         <div className="space-y-6 animate-fadeIn">
           {/* Sơ đồ 4 bước cơ bản của 1 câu hỏi */}
-          <div className="fluent-box p-5 rounded-[4px] border border-white/10 space-y-4">
+          <div className="bg-[#160832] p-5 rounded-[2px] border border-white/10 space-y-4">
             <h3 className="text-sm font-bold text-white uppercase tracking-wider font-mono flex items-center gap-2">
               <Clock className="w-4 h-4 text-cyan-400" />
               Chu Trình 4 Bước Chuẩn Của Một Câu Hỏi (Master Question Lifecycle)
@@ -256,7 +252,7 @@ export const AdminGuide: React.FC = () => {
           </div>
 
           {/* Quy trình đặc thù Vòng 2 VCNV */}
-          <div className="fluent-box p-5 rounded-[4px] border border-amber-500/30 bg-amber-950/20 space-y-3">
+          <div className="bg-[#160832] p-5 rounded-[2px] border border-amber-500/30 bg-amber-950/20 space-y-3">
             <div className="flex items-center gap-2">
               <LayoutGrid className="w-5 h-5 text-amber-400" />
               <h3 className="text-sm font-bold text-amber-200 uppercase tracking-wider font-mono">
@@ -267,19 +263,19 @@ export const AdminGuide: React.FC = () => {
               Vòng 2 yêu cầu sự phối hợp nhịp nhàng giữa sân khấu chính và khán phòng để đảm bảo tính bất ngờ:
             </p>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
-              <div className="p-3 rounded-[2px] fluent-box-nested border border-white/10 space-y-1">
+              <div className="p-3 rounded-[2px] bg-[#100526] border border-white/10 space-y-1">
                 <span className="text-[10px] font-mono font-bold text-cyan-300">BƯỚC 1: MỞ NHẬN DỰ ĐOÁN</span>
                 <p className="text-xs text-white/90">
                   Bật trạng thái <code className="text-cyan-300">OPEN</code>. Khán giả trên điện thoại có thể gõ từ khóa và sửa đổi không giới hạn.
                 </p>
               </div>
-              <div className="p-3 rounded-[2px] fluent-box-nested border border-white/10 space-y-1">
+              <div className="p-3 rounded-[2px] bg-[#100526] border border-white/10 space-y-1">
                 <span className="text-[10px] font-mono font-bold text-amber-300">BƯỚC 2: CHỐT KẾT QUẢ</span>
                 <p className="text-xs text-white/90">
                   Khi thí sinh trên sân khấu bấm chuông trả lời, Admin bấm <code className="text-amber-300">LOCKED</code> để đóng nhận dự đoán nhưng <em>chưa công bố đáp án</em>.
                 </p>
               </div>
-              <div className="p-3 rounded-[2px] fluent-box-nested border border-white/10 space-y-1">
+              <div className="p-3 rounded-[2px] bg-[#100526] border border-white/10 space-y-1">
                 <span className="text-[10px] font-mono font-bold text-emerald-300">BƯỚC 3: CÔNG BỐ ĐÁP ÁN</span>
                 <p className="text-xs text-white/90">
                   Khi MC chính thức công bố từ khóa, Admin bấm <code className="text-emerald-300">REVEAL</code> để mở ảnh trung tâm, lật toàn bộ hàng ngang và cộng điểm.
@@ -295,7 +291,7 @@ export const AdminGuide: React.FC = () => {
         <div className="space-y-6 animate-fadeIn">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Module Emergency Poll */}
-            <div className="fluent-box p-5 rounded-[4px] border border-white/10 space-y-3">
+            <div className="bg-[#160832] p-5 rounded-[2px] border border-white/10 space-y-3">
               <div className="flex items-center gap-2">
                 <BarChart3 className="w-5 h-5 text-cyan-400" />
                 <h3 className="text-sm font-bold text-white uppercase tracking-wider font-mono">
@@ -314,7 +310,7 @@ export const AdminGuide: React.FC = () => {
             </div>
 
             {/* Module Lucky Draw Wheel */}
-            <div className="fluent-box p-5 rounded-[4px] border border-white/10 space-y-3">
+            <div className="bg-[#160832] p-5 rounded-[2px] border border-white/10 space-y-3">
               <div className="flex items-center gap-2">
                 <Sparkles className="w-5 h-5 text-amber-400" />
                 <h3 className="text-sm font-bold text-white uppercase tracking-wider font-mono">
@@ -333,7 +329,7 @@ export const AdminGuide: React.FC = () => {
           </div>
 
           {/* Module Word Cloud */}
-          <div className="fluent-box p-5 rounded-[4px] border border-white/10 space-y-3">
+          <div className="bg-[#160832] p-5 rounded-[2px] border border-white/10 space-y-3">
             <div className="flex items-center gap-2">
               <Cloud className="w-5 h-5 text-purple-400" />
               <h3 className="text-sm font-bold text-white uppercase tracking-wider font-mono">
@@ -350,7 +346,7 @@ export const AdminGuide: React.FC = () => {
       {/* SECTION 4: THÔNG BÁO KHẨN CẤP & THU HỒI */}
       {activeSection === 'BROADCAST' && (
         <div className="space-y-6 animate-fadeIn">
-          <div className="fluent-box p-5 rounded-[4px] border border-white/10 space-y-4">
+          <div className="bg-[#160832] p-5 rounded-[2px] border border-white/10 space-y-4">
             <div className="flex items-center gap-2 pb-2 border-b border-white/10">
               <Radio className="w-5 h-5 text-rose-400" />
               <h3 className="text-sm font-bold text-white uppercase tracking-wider font-mono">
@@ -408,7 +404,7 @@ export const AdminGuide: React.FC = () => {
       {/* SECTION 5: BẢO MẬT & PHIÊN ĐĂNG NHẬP (SECURITY_SESSION) */}
       {activeSection === 'SECURITY_SESSION' && (
         <div className="space-y-6 animate-fadeIn">
-          <div className="fluent-box p-5 rounded-[4px] border border-white/10 space-y-4">
+          <div className="bg-[#160832] p-5 rounded-[2px] border border-white/10 space-y-4">
             <div className="flex items-center gap-2 pb-2 border-b border-white/10">
               <ShieldCheck className="w-5 h-5 text-amber-400" />
               <h3 className="text-sm font-bold text-white uppercase tracking-wider font-mono">
@@ -418,7 +414,7 @@ export const AdminGuide: React.FC = () => {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Feature 1: Admin Inactivity Auto-Logout */}
-              <div className="p-4 rounded-[2px] fluent-box-nested border border-amber-500/30 bg-amber-950/20 space-y-3">
+              <div className="p-4 rounded-[2px] bg-[#100526] border border-amber-500/30 bg-amber-950/20 space-y-3">
                 <div className="flex items-center gap-2">
                   <Clock className="w-4 h-4 text-amber-400 shrink-0" />
                   <h4 className="text-xs font-bold text-amber-300 uppercase font-mono">
@@ -437,7 +433,7 @@ export const AdminGuide: React.FC = () => {
               </div>
 
               {/* Feature 2: Audience Session Persistence */}
-              <div className="p-4 rounded-[2px] fluent-box-nested border border-sky-500/30 bg-sky-950/20 space-y-3">
+              <div className="p-4 rounded-[2px] bg-[#100526] border border-sky-500/30 bg-sky-950/20 space-y-3">
                 <div className="flex items-center gap-2">
                   <Users className="w-4 h-4 text-sky-400 shrink-0" />
                   <h4 className="text-xs font-bold text-sky-300 uppercase font-mono">
@@ -461,7 +457,7 @@ export const AdminGuide: React.FC = () => {
       {/* SECTION 6: XUẤT DỮ LIỆU & SPSS */}
       {activeSection === 'DATA_EXPORT' && (
         <div className="space-y-6 animate-fadeIn">
-          <div className="fluent-box p-5 rounded-[4px] border border-white/10 space-y-4">
+          <div className="bg-[#160832] p-5 rounded-[2px] border border-white/10 space-y-4">
             <div className="flex items-center gap-2 pb-2 border-b border-white/10">
               <FileSpreadsheet className="w-5 h-5 text-emerald-400" />
               <h3 className="text-sm font-bold text-white uppercase tracking-wider font-mono">
@@ -470,7 +466,7 @@ export const AdminGuide: React.FC = () => {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-              <div className="p-4 rounded-[2px] fluent-box-nested border border-white/10 space-y-2">
+              <div className="p-4 rounded-[2px] bg-[#100526] border border-white/10 space-y-2">
                 <h4 className="text-xs font-bold text-emerald-300 uppercase font-mono">
                   1. Chuẩn Hóa SPSS Tabular (1/0)
                 </h4>
@@ -479,7 +475,7 @@ export const AdminGuide: React.FC = () => {
                 </p>
               </div>
 
-              <div className="p-4 rounded-[2px] fluent-box-nested border border-white/10 space-y-2">
+              <div className="p-4 rounded-[2px] bg-[#100526] border border-white/10 space-y-2">
                 <h4 className="text-xs font-bold text-cyan-300 uppercase font-mono">
                   2. Full Database JSON Dump &amp; JSONL
                 </h4>
@@ -488,7 +484,7 @@ export const AdminGuide: React.FC = () => {
                 </p>
               </div>
 
-              <div className="p-4 rounded-[2px] fluent-box-nested border border-white/10 space-y-2">
+              <div className="p-4 rounded-[2px] bg-[#100526] border border-white/10 space-y-2">
                 <h4 className="text-xs font-bold text-teal-300 uppercase font-mono">
                   3. Export Logs (JSON Phiên Hoạt Động)
                 </h4>
@@ -497,7 +493,7 @@ export const AdminGuide: React.FC = () => {
                 </p>
               </div>
 
-              <div className="p-4 rounded-[2px] fluent-box-nested border border-white/10 space-y-2">
+              <div className="p-4 rounded-[2px] bg-[#100526] border border-white/10 space-y-2">
                 <h4 className="text-xs font-bold text-amber-300 uppercase font-mono">
                   4. Audit Action &amp; Research Log
                 </h4>
@@ -514,33 +510,33 @@ export const AdminGuide: React.FC = () => {
       {activeSection === 'SHORTCUTS' && (
         <div className="space-y-6 animate-fadeIn">
           {/* Bảng phím tắt */}
-          <div className="fluent-box p-5 rounded-[4px] border border-white/10 space-y-3">
+          <div className="bg-[#160832] p-5 rounded-[2px] border border-white/10 space-y-3">
             <h3 className="text-sm font-bold text-white uppercase tracking-wider font-mono flex items-center gap-2">
               <Keyboard className="w-4 h-4 text-cyan-400" />
               Bảng Phím Tắt Thao Tác Nhanh (Keyboard Hotkeys)
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 pt-1">
-              <div className="p-2.5 rounded-[2px] fluent-box-nested border border-white/10 flex items-center justify-between">
+              <div className="p-2.5 rounded-[2px] bg-[#100526] border border-white/10 flex items-center justify-between">
                 <span className="text-xs text-white/80">Mở / Dừng đếm ngược</span>
                 <kbd className="px-2 py-0.5 rounded-[2px] bg-white/15 text-white font-mono text-xs font-bold border border-white/20">Space</kbd>
               </div>
-              <div className="p-2.5 rounded-[2px] fluent-box-nested border border-white/10 flex items-center justify-between">
+              <div className="p-2.5 rounded-[2px] bg-[#100526] border border-white/10 flex items-center justify-between">
                 <span className="text-xs text-white/80">Khóa câu hỏi tức thì</span>
                 <kbd className="px-2 py-0.5 rounded-[2px] bg-white/15 text-white font-mono text-xs font-bold border border-white/20">L</kbd>
               </div>
-              <div className="p-2.5 rounded-[2px] fluent-box-nested border border-white/10 flex items-center justify-between">
+              <div className="p-2.5 rounded-[2px] bg-[#100526] border border-white/10 flex items-center justify-between">
                 <span className="text-xs text-white/80">Công bố đáp án (Reveal)</span>
                 <kbd className="px-2 py-0.5 rounded-[2px] bg-white/15 text-white font-mono text-xs font-bold border border-white/20">R</kbd>
               </div>
-              <div className="p-2.5 rounded-[2px] fluent-box-nested border border-white/10 flex items-center justify-between">
+              <div className="p-2.5 rounded-[2px] bg-[#100526] border border-white/10 flex items-center justify-between">
                 <span className="text-xs text-white/80">Câu tiếp theo</span>
                 <kbd className="px-2 py-0.5 rounded-[2px] bg-white/15 text-white font-mono text-xs font-bold border border-white/20">→</kbd>
               </div>
-              <div className="p-2.5 rounded-[2px] fluent-box-nested border border-white/10 flex items-center justify-between">
+              <div className="p-2.5 rounded-[2px] bg-[#100526] border border-white/10 flex items-center justify-between">
                 <span className="text-xs text-white/80">Câu trước đó</span>
                 <kbd className="px-2 py-0.5 rounded-[2px] bg-white/15 text-white font-mono text-xs font-bold border border-white/20">←</kbd>
               </div>
-              <div className="p-2.5 rounded-[2px] fluent-box-nested border border-white/10 flex items-center justify-between">
+              <div className="p-2.5 rounded-[2px] bg-[#100526] border border-white/10 flex items-center justify-between">
                 <span className="text-xs text-white/80">Chế độ Toàn Màn Hình</span>
                 <kbd className="px-2 py-0.5 rounded-[2px] bg-white/15 text-white font-mono text-xs font-bold border border-white/20">F</kbd>
               </div>
@@ -548,25 +544,25 @@ export const AdminGuide: React.FC = () => {
           </div>
 
           {/* Phương án xử lý sự cố */}
-          <div className="fluent-box p-5 rounded-[4px] border border-rose-500/30 bg-rose-950/20 space-y-3">
+          <div className="bg-[#160832] p-5 rounded-[2px] border border-rose-500/30 bg-rose-950/20 space-y-3">
             <h3 className="text-sm font-bold text-rose-300 uppercase tracking-wider font-mono flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 text-rose-400" />
               Quy Trình Xử Lý Sự Cố Khẩn Cấp (Troubleshooting & Contingency Plan)
             </h3>
             <div className="space-y-2 text-xs text-white/80">
-              <div className="p-3 rounded-[2px] fluent-box-nested border border-white/10 space-y-1">
+              <div className="p-3 rounded-[2px] bg-[#100526] border border-white/10 space-y-1">
                 <strong className="text-rose-300 font-mono">1. Mất kết nối Internet tại khán phòng:</strong>
                 <p className="text-white/70">
                   Hệ thống tự động kích hoạt <em>Offline Buffer Service</em>. Khán giả vẫn có thể gửi bài offline, dữ liệu được xếp vào hàng đợi IndexedDB và tự động đồng bộ ngay khi mạng phục hồi trong 5 giây.
                 </p>
               </div>
-              <div className="p-3 rounded-[2px] fluent-box-nested border border-white/10 space-y-1">
+              <div className="p-3 rounded-[2px] bg-[#100526] border border-white/10 space-y-1">
                 <strong className="text-amber-300 font-mono">2. Thí sinh bị lỗi tải trang:</strong>
                 <p className="text-white/70">
                   Không cần đăng nhập lại. Nhấn F5 hoặc quét lại mã QR trên màn chiếu, hệ thống sử dụng Device Fingerprint để nhận diện và khôi phục đúng điểm số cũng như câu hỏi hiện tại.
                 </p>
               </div>
-              <div className="p-3 rounded-[2px] fluent-box-nested border border-white/10 space-y-1">
+              <div className="p-3 rounded-[2px] bg-[#100526] border border-white/10 space-y-1">
                 <strong className="text-cyan-300 font-mono">3. Reset trận đấu khi có trục trặc nghiêm trọng:</strong>
                 <p className="text-white/70">
                   Tại tab <em>Hệ Thống / Cài Đặt</em>, Admin có thể bấm <strong>"Xóa Trắng Dữ Liệu Phản Hồi"</strong> để bắt đầu lại từ đầu mà không làm mất danh sách câu hỏi trong ngân hàng.
@@ -580,7 +576,7 @@ export const AdminGuide: React.FC = () => {
       {/* SECTION 7: KIẾN TRÚC HỆ THỐNG */}
       {activeSection === 'ARCHITECTURE' && (
         <div className="space-y-6 animate-fadeIn">
-          <div className="fluent-box p-5 rounded-[4px] border border-white/10 space-y-4">
+          <div className="bg-[#160832] p-5 rounded-[2px] border border-white/10 space-y-4">
             <div className="flex items-center gap-2 pb-2 border-b border-white/10">
               <Server className="w-5 h-5 text-purple-400" />
               <h3 className="text-sm font-bold text-white uppercase tracking-wider font-mono">
@@ -589,7 +585,7 @@ export const AdminGuide: React.FC = () => {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="p-4 rounded-[2px] fluent-box-nested border border-white/10 space-y-2">
+              <div className="p-4 rounded-[2px] bg-[#100526] border border-white/10 space-y-2">
                 <div className="w-8 h-8 rounded-[2px] bg-blue-500/20 text-blue-400 flex items-center justify-center font-bold">
                   <Tv className="w-4 h-4" />
                 </div>
@@ -599,7 +595,7 @@ export const AdminGuide: React.FC = () => {
                 </p>
               </div>
 
-              <div className="p-4 rounded-[2px] fluent-box-nested border border-white/10 space-y-2">
+              <div className="p-4 rounded-[2px] bg-[#100526] border border-white/10 space-y-2">
                 <div className="w-8 h-8 rounded-[2px] bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold">
                   <Users className="w-4 h-4" />
                 </div>
@@ -609,7 +605,7 @@ export const AdminGuide: React.FC = () => {
                 </p>
               </div>
 
-              <div className="p-4 rounded-[2px] fluent-box-nested border border-white/10 space-y-2">
+              <div className="p-4 rounded-[2px] bg-[#100526] border border-white/10 space-y-2">
                 <div className="w-8 h-8 rounded-[2px] bg-purple-500/20 text-purple-400 flex items-center justify-center font-bold">
                   <Server className="w-4 h-4" />
                 </div>

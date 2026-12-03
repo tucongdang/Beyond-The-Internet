@@ -196,6 +196,13 @@ export const QuickTips: React.FC<QuickTipsProps> = React.memo(({
     return () => clearTimeout(openDelay);
   }, [gameState?.round_type, user?.uid]);
 
+  // Collapse tips immediately whenever a live question starts so answering canvas stays clear
+  useEffect(() => {
+    if (gameState?.status === 'ACTIVE') {
+      setIsVisible(false);
+    }
+  }, [gameState?.status]);
+
   // Auto-hide timer (pauses while user hovers or interacts)
   useEffect(() => {
     if (!isVisible || isPaused) {
@@ -270,10 +277,10 @@ export const QuickTips: React.FC<QuickTipsProps> = React.memo(({
               onOpenRulesModal();
             }}
             aria-label={isVi ? 'Xem cẩm nang luật chơi BTI 2027' : 'View BTI 2027 game rules'}
-            className={`flex min-h-[34px] px-2.5 py-1 rounded-[3px] text-[11px] font-semibold items-center gap-1.5 transition cursor-pointer active:scale-95 whitespace-nowrap shrink-0 border ${
+            className={`flex min-h-[44px] sm:min-h-[34px] px-3 sm:px-2.5 py-1 rounded-[3px] text-[11px] font-semibold items-center gap-1.5 transition cursor-pointer active:scale-95 whitespace-nowrap shrink-0 border ${
               isHighContrast
                 ? 'bg-black text-white border-white/40 hover:border-white'
-                : 'bg-[#190839]/85 hover:bg-[#24104f] text-white/90 border-white/15 shadow-sm backdrop-blur-md'
+                : 'bg-[#160832] sm:bg-[#160832]/90 hover:bg-[#24104f] text-white/90 border-white/15 shadow-sm sm:backdrop-blur-md'
             }`}
           >
             <Info className="w-3.5 h-3.5 text-[#F7CAC9] shrink-0" />
@@ -292,12 +299,12 @@ export const QuickTips: React.FC<QuickTipsProps> = React.memo(({
           }}
           aria-expanded={isVisible}
           aria-label={isVi ? 'Mở mẹo luật chơi (Bạn có biết?)' : 'Open game rules quick tips (Did you know?)'}
-          className={`min-h-[34px] px-2.5 py-1 rounded-[3px] text-[11px] font-semibold flex items-center gap-1.5 transition cursor-pointer active:scale-95 whitespace-nowrap shrink-0 border ${
+          className={`min-h-[44px] sm:min-h-[34px] px-3 sm:px-2.5 py-1 rounded-[3px] text-[11px] font-semibold flex items-center gap-1.5 transition cursor-pointer active:scale-95 whitespace-nowrap shrink-0 border ${
             isHighContrast
               ? 'bg-black text-amber-300 border-white/40 hover:border-white'
               : isVisible
-              ? 'bg-[#2a125a]/95 text-amber-200 border-amber-300/45 shadow-md backdrop-blur-md'
-              : 'bg-[#190839]/85 hover:bg-[#24104f] text-[#F7CAC9] border-[#F7CAC9]/25 shadow-sm backdrop-blur-md'
+              ? 'bg-[#2a125a] sm:bg-[#2a125a]/95 text-amber-200 border-amber-300/45 shadow-md sm:backdrop-blur-md'
+              : 'bg-[#160832] sm:bg-[#160832]/90 hover:bg-[#24104f] text-[#F7CAC9] border-[#F7CAC9]/25 shadow-sm sm:backdrop-blur-md'
           }`}
         >
           <Lightbulb className="w-3.5 h-3.5 text-amber-300 shrink-0" />
@@ -331,7 +338,7 @@ export const QuickTips: React.FC<QuickTipsProps> = React.memo(({
         className={`relative rounded-[2px] p-4 sm:px-5 sm:py-3.5 border transition-all shadow-lg overflow-hidden ${
           isHighContrast
             ? 'bg-black border-white/50 text-white'
-            : 'bg-[#160832]/95 border-[#F7CAC9]/30 text-[#F5EFF9] backdrop-blur-xl shadow-[#0D0420]/60'
+            : 'bg-[#160832] sm:bg-[#160832]/95 border-[#F7CAC9]/30 text-[#F5EFF9] sm:backdrop-blur-xl shadow-[#0D0420]/60'
         }`}
       >
         <div className="flex items-start sm:items-center justify-between gap-3">
@@ -429,5 +436,18 @@ export const QuickTips: React.FC<QuickTipsProps> = React.memo(({
       </div>
     </aside>
     </div>
+  );
+}, (prev, next) => {
+  return (
+    prev.user?.uid === next.user?.uid &&
+    prev.isHighContrast === next.isHighContrast &&
+    prev.autoHideMs === next.autoHideMs &&
+    prev.className === next.className &&
+    prev.onOpenRulesModal === next.onOpenRulesModal &&
+    prev.leftSlot === next.leftSlot &&
+    prev.gameState?.round_type === next.gameState?.round_type &&
+    prev.gameState?.round_name === next.gameState?.round_name &&
+    prev.gameState?.question_id === next.gameState?.question_id &&
+    prev.gameState?.status === next.gameState?.status
   );
 });

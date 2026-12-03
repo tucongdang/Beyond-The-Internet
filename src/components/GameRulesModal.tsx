@@ -1,7 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { createPortal } from 'react-dom';
+import React, { useState } from 'react';
 import {
-  X,
   Zap,
   Shield,
   Flame,
@@ -14,6 +12,7 @@ import {
 import { useLanguage } from '../hooks/useLanguage';
 import { soundFx } from '../services/audioEffects';
 import { vibrateTap } from '../utils/hapticUtils';
+import { ResponsiveModal } from './ui/ResponsiveModal';
 
 interface GameRulesModalProps {
   isOpen: boolean;
@@ -192,200 +191,39 @@ export const GameRulesModal: React.FC<GameRulesModalProps> = ({
   const isVi = localLanguage === 'vi';
   const [filter, setFilter] = useState<'all' | 'rounds' | 'features'>('all');
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        vibrateTap();
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
-
-  if (!isOpen) return null;
-  if (typeof document === 'undefined' || !document.body) return null;
-
   const filteredRules = BTI_2027_RULES.filter((item) =>
     filter === 'all' ? true : item.category === filter
   );
 
-  const modalContent = (
-    <div
-      id="game-rules-modal-overlay"
-      className="fluent-dialog-overlay z-[65] animate-fadeIn flex items-center justify-center p-3 sm:p-6 bg-black/75 backdrop-blur-2xl"
-      onClick={() => {
-        soundFx.playClick();
-        vibrateTap();
-        onClose();
-      }}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="game-rules-modal-title"
-    >
-      <div
-        id="game-rules-modal-card"
-        className={`fluent-dialog w-full max-w-3xl max-h-[90vh] flex flex-col rounded-[3px] shadow-2xl overflow-hidden border transition-all ${
-          isHighContrast
-            ? 'bg-black border-white/60 text-white'
-            : 'bg-[#13072b]/95 border-[#F7CAC9]/35 text-[#F5EFF9] backdrop-blur-3xl shadow-[0_32px_64px_rgba(0,0,0,0.85)]'
-        }`}
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header */}
-        <div className="shrink-0 px-5 py-4 border-b border-white/15 bg-white/[0.04] flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-[2px] bg-[#F7CAC9]/15 border border-[#F7CAC9]/40 flex items-center justify-center text-[#F7CAC9] shrink-0">
-              <BookOpen className="w-5 h-5" />
-            </div>
-            <div className="min-w-0">
-              <h2
-                id="game-rules-modal-title"
-                className="text-base sm:text-lg font-black text-white tracking-tight truncate"
-              >
-                {isVi ? 'Cẩm Nang Luật Chơi BTI 2027' : 'BTI 2027 Game Rules Guide'}
-              </h2>
-              <p className="text-xs text-[#B6A6D8] truncate">
-                {isVi
-                  ? 'Nắm trọn bí kíp săn điểm và chinh phục Bảng Vàng qua 4 vòng thi kịch tính!'
-                  : 'Master the scoring rules and conquer the Honor Board across 4 thrilling rounds!'}
-              </p>
-            </div>
-          </div>
+  const handleModalClose = () => {
+    soundFx.playClick();
+    vibrateTap();
+    onClose();
+  };
 
-          <button
-            id="btn-close-game-rules-modal"
-            type="button"
-            onClick={() => {
-              soundFx.playClick();
-              vibrateTap();
-              onClose();
-            }}
-            aria-label={isVi ? 'Đóng cẩm nang luật chơi' : 'Close game rules guide'}
-            className="min-w-[44px] min-h-[44px] p-2 rounded-[2px] bg-white/10 hover:bg-white/20 text-white/75 hover:text-white flex items-center justify-center transition cursor-pointer active:scale-95 shrink-0"
-          >
-            <X className="w-5 h-5" />
-          </button>
+  return (
+    <ResponsiveModal
+      isOpen={isOpen}
+      onClose={handleModalClose}
+      maxWidth="2xl"
+      zIndexClass="z-[65]"
+      language={isVi ? 'vi' : 'en'}
+      ariaLabelledBy="game-rules-modal-title"
+      panelClassName={isHighContrast ? '!bg-black !border-white/60 !text-white sm:max-w-3xl' : 'sm:max-w-3xl'}
+      bodyClassName="space-y-4 custom-scrollbar"
+      icon={
+        <div className="w-9 h-9 rounded-[2px] bg-[#160832] border border-[#F7CAC9]/35 flex items-center justify-center text-[#F7CAC9]">
+          <BookOpen className="w-4 h-4" />
         </div>
-
-        {/* Interactive Filter Segmented Bar */}
-        <div className="shrink-0 px-5 py-3 border-b border-white/10 bg-black/25 flex items-center justify-between gap-3 flex-wrap">
-          <div className="flex items-center gap-1.5 p-1 bg-white/[0.06] rounded-[2px] border border-white/10">
-            <button
-              type="button"
-              onClick={() => {
-                soundFx.playClick();
-                vibrateTap();
-                setFilter('all');
-              }}
-              className={`px-3 py-1.5 rounded-[2px] text-xs font-bold transition cursor-pointer whitespace-nowrap shrink-0 ${
-                filter === 'all'
-                  ? 'bg-[#F7CAC9] text-[#190839] shadow-sm'
-                  : 'text-white/70 hover:text-white hover:bg-white/10'
-              }`}
-            >
-              {isVi ? 'Tất Cả (6)' : 'All Rules (6)'}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                soundFx.playClick();
-                vibrateTap();
-                setFilter('rounds');
-              }}
-              className={`px-3 py-1.5 rounded-[2px] text-xs font-bold transition cursor-pointer whitespace-nowrap shrink-0 ${
-                filter === 'rounds'
-                  ? 'bg-[#F7CAC9] text-[#190839] shadow-sm'
-                  : 'text-white/70 hover:text-white hover:bg-white/10'
-              }`}
-            >
-              {isVi ? '4 Vòng Thi Chính' : '4 Competition Rounds'}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                soundFx.playClick();
-                vibrateTap();
-                setFilter('features');
-              }}
-              className={`px-3 py-1.5 rounded-[2px] text-xs font-bold transition cursor-pointer whitespace-nowrap shrink-0 ${
-                filter === 'features'
-                  ? 'bg-[#F7CAC9] text-[#190839] shadow-sm'
-                  : 'text-white/70 hover:text-white hover:bg-white/10'
-              }`}
-            >
-              {isVi ? 'Bí Kíp & Quà Tặng' : 'Tips & Prizes'}
-            </button>
-          </div>
-
-          <div className="text-[11px] text-[#B6A6D8] font-mono">
-            {isVi
-              ? 'Beyond The Internet 2027 · Sân chơi học thuật sinh viên'
-              : 'Beyond The Internet 2027 · Student Academic Arena'}
-          </div>
-        </div>
-
-        {/* Scrollable Friendly Rules List */}
-        <div className="flex-1 overflow-y-auto p-5 space-y-4 custom-scrollbar">
-          {filteredRules.map((rule) => {
-            const IconComponent = rule.icon;
-            return (
-              <article
-                key={rule.id}
-                className={`p-4 sm:p-5 rounded-[2px] border transition-all ${
-                  isHighContrast
-                    ? 'bg-black border-white/40'
-                    : 'bg-white/[0.04] hover:bg-white/[0.06] border-white/12'
-                }`}
-              >
-                <div className="flex items-start gap-3.5">
-                  <div className="w-10 h-10 rounded-[2px] bg-[#190839] border border-[#F7CAC9]/35 flex items-center justify-center text-[#F7CAC9] shrink-0 mt-0.5">
-                    <IconComponent className="w-5 h-5" />
-                  </div>
-
-                  <div className="flex-1 min-w-0 space-y-2">
-                    {/* Clean unboxed metadata kicker */}
-                    <div className="flex items-center gap-2 text-xs font-mono text-[#B6A6D8] flex-wrap">
-                      <span className="font-bold text-[#F7CAC9] tabular-nums">
-                        {rule.number}.
-                      </span>
-                      <span>{isVi ? rule.metaVi : rule.metaEn}</span>
-                    </div>
-
-                    {/* Natural Editorial Title */}
-                    <h3 className="text-sm sm:text-base font-bold text-white leading-snug">
-                      {isVi ? rule.titleVi : rule.titleEn}
-                    </h3>
-
-                    {/* Engaging Summary */}
-                    <p className="text-xs sm:text-sm text-[#E2DBEC] leading-relaxed">
-                      {isVi ? rule.summaryVi : rule.summaryEn}
-                    </p>
-
-                    {/* Bullet Highlights */}
-                    <ul className="pt-1.5 space-y-1.5 border-t border-white/10">
-                      {(isVi ? rule.highlightsVi : rule.highlightsEn).map((pt, idx) => (
-                        <li
-                          key={idx}
-                          className="text-xs text-white/85 leading-relaxed flex items-start gap-2"
-                        >
-                          <span className="text-[#F7CAC9] font-mono font-bold select-none mt-0.5">
-                            •
-                          </span>
-                          <span>{pt}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-
-        {/* Footer */}
-        <div className="shrink-0 px-5 py-3.5 border-t border-white/15 bg-white/[0.04] flex flex-col sm:flex-row items-center justify-between gap-3">
+      }
+      title={isVi ? 'Cẩm Nang Luật Chơi BTI 2027' : 'BTI 2027 Game Rules Guide'}
+      subtitle={
+        isVi
+          ? 'Nắm trọn bí kíp săn điểm và chinh phục Bảng Vàng qua 4 vòng thi kịch tính!'
+          : 'Master the scoring rules and conquer the Honor Board across 4 thrilling rounds!'
+      }
+      footer={
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-xs text-[#B6A6D8]">
             <Sparkles className="w-4 h-4 text-[#F7CAC9] shrink-0" />
             <span>
@@ -398,19 +236,124 @@ export const GameRulesModal: React.FC<GameRulesModalProps> = ({
           <button
             id="btn-got-it-game-rules"
             type="button"
-            onClick={() => {
-              soundFx.playClick();
-              vibrateTap();
-              onClose();
-            }}
-            className="w-full sm:w-auto min-h-[42px] px-6 py-2 rounded-[2px] bg-[#F7CAC9] hover:bg-[#FCEEEC] text-[#190839] font-black text-xs uppercase tracking-wider transition cursor-pointer active:scale-95 whitespace-nowrap shrink-0 shadow-md"
+            onClick={handleModalClose}
+            className="w-full sm:w-auto min-h-[44px] px-6 py-2 rounded-[2px] bg-[#F7CAC9] hover:bg-[#FCEEEC] text-[#190839] font-black text-xs uppercase tracking-wider transition cursor-pointer whitespace-nowrap shrink-0"
           >
             {isVi ? 'Đã Sẵn Sàng Nhập Cuộc!' : 'Ready to Play!'}
           </button>
         </div>
-      </div>
-    </div>
-  );
+      }
+    >
+      {/* Interactive Filter Segmented Bar */}
+      <div className="pb-3 border-b border-white/10 flex items-center justify-between gap-3 flex-wrap">
+        <div className="flex items-center gap-1 p-1 bg-[#100526] rounded-[2px] border border-white/10">
+          <button
+            type="button"
+            onClick={() => {
+              soundFx.playClick();
+              vibrateTap();
+              setFilter('all');
+            }}
+            className={`min-h-[38px] px-3 py-1.5 rounded-[2px] text-xs font-bold transition cursor-pointer whitespace-nowrap shrink-0 ${
+              filter === 'all'
+                ? 'bg-[#F7CAC9] text-[#190839]'
+                : 'text-[#B6A6D8] hover:text-white hover:bg-white/5'
+            }`}
+          >
+            {isVi ? 'Tất Cả (6)' : 'All Rules (6)'}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              soundFx.playClick();
+              vibrateTap();
+              setFilter('rounds');
+            }}
+            className={`min-h-[38px] px-3 py-1.5 rounded-[2px] text-xs font-bold transition cursor-pointer whitespace-nowrap shrink-0 ${
+              filter === 'rounds'
+                ? 'bg-[#F7CAC9] text-[#190839]'
+                : 'text-[#B6A6D8] hover:text-white hover:bg-white/5'
+            }`}
+          >
+            {isVi ? '4 Vòng Thi Chính' : '4 Competition Rounds'}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              soundFx.playClick();
+              vibrateTap();
+              setFilter('features');
+            }}
+            className={`min-h-[38px] px-3 py-1.5 rounded-[2px] text-xs font-bold transition cursor-pointer whitespace-nowrap shrink-0 ${
+              filter === 'features'
+                ? 'bg-[#F7CAC9] text-[#190839]'
+                : 'text-[#B6A6D8] hover:text-white hover:bg-white/5'
+            }`}
+          >
+            {isVi ? 'Bí Kíp & Quà Tặng' : 'Tips & Prizes'}
+          </button>
+        </div>
 
-  return createPortal(modalContent, document.body);
+        <div className="text-[11px] text-[#B6A6D8] font-mono">
+          {isVi
+            ? 'Beyond The Internet 2027 · Sân chơi học thuật sinh viên'
+            : 'Beyond The Internet 2027 · Student Academic Arena'}
+        </div>
+      </div>
+
+      {/* Rules List */}
+      <div className="space-y-3">
+        {filteredRules.map((rule) => {
+          const IconComponent = rule.icon;
+          return (
+            <article
+              key={rule.id}
+              className={`p-4 sm:p-5 rounded-[2px] border transition-colors ${
+                isHighContrast
+                  ? 'bg-black border-white/40'
+                  : 'bg-[#100526] border-white/10 hover:border-white/25'
+              }`}
+            >
+              <div className="flex items-start gap-3.5">
+                <div className="w-10 h-10 rounded-[2px] bg-[#160832] border border-[#F7CAC9]/30 flex items-center justify-center text-[#F7CAC9] shrink-0 mt-0.5">
+                  <IconComponent className="w-5 h-5" />
+                </div>
+
+                <div className="flex-1 min-w-0 space-y-2">
+                  <div className="flex items-center gap-2 text-xs font-mono text-[#B6A6D8] flex-wrap">
+                    <span className="font-bold text-[#F7CAC9] tabular-nums">
+                      {rule.number}.
+                    </span>
+                    <span>{isVi ? rule.metaVi : rule.metaEn}</span>
+                  </div>
+
+                  <h3 className="text-sm sm:text-base font-bold text-white leading-snug">
+                    {isVi ? rule.titleVi : rule.titleEn}
+                  </h3>
+
+                  <p className="text-xs sm:text-sm text-[#E2DBEC] leading-relaxed">
+                    {isVi ? rule.summaryVi : rule.summaryEn}
+                  </p>
+
+                  <ul className="pt-1.5 space-y-1.5 border-t border-white/10">
+                    {(isVi ? rule.highlightsVi : rule.highlightsEn).map((pt, idx) => (
+                      <li
+                        key={idx}
+                        className="text-xs text-white/85 leading-relaxed flex items-start gap-2"
+                      >
+                        <span className="text-[#F7CAC9] font-mono font-bold select-none mt-0.5">
+                          ·
+                        </span>
+                        <span>{pt}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </ResponsiveModal>
+  );
 };

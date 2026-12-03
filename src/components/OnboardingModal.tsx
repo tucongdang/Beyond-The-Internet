@@ -1537,43 +1537,40 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
     }
   };
 
+  const isPrimaryRegisterTab = activeTab === 'REGISTER' || activeTab === 'EMAIL_VERIFY' || activeTab === 'GOOGLE_VERIFY';
+  const isSecondaryUtilityTab = activeTab === 'FORGOT_PASSWORD' || activeTab === 'CHECK_STATUS' || activeTab === 'EMAIL_VERIFY';
+
   const content = (
-    <div 
+    <div
       className={`${
         isInline
-          ? 'fluent-box p-3.5 sm:p-5 md:p-6 max-w-lg md:max-w-4xl lg:max-w-5xl w-full relative overflow-hidden rounded-[2px] shadow-2xl border border-white/20 text-[#F5EFF9]'
-          : 'fluent-dialog relative fluent-box rounded-[3px] p-3.5 sm:p-5 md:p-6 w-full max-w-lg md:max-w-4xl lg:max-w-5xl shadow-2xl flex flex-col text-[#F5EFF9] max-h-[94dvh] overflow-hidden border border-white/20'
+          ? 'p-4 sm:p-5 md:p-6 max-w-lg md:max-w-4xl lg:max-w-5xl w-full relative overflow-hidden rounded-[2px] bg-[#160832] border border-white/15 border-t-2 border-t-[#F7CAC9]/70 text-[#F5EFF9]'
+          : 'fluent-dialog relative rounded-[2px] p-4 sm:p-5 md:p-6 w-full max-w-lg md:max-w-4xl lg:max-w-5xl bg-[#160832] flex flex-col text-[#F5EFF9] max-h-[94dvh] overflow-hidden border border-white/15 border-t-2 border-t-[#F7CAC9]/70'
       }`}
       onClick={(e) => e.stopPropagation()}
     >
-      {/* Glow Header Accent (Mirrors Admin PasswordGate) */}
-      <div className="absolute -top-24 -left-24 w-48 h-48 bg-sky-500/15 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute -top-24 -right-24 w-48 h-48 bg-[#F7CAC9]/15 rounded-full blur-3xl pointer-events-none" />
-
       {/* Top Full-Width Header Bar */}
       <div className="flex items-center justify-between pb-3 sm:pb-3.5 border-b border-white/10 relative z-10 gap-3">
-        {/* Left: Logo & Portal Title */}
         <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
-          <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-[2px] fluent-acrylic-surface border border-sky-400/40 flex items-center justify-center shadow-lg shadow-sky-950/40 text-sky-300 shrink-0">
-            <Users className="w-5 h-5 sm:w-6 sm:h-6" />
+          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-[2px] bg-[#F7CAC9]/15 border border-[#F7CAC9]/35 flex items-center justify-center text-[#F7CAC9] shrink-0">
+            <Users className="w-5 h-5" />
           </div>
           <div className="min-w-0">
             <h1 id="audience-auth-title" className="text-sm sm:text-base md:text-lg font-black text-white tracking-tight uppercase font-mono leading-tight truncate">
               {localLanguage !== 'vi' ? (
-                <>Student Check-In <span className="text-sky-300">BTI 2027 Arena</span></>
+                <>Student Check-In <span className="text-[#F7CAC9]">BTI 2027 Arena</span></>
               ) : (
-                <>Trạm Ghi Danh <span className="text-sky-300">Đấu Trường BTI 2027</span></>
+                <>Trạm Ghi Danh <span className="text-[#F7CAC9]">Đấu Trường BTI 2027</span></>
               )}
             </h1>
-            <p className="text-[10px] sm:text-[11px] text-white/60 font-sans truncate mt-0.5">
+            <p className="text-[11px] text-[#B6A6D8] font-sans truncate mt-0.5">
               {localLanguage !== 'vi'
-                ? 'Ready to compete • 12-Digit Privacy Shield • Leaderboard & Lucky Rewards'
-                : 'Sẵn sàng đấu trí • Bảo mật danh tính 12 số • Ghi danh Bảng Vàng & Rinh quà'}
+                ? 'Ready to compete · 12-Digit Privacy Shield · Leaderboard & Lucky Rewards'
+                : 'Sẵn sàng đấu trí · Bảo mật danh tính 12 số · Ghi danh Bảng Vàng & Rinh quà'}
             </p>
           </div>
         </div>
 
-        {/* Right: Actions (Home) */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {(onExit || onClose) && (
             <button
@@ -1584,7 +1581,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                 if (onExit) onExit();
                 else if (onClose) onClose();
               }}
-              className="min-h-[36px] px-2.5 py-1.5 rounded-[2px] bg-white/5 hover:bg-white/15 text-white/80 hover:text-white transition cursor-pointer flex items-center gap-1.5 text-[11px] font-mono border border-white/15"
+              className="min-h-[44px] px-3 py-2 rounded-[2px] bg-white/5 hover:bg-white/10 text-white/85 hover:text-white transition cursor-pointer flex items-center gap-1.5 text-xs font-mono border border-white/15"
               title={localLanguage !== 'vi' ? 'Back to Home' : 'Quay lại Trang chủ'}
               aria-label={localLanguage !== 'vi' ? 'Back to Home' : 'Quay lại Trang chủ'}
             >
@@ -1595,15 +1592,14 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
         </div>
       </div>
 
-      {/* Main Responsive Grid: 1 Col on mobile, 12 Cols on desktop */}
+      {/* Main Responsive Grid */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-7 items-start relative z-10 pt-3 sm:pt-4">
 
-        {/* Left Column: Scope Notice, Desktop Feature Cards */}
+        {/* Left Column: Scope Notice & Hairline-Divided Highlights */}
         <div className="md:col-span-5 flex flex-col justify-between space-y-3 md:border-r md:border-white/10 md:pr-5 lg:pr-7">
           <div className="space-y-3">
-            {/* Exclusive Scope / Student Notice Box */}
-            <div className="p-2 sm:p-2.5 rounded-[2px] bg-sky-950/30 border border-sky-500/30 text-[10px] sm:text-[11px] text-sky-200/90 leading-relaxed font-sans flex items-start gap-1.5 sm:gap-2">
-              <ShieldCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-sky-400 shrink-0 mt-0.5" />
+            <div className="p-2.5 sm:p-3 rounded-[2px] bg-[#100526] border border-sky-400/25 text-[11px] text-sky-200/90 leading-relaxed font-sans flex items-start gap-2">
+              <ShieldCheck className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
               <span>
                 {localLanguage !== 'vi'
                   ? 'Welcome aboard! Enter your Student ID (MSSV) so we can track your score, rank you privately via your 12-digit code, and enter you into the lucky draw!'
@@ -1611,44 +1607,43 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               </span>
             </div>
 
-            {/* Desktop Highlights Cards (hidden on mobile, visible on md+) */}
-            <div className="hidden md:flex flex-col gap-2 pt-1 text-left">
-              <div className="text-[10px] font-mono uppercase tracking-wider text-sky-400 font-bold flex items-center gap-1.5">
+            <div className="hidden md:flex flex-col pt-1 text-left divide-y divide-white/10">
+              <div className="text-[10px] font-mono uppercase tracking-wider text-[#F7CAC9] font-bold pb-2 flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>{localLanguage !== 'vi' ? 'Why Join the Live Arena?' : 'Cùng Cháy Hết Mình Tại Hội Trường'}</span>
               </div>
 
-              <div className="p-2 sm:p-2.5 rounded-[2px] bg-white/[0.03] border border-white/10 hover:border-sky-500/30 transition flex items-start gap-2.5">
-                <div className="w-6 h-6 rounded-[2px] bg-amber-500/20 text-amber-300 flex items-center justify-center shrink-0 mt-0.5">
+              <div className="py-2.5 flex items-start gap-2.5">
+                <div className="w-6 h-6 rounded-[2px] bg-amber-500/15 text-amber-300 flex items-center justify-center shrink-0 mt-0.5">
                   <Zap className="w-3.5 h-3.5" />
                 </div>
                 <div>
                   <div className="text-[11px] font-bold text-white font-mono">{localLanguage !== 'vi' ? 'Race the Stage Clock' : 'Đua Tốc Độ Từng Giây'}</div>
-                  <div className="text-[10px] text-white/60 font-sans leading-tight mt-0.5">
+                  <div className="text-[10px] text-[#B6A6D8] font-sans leading-tight mt-0.5">
                     {localLanguage !== 'vi' ? 'Tap on your phone and watch your answer sync live to the main stage!' : 'Bấm chọn trên điện thoại, kết quả lên thẳng màn chiếu sân khấu ngay tức thì!'}
                   </div>
                 </div>
               </div>
 
-              <div className="p-2 sm:p-2.5 rounded-[2px] bg-white/[0.03] border border-white/10 hover:border-sky-500/30 transition flex items-start gap-2.5">
-                <div className="w-6 h-6 rounded-[2px] bg-sky-500/20 text-sky-300 flex items-center justify-center shrink-0 mt-0.5">
+              <div className="py-2.5 flex items-start gap-2.5">
+                <div className="w-6 h-6 rounded-[2px] bg-sky-500/15 text-sky-300 flex items-center justify-center shrink-0 mt-0.5">
                   <Fingerprint className="w-3.5 h-3.5" />
                 </div>
                 <div>
                   <div className="text-[11px] font-bold text-white font-mono">{localLanguage !== 'vi' ? 'Play Boldly, Stay Private' : 'Tự Tin Thi Tài — Giữ Kín Tên Thật'}</div>
-                  <div className="text-[10px] text-white/60 font-sans leading-tight mt-0.5">
+                  <div className="text-[10px] text-[#B6A6D8] font-sans leading-tight mt-0.5">
                     {localLanguage !== 'vi' ? 'Only your 12-digit code appears on the big screen — compete freely with full privacy!' : 'Chỉ hiện Mã 12 số trên màn chiếu lớn — thoải mái bung sức mà không ngại lộ tên!'}
                   </div>
                 </div>
               </div>
 
-              <div className="p-2 sm:p-2.5 rounded-[2px] bg-white/[0.03] border border-white/10 hover:border-sky-500/30 transition flex items-start gap-2.5">
-                <div className="w-6 h-6 rounded-[2px] bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0 mt-0.5">
+              <div className="py-2.5 flex items-start gap-2.5">
+                <div className="w-6 h-6 rounded-[2px] bg-emerald-500/15 text-emerald-300 flex items-center justify-center shrink-0 mt-0.5">
                   <Trophy className="w-3.5 h-3.5" />
                 </div>
                 <div>
                   <div className="text-[11px] font-bold text-white font-mono">{localLanguage !== 'vi' ? 'Climb Leaderboard & Win Prizes' : 'Leo Bảng Vàng & Săn Quà Cực Chất'}</div>
-                  <div className="text-[10px] text-white/60 font-sans leading-tight mt-0.5">
+                  <div className="text-[10px] text-[#B6A6D8] font-sans leading-tight mt-0.5">
                     {localLanguage !== 'vi' ? 'Score fast to top the leaderboard and unlock your lucky draw ticket at the finale!' : 'Trả lời nhanh, tích điểm cao để góp mặt trên Bảng Vàng và nhận vé quay số may mắn!'}
                   </div>
                 </div>
@@ -1656,7 +1651,6 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
             </div>
           </div>
 
-          {/* Desktop Security Notice Footer */}
           <div className="hidden md:flex items-center justify-between pt-2.5 border-t border-white/10 text-[10px] font-mono text-white/50">
             <span className="flex items-center gap-1.5 text-emerald-300">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
@@ -1666,71 +1660,106 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
           </div>
         </div>
 
-        {/* Right Column: Mode Tabs, Dynamic Alerts, Active Forms */}
+        {/* Right Column: 3 Primary Tabs + Contextual Support Links */}
         <div className="md:col-span-7 flex flex-col justify-between space-y-3 sm:space-y-4 min-h-0">
           <div>
-            {/* Mode Navigation Tabs (Mirrors Admin Portal Structure) */}
-            <div className="flex flex-wrap sm:grid sm:grid-cols-5 gap-1 p-1 bg-white/5 border border-white/10 rounded-[2px] text-[10px] sm:text-xs font-mono font-bold mb-2.5 sm:mb-3 select-none [&>button]:flex-1 [&>button]:min-w-[30%] sm:[&>button]:min-w-0">
+            {/* Streamlined 3-Tab Primary Segmented Control */}
+            <div className="grid grid-cols-3 gap-1 p-1 bg-[#100526] border border-white/15 rounded-[2px] text-xs font-mono font-bold mb-2 select-none">
               <button
                 type="button"
                 onClick={() => handleTabChange('LOGIN')}
-                className={`py-1.5 px-0.5 sm:px-1 rounded-[2px] transition flex items-center justify-center gap-0.5 sm:gap-1 cursor-pointer truncate ${
-                  activeTab === 'LOGIN' ? 'bg-sky-500 text-white shadow-sm' : 'text-white/60 hover:text-white'
+                className={`min-h-[44px] px-2 rounded-[2px] transition flex items-center justify-center gap-1.5 cursor-pointer truncate ${
+                  activeTab === 'LOGIN'
+                    ? 'bg-[#F7CAC9] text-[#190839] font-extrabold'
+                    : 'text-white/70 hover:text-white hover:bg-white/5'
                 }`}
               >
-                <LogIn className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
+                <LogIn className="w-3.5 h-3.5 shrink-0" />
                 <span className="truncate">{localLanguage !== 'vi' ? 'Sign In' : 'Vào Thi'}</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => handleTabChange('REGISTER')}
-                className={`py-1.5 px-0.5 sm:px-1 rounded-[2px] transition flex items-center justify-center gap-0.5 sm:gap-1 cursor-pointer truncate ${
-                  activeTab === 'REGISTER' || activeTab === 'EMAIL_VERIFY' ? 'bg-sky-500 text-white shadow-sm' : 'text-white/60 hover:text-white'
+                className={`min-h-[44px] px-2 rounded-[2px] transition flex items-center justify-center gap-1.5 cursor-pointer truncate ${
+                  isPrimaryRegisterTab
+                    ? 'bg-[#F7CAC9] text-[#190839] font-extrabold'
+                    : 'text-white/70 hover:text-white hover:bg-white/5'
                 }`}
               >
-                <UserPlus className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
-                <span className="truncate">{activeTab === 'EMAIL_VERIFY' ? (localLanguage !== 'vi' ? 'Activate' : 'Kích Hoạt') : (localLanguage !== 'vi' ? 'Join Now' : 'Ghi Danh')}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleTabChange('FORGOT_PASSWORD')}
-                className={`py-1.5 px-0.5 sm:px-1 rounded-[2px] transition flex items-center justify-center gap-0.5 sm:gap-1 cursor-pointer truncate ${
-                  activeTab === 'FORGOT_PASSWORD' ? 'bg-sky-500 text-white shadow-sm' : 'text-white/60 hover:text-white'
-                }`}
-              >
-                <KeyRound className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
-                <span className="truncate">{localLanguage !== 'vi' ? 'Forgot PW' : 'Quên MK'}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleTabChange('CHECK_STATUS')}
-                className={`py-1.5 px-0.5 sm:px-1 rounded-[2px] transition flex items-center justify-center gap-0.5 sm:gap-1 cursor-pointer truncate ${
-                  activeTab === 'CHECK_STATUS' ? 'bg-sky-500 text-white shadow-sm' : 'text-white/60 hover:text-white'
-                }`}
-              >
-                <Search className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
-                <span className="truncate">{localLanguage !== 'vi' ? 'My Code' : 'Kiểm Tra Mã'}</span>
+                <UserPlus className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">
+                  {activeTab === 'EMAIL_VERIFY'
+                    ? (localLanguage !== 'vi' ? 'Activate' : 'Kích Hoạt')
+                    : (localLanguage !== 'vi' ? 'Join Now' : 'Ghi Danh')}
+                </span>
               </button>
 
               <button
                 type="button"
                 onClick={() => handleTabChange('QUICK_ACCESS')}
-                className={`py-1.5 px-0.5 sm:px-1 rounded-[2px] transition flex items-center justify-center gap-0.5 sm:gap-1 cursor-pointer truncate ${
-                  activeTab === 'QUICK_ACCESS' ? 'bg-sky-500 text-white shadow-sm' : 'text-white/60 hover:text-white'
+                className={`min-h-[44px] px-2 rounded-[2px] transition flex items-center justify-center gap-1.5 cursor-pointer truncate ${
+                  activeTab === 'QUICK_ACCESS'
+                    ? 'bg-[#F7CAC9] text-[#190839] font-extrabold'
+                    : 'text-white/70 hover:text-white hover:bg-white/5'
                 }`}
               >
-                <Fingerprint className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
+                <Fingerprint className="w-3.5 h-3.5 shrink-0" />
                 <span className="truncate">{localLanguage !== 'vi' ? 'Quick Join' : 'Vào Nhanh'}</span>
               </button>
             </div>
 
+            {/* Compact Contextual Utility Links */}
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] font-mono text-white/60 pb-2.5 mb-2.5 border-b border-white/10">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <button
+                  type="button"
+                  onClick={() => handleTabChange('CHECK_STATUS')}
+                  className={`inline-flex items-center gap-1 py-1 transition cursor-pointer ${
+                    activeTab === 'CHECK_STATUS' ? 'text-[#F7CAC9] font-bold underline' : 'hover:text-white'
+                  }`}
+                >
+                  <Search className="w-3 h-3 shrink-0" />
+                  <span>{localLanguage !== 'vi' ? 'Lookup 12-Digit Code' : 'Tra cứu Mã 12 số'}</span>
+                </button>
+                <span className="text-white/25">·</span>
+                <button
+                  type="button"
+                  onClick={() => handleTabChange('FORGOT_PASSWORD')}
+                  className={`inline-flex items-center gap-1 py-1 transition cursor-pointer ${
+                    activeTab === 'FORGOT_PASSWORD' ? 'text-[#F7CAC9] font-bold underline' : 'hover:text-white'
+                  }`}
+                >
+                  <KeyRound className="w-3 h-3 shrink-0" />
+                  <span>{localLanguage !== 'vi' ? 'Forgot Password' : 'Quên mật khẩu'}</span>
+                </button>
+                <span className="text-white/25">·</span>
+                <button
+                  type="button"
+                  onClick={() => handleTabChange('EMAIL_VERIFY')}
+                  className={`inline-flex items-center gap-1 py-1 transition cursor-pointer ${
+                    activeTab === 'EMAIL_VERIFY' ? 'text-[#F7CAC9] font-bold underline' : 'hover:text-white'
+                  }`}
+                >
+                  <Mail className="w-3 h-3 shrink-0" />
+                  <span>{localLanguage !== 'vi' ? 'Email Activation' : 'Kích hoạt Email'}</span>
+                </button>
+              </div>
+              {isSecondaryUtilityTab && (
+                <button
+                  type="button"
+                  onClick={() => handleTabChange('LOGIN')}
+                  className="text-sky-300 hover:text-white underline cursor-pointer py-1"
+                >
+                  {localLanguage !== 'vi' ? '← Back' : '← Quay lại'}
+                </button>
+              )}
+            </div>
+
             {/* Dynamic Alerts */}
             {isLobbyLocked && (
-              <div className="flex items-start gap-2.5 text-rose-200 bg-rose-950/90 p-2.5 sm:p-3 rounded-[2px] border border-rose-500/60 text-[11px] sm:text-xs mb-2 sm:mb-3 animate-fadeIn shadow-lg font-mono">
-                <Lock className="w-4 h-4 text-rose-400 shrink-0 mt-0.5 animate-pulse" />
+              <div className="flex items-start gap-2.5 text-rose-200 bg-rose-950/60 p-2.5 sm:p-3 rounded-[2px] border border-rose-500/45 text-[11px] sm:text-xs mb-2.5 font-mono">
+                <Lock className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
                 <div>
                   <strong className="text-rose-300 uppercase block font-bold">ĐÃ TẠM KHÉP CỔNG GHI DANH MỚI</strong>
                   <span className="text-[11px] text-rose-200/90 font-sans">
@@ -1741,14 +1770,14 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
             )}
 
             {errorMsg && (
-              <div className="flex items-start gap-2 text-rose-300 bg-rose-950/40 p-2 sm:p-2.5 rounded-[2px] border border-rose-500/30 text-[11px] sm:text-xs mb-2 sm:mb-3 animate-fadeIn shadow-inner">
+              <div className="flex items-start gap-2 text-rose-300 bg-rose-950/40 p-2.5 rounded-[2px] border border-rose-500/35 text-[11px] sm:text-xs mb-2.5">
                 <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" />
                 <p className="leading-snug">{errorMsg}</p>
               </div>
             )}
 
             {successMsg && (
-              <div className="flex items-start gap-2 text-emerald-300 bg-emerald-950/40 p-2 sm:p-2.5 rounded-[2px] border border-emerald-500/30 text-[11px] sm:text-xs mb-2 sm:mb-3 animate-fadeIn shadow-inner">
+              <div className="flex items-start gap-2 text-emerald-300 bg-emerald-950/40 p-2.5 rounded-[2px] border border-emerald-500/35 text-[11px] sm:text-xs mb-2.5">
                 <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
                 <p className="leading-snug">{successMsg}</p>
               </div>
@@ -1853,15 +1882,15 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full bg-sky-600 hover:bg-sky-500 disabled:opacity-50 text-white font-bold py-2 sm:py-2.5 px-3 rounded-[2px] uppercase text-xs tracking-wider transition shadow-md shadow-sky-950/40 flex items-center justify-center gap-2 cursor-pointer active:scale-98 font-mono"
+                  className="w-full min-h-[44px] bg-sky-600 hover:bg-sky-500 disabled:opacity-50 text-white font-bold py-2.5 px-3 rounded-[2px] uppercase text-xs tracking-wider transition flex items-center justify-center gap-2 cursor-pointer font-mono"
                 >
                   {loading ? (
                     <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
                   ) : (
                     <>
-                      <LogIn className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                      <LogIn className="w-4 h-4" />
                       <span>{localLanguage !== 'vi' ? 'Jump Into the Arena!' : 'Vào Sân Khấu Ngay!'}</span>
-                      <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                      <ArrowRight className="w-4 h-4" />
                     </>
                   )}
                 </button>
@@ -1870,7 +1899,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               {/* Fast Google Single Sign-On Option */}
               <div className="relative flex items-center justify-center my-1.5 sm:my-2">
                 <div className="border-t border-white/10 w-full" />
-                <span className="bg-[#0D0420] px-2 text-[10px] font-mono text-white/40 uppercase">
+                <span className="bg-[#160832] px-2 text-[10px] font-mono text-white/45 uppercase">
                   {localLanguage !== 'vi' ? 'or' : 'hoặc'}
                 </span>
               </div>
@@ -1879,7 +1908,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                 type="button"
                 onClick={handleGoogleSignIn}
                 disabled={loading}
-                className="w-full bg-white/5 hover:bg-white/10 text-white font-bold py-1.5 sm:py-2 px-3 rounded-[2px] border border-white/15 text-xs transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 font-mono"
+                className="w-full min-h-[44px] bg-white/5 hover:bg-white/10 text-white font-bold py-2 px-3 rounded-[2px] border border-white/15 text-xs transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 font-mono"
               >
                 <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" viewBox="0 0 24 24">
                   <path fill="#EA4335" d="M12 5c1.54 0 2.9.56 3.96 1.48l2.96-2.96C17.06 1.83 14.7 1 12 1 7.42 1 3.55 3.58 1.63 7.34l3.52 2.73C6.07 7.02 8.79 5 12 5z"/>
@@ -1968,9 +1997,9 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               ) : (
                 <div className="space-y-3 sm:space-y-3.5 animate-fadeIn">
                   {/* Visual Header Confirmation */}
-                  <div className="p-3 sm:p-3.5 bg-gradient-to-br from-sky-950/60 via-[#0D0420] to-indigo-950/60 border border-sky-500/30 rounded-[2px] text-center space-y-2">
-                    <div className="w-10 h-10 sm:w-11 sm:h-11 mx-auto rounded-full bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-sky-300 shadow-lg shadow-sky-950/50">
-                      <Mail className="w-5 h-5 sm:w-5.5 sm:h-5.5 animate-pulse" />
+                  <div className="p-3 sm:p-3.5 bg-[#100526] border border-sky-500/30 rounded-[2px] text-center space-y-2">
+                    <div className="w-10 h-10 mx-auto rounded-[2px] bg-sky-500/15 border border-sky-400/35 flex items-center justify-center text-sky-300">
+                      <Mail className="w-5 h-5" />
                     </div>
                     <div>
                       <h4 className="text-xs sm:text-sm font-bold text-white font-mono uppercase tracking-wider">
@@ -2362,10 +2391,10 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               </div>
 
               {/* PDPD Consent Checkbox & Legal Transparency Card */}
-              <div className={`p-3 sm:p-3.5 rounded-[2px] border transition-all text-left ${
+              <div className={`p-3 sm:p-3.5 rounded-[2px] border transition-colors text-left ${
                 errors.consent || errors.age
-                  ? 'bg-rose-950/40 border-rose-500 shadow-md shadow-rose-950/50'
-                  : 'bg-gradient-to-b from-[#1E0B38]/90 to-[#120524]/90 border-sky-400/30'
+                  ? 'bg-rose-950/40 border-rose-500'
+                  : 'bg-[#100526] border-white/15'
               }`}>
                 <div className="flex items-center justify-between pb-2 mb-2 border-b border-white/10">
                   <div className="flex items-center gap-1.5 text-sky-300 font-mono text-[11px] font-bold">
@@ -2374,7 +2403,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                       {localLanguage !== 'vi' ? 'Fair Play & Privacy Commitment' : 'Cam Kết Tham Gia Văn Minh & Bảo Mật'}
                     </span>
                   </div>
-                  <span className="text-[9px] font-mono px-1.5 py-0.5 rounded-[2px] bg-sky-500/15 border border-sky-400/30 text-sky-200">
+                  <span className="text-[10px] font-mono text-sky-300/80">
                     {localLanguage !== 'vi' ? 'Safe & Transparent' : 'Bảo mật thông tin'}
                   </span>
                 </div>
@@ -2466,27 +2495,27 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               </div>
 
               {isLobbyLocked ? (
-                <div className="w-full py-2.5 sm:py-3 rounded-[2px] bg-rose-950/80 border border-rose-500/50 text-rose-300 font-bold text-xs flex items-center justify-center gap-2 cursor-not-allowed select-none font-mono shadow-md">
-                  <Lock className="w-4 h-4 text-rose-400 animate-pulse" />
+                <div className="w-full min-h-[44px] py-2.5 px-3 rounded-[2px] bg-rose-950/60 border border-rose-500/45 text-rose-300 font-bold text-xs flex items-center justify-center gap-2 cursor-not-allowed select-none font-mono">
+                  <Lock className="w-4 h-4 text-rose-400 shrink-0" />
                   <span>{localLanguage !== 'vi' ? 'SIGN-UP PAUSED WHILE ROUND IS LIVE' : 'ĐANG TẠM DỪNG GHI DANH TRONG LÚC THI'}</span>
                 </div>
               ) : (
                 <button
                   type="submit"
                   disabled={loading || !regConsentAgreed}
-                  className={`w-full font-bold py-2 sm:py-2.5 px-3 rounded-[2px] uppercase text-xs tracking-wider transition shadow-md flex items-center justify-center gap-2 font-mono ${
+                  className={`w-full min-h-[44px] font-bold py-2.5 px-3 rounded-[2px] uppercase text-xs tracking-wider transition flex items-center justify-center gap-2 font-mono ${
                     loading || !regConsentAgreed
                       ? 'bg-slate-800 text-slate-500 cursor-not-allowed opacity-60 border border-white/5'
-                      : 'bg-sky-600 hover:bg-sky-500 active:scale-98 text-white shadow-sky-950/40 cursor-pointer'
+                      : 'bg-sky-600 hover:bg-sky-500 text-white cursor-pointer'
                   }`}
                 >
                   {loading ? (
                     <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
                   ) : (
                     <>
-                      <UserPlus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                      <UserPlus className="w-4 h-4" />
                       <span>{localLanguage !== 'vi' ? 'Complete Sign-Up & Join In!' : 'Hoàn Tất Ghi Danh & Nhập Cuộc!'}</span>
-                      <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                      <ArrowRight className="w-4 h-4" />
                     </>
                   )}
                 </button>
@@ -2500,9 +2529,9 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
           {activeTab === 'EMAIL_VERIFY' && (
             <div className="space-y-3 sm:space-y-3.5 text-left animate-fadeIn">
               {/* Visual Header Banner */}
-              <div className="p-3 sm:p-3.5 bg-gradient-to-br from-sky-950/60 via-[#0D0420] to-indigo-950/60 border border-sky-500/30 rounded-[2px] text-center space-y-2">
-                <div className="w-10 h-10 sm:w-11 sm:h-11 mx-auto rounded-full bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-sky-300 shadow-lg shadow-sky-950/50">
-                  <Mail className="w-5 h-5 sm:w-5.5 sm:h-5.5 animate-pulse" />
+              <div className="p-3 sm:p-3.5 bg-[#100526] border border-sky-500/30 rounded-[2px] text-center space-y-2">
+                <div className="w-10 h-10 mx-auto rounded-[2px] bg-sky-500/15 border border-sky-400/35 flex items-center justify-center text-sky-300">
+                  <Mail className="w-5 h-5" />
                 </div>
                 <div>
                   <h4 className="text-xs sm:text-sm font-bold text-white font-mono uppercase tracking-wider">
@@ -2696,9 +2725,9 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
           {activeTab === 'CHECK_STATUS' && (
             <div className="space-y-3 sm:space-y-4 text-left">
               {isLookupLocked ? (
-                <div className="p-3.5 sm:p-4 rounded-[3px] bg-rose-950/80 border border-rose-500/50 text-rose-200 space-y-2 font-mono shadow-lg">
+                <div className="p-3.5 sm:p-4 rounded-[2px] bg-rose-950/60 border border-rose-500/45 text-rose-200 space-y-2 font-mono">
                   <div className="flex items-center gap-2 text-rose-300 font-bold text-xs uppercase">
-                    <ShieldAlert className="w-4 h-4 text-rose-400 animate-pulse shrink-0" />
+                    <ShieldAlert className="w-4 h-4 text-rose-400 shrink-0" />
                     <span>{localLanguage !== 'vi' ? 'PRIVACY SHIELD ACTIVE' : 'ĐANG TẠM KHÓA TRA CỨU ĐỂ BẢO MẬT'}</span>
                   </div>
                   <p className="text-[11px] text-rose-100/90 leading-relaxed font-sans">
@@ -2882,15 +2911,15 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full bg-sky-600 hover:bg-sky-500 disabled:opacity-50 text-white font-bold py-2 sm:py-2.5 px-3 rounded-[2px] uppercase text-xs tracking-wider transition shadow-md shadow-sky-950/40 flex items-center justify-center gap-2 cursor-pointer active:scale-98 font-mono"
+                className="w-full min-h-[44px] bg-sky-600 hover:bg-sky-500 disabled:opacity-50 text-white font-bold py-2.5 px-3 rounded-[2px] uppercase text-xs tracking-wider transition flex items-center justify-center gap-2 cursor-pointer font-mono"
               >
                 {loading ? (
                   <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
                 ) : (
                   <>
-                    <Fingerprint className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                    <Fingerprint className="w-4 h-4" />
                     <span>{localLanguage !== 'vi' ? 'Jump Right In!' : 'Vào Thẳng Sân Khấu!'}</span>
-                    <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                    <ArrowRight className="w-4 h-4" />
                   </>
                 )}
               </button>

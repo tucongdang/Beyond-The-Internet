@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { GameState, UserInfo, QR_PALETTES, QrPaletteId, AdminUser } from './types';
 import { syncService, DEFAULT_GAME_STATE } from './services/syncService';
@@ -21,7 +21,6 @@ import { getSecureItem, setSecureItem, removeSecureItem } from './utils/secureSt
 import { NotificationToast } from './components/NotificationToast';
 import { OfflineBanner } from './components/OfflineBanner';
 import { FluentTooltip } from './components/FluentTooltip';
-import { CrossFadeQrCode } from './components/CrossFadeQrCode';
 import { useAnimationControl } from './contexts/AnimationControlContext';
 import { applyBatterySaverClasses, getBatterySaverMode, setBatterySaverMode } from './utils/batterySaverUtils';
 import { useLanguage } from './hooks/useLanguage';
@@ -33,6 +32,7 @@ import {
   persistAdminSession,
   clearAdminSession,
   ADMIN_INACTIVITY_LIMIT_MS,
+  ADMIN_WARNING_THRESHOLD_MS,
 } from './utils/adminSession';
 
 const FirstVisitConsentModal = lazyWithRetry(
@@ -112,6 +112,14 @@ const InstallAppModal = lazyWithRetry(
   () => import('./components/InstallAppModal').then(m => ({ default: m.InstallAppModal })),
   'InstallAppModal'
 );
+const SessionExpiringModal = lazyWithRetry(
+  () => import('./components/SessionExpiringModal').then(m => ({ default: m.SessionExpiringModal })),
+  'SessionExpiringModal'
+);
+const CrossFadeQrCode = lazyWithRetry(
+  () => import('./components/CrossFadeQrCode').then(m => ({ default: m.CrossFadeQrCode })),
+  'CrossFadeQrCode'
+);
 
 export default function App() {
   const { localLanguage } = useLanguage();
@@ -122,6 +130,95 @@ export default function App() {
       document.documentElement.lang = localLanguage || 'vi';
     }
   }, [localLanguage]);
+
+  const containerRef = useRef<HTMLDivElement | null>(null);
+
+  // Viewport Scale Guard: debounced ResizeObserver + RAF batching for smooth container-aware scaling
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const targetEl = containerRef.current || document.documentElement;
+    let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+    let rafId: number | null = null;
+    let lastAppliedScale = '';
+    let lastAppliedFontSize = '';
+    let lastAppliedPadScale = '';
+
+    const applyScaleMetrics = (width: number, height: number) => {
+      if (width <= 0) return;
+
+      let widthScale = 1;
+      if (width >= 1920) {
+        widthScale = Math.min(1.75, Math.max(1, width / 1920));
+      } else if (width < 1280) {
+        widthScale = Math.max(0.85, width / 1280);
+      }
+
+      // Prevent vertical overflow on wide-but-short displays or split-window projectors
+      const heightScale = height > 0 && height < 900 && widthScale > 1
+        ? Math.max(1, height / 900)
+        : widthScale;
+
+      const scale = widthScale > 1 ? Math.min(widthScale, heightScale) : widthScale;
+      const nextScale = scale.toFixed(3);
+      const nextFontSize = `${(16 * scale).toFixed(2)}px`;
+      const nextPadScale = Math.max(0.85, Math.min(1.35, scale)).toFixed(3);
+
+      const rootStyle = document.documentElement.style;
+      if (nextScale !== lastAppliedScale) {
+        rootStyle.setProperty('--stage-scale', nextScale);
+        lastAppliedScale = nextScale;
+      }
+      if (nextFontSize !== lastAppliedFontSize) {
+        rootStyle.setProperty('--fluid-font-size', nextFontSize);
+        lastAppliedFontSize = nextFontSize;
+      }
+      if (nextPadScale !== lastAppliedPadScale) {
+        rootStyle.setProperty('--stage-padding-scale', nextPadScale);
+        lastAppliedPadScale = nextPadScale;
+      }
+    };
+
+    const scheduleRecalibration = (width: number, height: number) => {
+      if (debounceTimer) clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        if (rafId !== null) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(() => {
+          applyScaleMetrics(width, height);
+          rafId = null;
+        });
+      }, 90);
+    };
+
+    // Immediate initial calibration before observer settles
+    const initialRect = targetEl.getBoundingClientRect();
+    applyScaleMetrics(
+      initialRect.width || window.innerWidth,
+      initialRect.height || window.innerHeight
+    );
+
+    if (typeof ResizeObserver === 'undefined') {
+      return () => {
+        if (debounceTimer) clearTimeout(debounceTimer);
+        if (rafId !== null) cancelAnimationFrame(rafId);
+      };
+    }
+
+    const observer = new ResizeObserver((entries) => {
+      const latestEntry = entries[entries.length - 1];
+      if (!latestEntry) return;
+      const { width, height } = latestEntry.contentRect;
+      scheduleRecalibration(width, height);
+    });
+
+    observer.observe(targetEl);
+
+    return () => {
+      observer.disconnect();
+      if (debounceTimer) clearTimeout(debounceTimer);
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
+  }, []);
 
   const [gameState, setGameState] = useState<GameState>(DEFAULT_GAME_STATE);
   const [qrDataUrl, setQrDataUrl] = useState('');
@@ -461,43 +558,117 @@ export default function App() {
     return () => clearTimeout(t);
   }, [systemNotice]);
 
-  useEffect(() => {
-    if (!isAuthenticated) return;
+  const [showSessionWarningModal, setShowSessionWarningModal] = useState<boolean>(false);
+  const [sessionSecondsRemaining, setSessionSecondsRemaining] = useState<number>(120);
+  const adminLastActivityRef = useRef<number>(Date.now());
+  const warningTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-    let timerId: ReturnType<typeof setTimeout> | null = null;
+  const performAdminInactivityLogout = useCallback(() => {
+    clearAdminSession();
+    setIsAuthenticated(false);
+    setAdminUser(null);
+    setShowSessionWarningModal(false);
+    setCurrentView('landing');
+    setSystemNotice(
+      localLanguage !== 'vi'
+        ? 'Signed out automatically after 30 minutes of inactivity to keep your account safe!'
+        : 'Mình tạm đăng xuất sau 30 phút vắng mặt để giữ an toàn tài khoản nhé!'
+    );
+  }, [localLanguage]);
 
-    const logoutDueToInactivity = () => {
-      clearAdminSession();
-      setIsAuthenticated(false);
-      setAdminUser(null);
-      setCurrentView('landing');
-      setSystemNotice(
-        localLanguage !== 'vi'
-          ? 'Signed out automatically after 30 minutes of inactivity to keep your account safe!'
-          : 'Mình tạm đăng xuất sau 30 phút vắng mặt để giữ an toàn tài khoản nhé!'
+  const scheduleAdminWarningTimeout = useCallback(() => {
+    if (warningTimerRef.current) {
+      clearTimeout(warningTimerRef.current);
+      warningTimerRef.current = null;
+    }
+    const elapsed = Date.now() - adminLastActivityRef.current;
+    const msUntilWarning = Math.max(0, ADMIN_WARNING_THRESHOLD_MS - elapsed);
+    warningTimerRef.current = setTimeout(() => {
+      const remainingSeconds = Math.max(
+        0,
+        Math.ceil((ADMIN_INACTIVITY_LIMIT_MS - (Date.now() - adminLastActivityRef.current)) / 1000)
       );
+      if (remainingSeconds <= 0) {
+        performAdminInactivityLogout();
+      } else {
+        setSessionSecondsRemaining(remainingSeconds);
+        setShowSessionWarningModal(true);
+      }
+    }, msUntilWarning);
+  }, [performAdminInactivityLogout]);
+
+  const handleExtendAdminSession = useCallback(() => {
+    adminLastActivityRef.current = Date.now();
+    setShowSessionWarningModal(false);
+    setSessionSecondsRemaining(120);
+    scheduleAdminWarningTimeout();
+    setSystemNotice(
+      localLanguage !== 'vi'
+        ? 'Admin session extended for 30 more minutes!'
+        : 'Đã gia hạn phiên làm việc thêm 30 phút thành công!'
+    );
+  }, [localLanguage, scheduleAdminWarningTimeout]);
+
+  const handleSessionModalLogoutNow = useCallback(() => {
+    clearAdminSession();
+    setIsAuthenticated(false);
+    setAdminUser(null);
+    setShowSessionWarningModal(false);
+    setCurrentView('landing');
+  }, []);
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setShowSessionWarningModal(false);
+      if (warningTimerRef.current) {
+        clearTimeout(warningTimerRef.current);
+        warningTimerRef.current = null;
+      }
+      return;
+    }
+
+    adminLastActivityRef.current = Date.now();
+    scheduleAdminWarningTimeout();
+
+    const handleUserActivity = () => {
+      if (!showSessionWarningModal) {
+        adminLastActivityRef.current = Date.now();
+        scheduleAdminWarningTimeout();
+      }
     };
 
-    const resetTimer = () => {
-      if (timerId) clearTimeout(timerId);
-      timerId = setTimeout(logoutDueToInactivity, ADMIN_INACTIVITY_LIMIT_MS);
-    };
-
-    const events = ['mousedown', 'keydown', 'scroll', 'touchstart', 'pointerdown'];
-
-    resetTimer();
-
+    const events = ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'pointerdown', 'wheel'];
     events.forEach(evt => {
-      window.addEventListener(evt, resetTimer, { passive: true });
+      window.addEventListener(evt, handleUserActivity, { passive: true });
     });
 
     return () => {
-      if (timerId) clearTimeout(timerId);
+      if (warningTimerRef.current) {
+        clearTimeout(warningTimerRef.current);
+        warningTimerRef.current = null;
+      }
       events.forEach(evt => {
-        window.removeEventListener(evt, resetTimer);
+        window.removeEventListener(evt, handleUserActivity);
       });
     };
-  }, [isAuthenticated, localLanguage]);
+  }, [isAuthenticated, showSessionWarningModal, scheduleAdminWarningTimeout]);
+
+  useEffect(() => {
+    if (!isAuthenticated || !showSessionWarningModal) return;
+
+    const intervalId = setInterval(() => {
+      const remaining = Math.max(
+        0,
+        Math.ceil((ADMIN_INACTIVITY_LIMIT_MS - (Date.now() - adminLastActivityRef.current)) / 1000)
+      );
+      setSessionSecondsRemaining(remaining);
+      if (remaining <= 0) {
+        performAdminInactivityLogout();
+      }
+    }, 1000);
+
+    return () => clearInterval(intervalId);
+  }, [isAuthenticated, showSessionWarningModal, performAdminInactivityLogout]);
 
   const handleAudienceLogout = useCallback(() => {
     try {
@@ -888,7 +1059,7 @@ export default function App() {
   };
 
   return (
-    <div className={`min-h-[100dvh] h-[100dvh] overflow-hidden ${currentView === 'policy' ? 'bg-[#0D0420]' : 'bg-transparent'} text-[#F5EFF9] font-sans flex flex-col antialiased selection:bg-[#F7CAC9] selection:text-[#190839] relative z-0`}>
+    <div ref={containerRef} className={`min-h-[100dvh] h-[100dvh] overflow-hidden ${currentView === 'policy' ? 'bg-[#0D0420]' : 'bg-transparent'} text-[#F5EFF9] font-sans flex flex-col antialiased selection:bg-[#F7CAC9] selection:text-[#190839] relative z-0`}>
       {!(isHighContrast || isBatterySaver || currentView === 'policy') && (
         <>
           <div className="fixed inset-0 z-[-3] bg-[#190839]/50 backdrop-blur-md pointer-events-none">
@@ -1186,16 +1357,24 @@ export default function App() {
                     </button>
                   </div>
                 ) : (
-                  <CrossFadeQrCode
-                    dataUrl={qrDataUrl}
-                    alt={localLanguage !== 'vi' ? 'Audience QR Code' : 'QR Code Khán Giả'}
-                    sizeClass="w-48 h-48 sm:w-52 sm:h-52"
-                    loadingFallback={
+                  <React.Suspense
+                    fallback={
                       <div className="w-48 h-48 sm:w-52 sm:h-52 bg-slate-100 rounded-[2px] flex items-center justify-center text-xs text-slate-500 font-mono" role="status" aria-live="polite">
                         {localLanguage !== 'vi' ? 'Creating QR code...' : 'Đang tạo mã QR chút nhé...'}
                       </div>
                     }
-                  />
+                  >
+                    <CrossFadeQrCode
+                      dataUrl={qrDataUrl}
+                      alt={localLanguage !== 'vi' ? 'Audience QR Code' : 'QR Code Khán Giả'}
+                      sizeClass="w-48 h-48 sm:w-52 sm:h-52"
+                      loadingFallback={
+                        <div className="w-48 h-48 sm:w-52 sm:h-52 bg-slate-100 rounded-[2px] flex items-center justify-center text-xs text-slate-500 font-mono" role="status" aria-live="polite">
+                          {localLanguage !== 'vi' ? 'Creating QR code...' : 'Đang tạo mã QR chút nhé...'}
+                        </div>
+                      }
+                    />
+                  </React.Suspense>
                 )}
               </div>
             </div>
@@ -1390,6 +1569,15 @@ export default function App() {
 
         {currentView !== 'policy' && (
           <FirstVisitConsentModal onOpenFullPolicy={handleOpenLandingPolicy} />
+        )}
+
+        {isAuthenticated && showSessionWarningModal && (
+          <SessionExpiringModal
+            isOpen={showSessionWarningModal}
+            secondsRemaining={sessionSecondsRemaining}
+            onStayLoggedIn={handleExtendAdminSession}
+            onLogoutNow={handleSessionModalLogoutNow}
+          />
         )}
       </React.Suspense>
     </div>

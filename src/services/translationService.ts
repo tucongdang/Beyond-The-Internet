@@ -31,16 +31,10 @@ export interface SurveyTranslation {
   gift_note: string;
 }
 
+import { getAdminJsonHeaders } from '../utils/adminAuthHeaders';
+
 function getAuthHeaders(): Record<string, string> {
-  let token = 'bti2026_admin_authorized';
-  if (typeof sessionStorage !== 'undefined') {
-    const sessionToken = sessionStorage.getItem('BTI2026_ADMIN_TOKEN');
-    if (sessionToken) token = sessionToken;
-  }
-  return {
-    'Content-Type': 'application/json',
-    'Authorization': `Bearer ${token}`
-  };
+  return getAdminJsonHeaders();
 }
 
 function getCacheKey(questionId: string, lang: string): string {
@@ -272,7 +266,7 @@ export const translationService = {
     targetLang: string
   ): Promise<SurveyTranslation> {
     const fallback: SurveyTranslation = {
-      title: config.title || 'Khảo Sát Khán Giả BTI 2026',
+      title: config.title || 'Khảo Sát Khán Giả BTI 2027',
       description: config.description || '',
       gift_note: config.gift_note || ''
     };

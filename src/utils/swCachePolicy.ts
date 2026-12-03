@@ -1,4 +1,4 @@
-export const SW_CACHE_VERSION = 'v3';
+export const SW_CACHE_VERSION = 'v4';
 
 export const SHELL_CACHE_NAME = `bti-shell-${SW_CACHE_VERSION}`;
 export const FONTS_CACHE_NAME = `bti-fonts-${SW_CACHE_VERSION}`;
@@ -34,11 +34,6 @@ export const ESSENTIAL_FONT_URLS = [
   '/fonts/SVN-Gilroy-Medium.otf',
   '/fonts/SVN-Gilroy-SemiBold.otf',
   '/fonts/SVN-Gilroy-Bold.otf',
-  '/fonts/SVN-Gilroy-XBold.otf',
-  '/fonts/SVN-Gilroy-Black.otf',
-  '/fonts/NEXONLv1GothicRegular.ttf',
-  '/fonts/NEXONLv1GothicBold.ttf',
-  '/fonts/NEXONLv1GothicLight.ttf',
 ] as const;
 
 export type SwCacheStrategy =

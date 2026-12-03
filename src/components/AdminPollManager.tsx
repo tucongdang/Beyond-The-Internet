@@ -61,6 +61,7 @@ import {
 import { syncService } from '../services/syncService';
 import { soundFx } from '../services/audioEffects';
 import { vibrateSubmit, vibrateSuccess, vibrateTap } from '../utils/hapticUtils';
+import { ConfirmDialog } from './ui/ConfirmDialog';
 
 interface AdminPollManagerProps {
   gameState: GameState;
@@ -333,9 +334,10 @@ export const AdminPollManager: React.FC<AdminPollManagerProps> = ({
     vibrateTap();
     
     try {
+      const { getAdminJsonHeaders } = await import('../utils/adminAuthHeaders');
       const response = await fetch('/api/generate-question', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAdminJsonHeaders(),
         body: JSON.stringify({ prompt: aiPrompt })
       });
       
@@ -638,34 +640,34 @@ export const AdminPollManager: React.FC<AdminPollManagerProps> = ({
   const CurrentSourceIcon = currentSourceCfg.icon;
 
   return (
-    <div id="admin-poll-manager-hub" className="space-y-6 animate-fadeIn">
+    <div id="admin-poll-manager-hub" className="space-y-4 sm:space-y-5 animate-fadeIn">
       {/* Top Banner & Mode Switcher */}
-      <div className="fluent-box rounded-[2px] p-5 sm:p-6 shadow-2xl relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-4 text-white border border-white/10">
-        <div className="flex items-center gap-3.5 relative z-10">
-          <div className="w-12 h-12 rounded-[2px] fluent-box-nested border border-[#F7CAC9]/30 flex items-center justify-center text-[#F7CAC9] shadow-lg">
-            <BarChart3 className="w-6 h-6" />
+      <div className="bg-[#160832] rounded-[2px] p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 text-white border border-white/10">
+        <div className="flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-[2px] bg-[#100526] border border-white/10 flex items-center justify-center text-[#F7CAC9] shrink-0">
+            <BarChart3 className="w-5 h-5" />
           </div>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-lg sm:text-xl font-black text-white uppercase tracking-wider">
-                Live Poll Control Center • Quản Trị Khảo Sát Sân Khấu
+              <h1 className="text-base sm:text-lg font-black text-white uppercase tracking-wider">
+                Live Poll Control Center · Khảo Sát Sân Khấu
               </h1>
               {isPollLive && (
-                <span className="px-2.5 py-0.5 rounded-[2px] text-[10px] font-mono font-black uppercase bg-rose-600 text-white flex items-center gap-1.5 animate-pulse border border-rose-400">
-                  <span className="w-2 h-2 rounded-full bg-white animate-ping" />
+                <span className="px-2 py-0.5 rounded-[2px] text-[10px] font-mono font-black uppercase bg-rose-600 text-white flex items-center gap-1.5 border border-rose-400/60">
+                  <span className="w-1.5 h-1.5 rounded-[1px] bg-white" />
                   LIVE BROADCASTING
                 </span>
               )}
             </div>
-            <p className="text-xs text-white/50 mt-0.5">
-              Tạo và phát sóng câu hỏi trắc nghiệm nhiều đáp án tới toàn bộ điện thoại khán giả & đồng bộ hiển thị máy chiếu
+            <p className="text-xs text-white/55 mt-0.5">
+              Tạo và phát sóng câu hỏi trắc nghiệm tới toàn bộ điện thoại khán giả & máy chiếu
             </p>
           </div>
         </div>
 
         {/* Action Tabs in Header */}
-        <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap relative z-10">
-          <div className="fluent-box-nested rounded-[2px] p-1 border border-white/10 flex items-center gap-1">
+        <div className="flex items-center gap-2 flex-wrap">
+          <div className="bg-[#100526] rounded-[2px] p-1 border border-white/10 flex items-center gap-1">
             <button
               type="button"
               onClick={() => {
@@ -673,10 +675,10 @@ export const AdminPollManager: React.FC<AdminPollManagerProps> = ({
                 soundFx.playClick();
                 setManagerTab('CREATOR');
               }}
-              className={`fluent-subtab-btn ${
+              className={`min-h-[38px] px-3 py-1.5 rounded-[2px] text-xs font-mono font-bold transition flex items-center gap-1.5 cursor-pointer border ${
                 managerTab === 'CREATOR'
-                  ? 'active bg-[#F7CAC9] text-[#190839] shadow-md font-black border-[#F7CAC9]'
-                  : 'text-white/60 hover:text-white hover:bg-white/10'
+                  ? 'bg-[#F7CAC9] text-[#190839] border-[#F7CAC9]'
+                  : 'border-transparent text-white/60 hover:text-white hover:bg-white/5'
               }`}
             >
               <Zap className="w-3.5 h-3.5" />
@@ -690,16 +692,16 @@ export const AdminPollManager: React.FC<AdminPollManagerProps> = ({
                 soundFx.playClick();
                 setManagerTab('TELEMETRY');
               }}
-              className={`fluent-subtab-btn relative ${
+              className={`min-h-[38px] px-3 py-1.5 rounded-[2px] text-xs font-mono font-bold transition flex items-center gap-1.5 cursor-pointer relative border ${
                 managerTab === 'TELEMETRY'
-                  ? 'active bg-[#F7CAC9] text-[#190839] shadow-md font-black border-[#F7CAC9]'
-                  : 'text-white/60 hover:text-white hover:bg-white/10'
+                  ? 'bg-[#F7CAC9] text-[#190839] border-[#F7CAC9]'
+                  : 'border-transparent text-white/60 hover:text-white hover:bg-white/5'
               }`}
             >
               <TrendingUp className="w-3.5 h-3.5" />
               <span>Kết Quả</span>
               {isPollLive && (
-                <span className="w-2 h-2 rounded-full bg-rose-400 animate-ping absolute -top-1 -right-1" />
+                <span className="w-1.5 h-1.5 rounded-[1px] bg-rose-400" />
               )}
             </button>
 
@@ -710,14 +712,14 @@ export const AdminPollManager: React.FC<AdminPollManagerProps> = ({
                 soundFx.playClick();
                 setManagerTab('PRESETS');
               }}
-              className={`fluent-subtab-btn ${
+              className={`min-h-[38px] px-3 py-1.5 rounded-[2px] text-xs font-mono font-bold transition flex items-center gap-1.5 cursor-pointer border ${
                 managerTab === 'PRESETS'
-                  ? 'active bg-[#F7CAC9] text-[#190839] shadow-md font-black border-[#F7CAC9]'
-                  : 'text-white/60 hover:text-white hover:bg-white/10'
+                  ? 'bg-[#F7CAC9] text-[#190839] border-[#F7CAC9]'
+                  : 'border-transparent text-white/60 hover:text-white hover:bg-white/5'
               }`}
             >
               <Layers className="w-3.5 h-3.5" />
-              <span>Mẫu ({PRESET_POLLS.length})</span>
+              <span className="tabular-nums">Mẫu ({PRESET_POLLS.length})</span>
             </button>
 
             <button
@@ -727,10 +729,10 @@ export const AdminPollManager: React.FC<AdminPollManagerProps> = ({
                 soundFx.playClick();
                 setManagerTab('AI_ASSISTANT');
               }}
-              className={`fluent-subtab-btn ${
+              className={`min-h-[38px] px-3 py-1.5 rounded-[2px] text-xs font-mono font-bold transition flex items-center gap-1.5 cursor-pointer border ${
                 managerTab === 'AI_ASSISTANT'
-                  ? 'active bg-[#F7CAC9] text-[#190839] shadow-md font-black border-[#F7CAC9]'
-                  : 'text-white/60 hover:text-white hover:bg-white/10'
+                  ? 'bg-[#F7CAC9] text-[#190839] border-[#F7CAC9]'
+                  : 'border-transparent text-white/60 hover:text-white hover:bg-white/5'
               }`}
             >
               <Sparkles className="w-3.5 h-3.5" />
@@ -746,12 +748,12 @@ export const AdminPollManager: React.FC<AdminPollManagerProps> = ({
                 soundFx.playClick();
                 onOpenHistoryTab();
               }}
-              className="fluent-subtab-btn fluent-box-nested text-white hover:bg-white/15 border border-white/15 text-xs font-bold font-mono transition flex items-center gap-1.5 ml-auto"
+              className="min-h-[40px] px-3 py-1.5 rounded-[2px] bg-[#100526] hover:bg-white/10 text-white border border-white/15 text-xs font-bold font-mono transition flex items-center gap-1.5 cursor-pointer"
             >
               <History className="w-3.5 h-3.5 text-[#F7CAC9]" />
               <span>Lịch Sử</span>
               {(gameState.emergency_poll_history?.length || 0) > 0 && (
-                <span className="px-1.5 py-0.2 rounded-[2px] bg-[#F7CAC9] text-[#190839] text-[10px] font-mono font-bold">
+                <span className="px-1.5 py-0.5 rounded-[2px] bg-[#F7CAC9] text-[#190839] text-[10px] font-mono font-bold tabular-nums">
                   {gameState.emergency_poll_history?.length}
                 </span>
               )}
@@ -761,9 +763,9 @@ export const AdminPollManager: React.FC<AdminPollManagerProps> = ({
       </div>
 
       {/* Google Forms 10% Audience Survey Integration Banner */}
-      <div className="fluent-card-acrylic p-4 sm:p-4.5 rounded-[6px] border border-[#F7CAC9]/40 bg-slate-950/90 backdrop-blur-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-xl shadow-purple-950/40">
+      <div className="p-4 rounded-[2px] border border-white/10 border-l-2 border-l-[#F7CAC9] bg-[#160832] flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-[4px] bg-[#F7CAC9]/15 border border-[#F7CAC9]/40 flex items-center justify-center text-[#F7CAC9] shrink-0 shadow-inner">
+          <div className="w-10 h-10 rounded-[2px] bg-[#100526] border border-[#F7CAC9]/35 flex items-center justify-center text-[#F7CAC9] shrink-0">
             <FileSpreadsheet className="w-5 h-5 text-[#F7CAC9]" />
           </div>
           <div>
@@ -771,24 +773,24 @@ export const AdminPollManager: React.FC<AdminPollManagerProps> = ({
               <span className="text-xs sm:text-sm font-black text-white tracking-wide">
                 Khảo Sát Khán Giả (10% Google Forms)
               </span>
-              <span className={`text-[9px] font-mono font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-[2px] border ${
+              <span className={`text-[10px] font-mono font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-[2px] border tabular-nums ${
                 gameState.audience_survey?.enabled 
-                  ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 shadow-sm shadow-emerald-900/30'
-                  : 'bg-slate-800/60 text-slate-400 border-slate-700/60'
+                  ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'
+                  : 'bg-[#100526] text-white/55 border-white/10'
               }`}>
                 {gameState.audience_survey?.enabled ? `BẬT (${gameState.audience_survey.sample_rate ?? 10}%)` : 'CHƯA BẬT'}
               </span>
               {gameState.audience_survey?.force_active && (
-                <span className="text-[9px] font-mono font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-[2px] bg-rose-500/20 text-rose-300 border border-rose-500/40 animate-pulse flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-rose-400 inline-block animate-ping" />
+                <span className="text-[10px] font-mono font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-[2px] bg-rose-500/15 text-rose-300 border border-rose-500/35 flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-[1px] bg-rose-400 inline-block" />
                   LIVE ON AIR
                 </span>
               )}
             </div>
-            <p className="text-[11px] text-slate-300 mt-1 flex items-center gap-1.5 flex-wrap">
-              <span>Bốc thăm ngẫu nhiên <strong>{gameState.audience_survey?.sample_rate ?? 10}% khán giả</strong> đại diện theo User ID.</span>
+            <p className="text-[11px] text-white/65 mt-1 flex items-center gap-1.5 flex-wrap">
+              <span>Bốc thăm ngẫu nhiên <strong className="tabular-nums">{gameState.audience_survey?.sample_rate ?? 10}% khán giả</strong> đại diện theo User ID.</span>
               {activeAudienceCount !== undefined && activeAudienceCount > 0 && (
-                <span className="text-[#F7CAC9] font-mono font-semibold">
+                <span className="text-[#F7CAC9] font-mono font-semibold tabular-nums">
                   (Dự kiến: ~{Math.round(((gameState.audience_survey?.sample_rate ?? 10) / 100) * activeAudienceCount)}/{activeAudienceCount} người)
                 </span>
               )}
@@ -797,18 +799,17 @@ export const AdminPollManager: React.FC<AdminPollManagerProps> = ({
         </div>
 
         {/* Action Controls */}
-        <div className="flex items-center gap-2 w-full md:w-auto shrink-0">
-          {/* Quick 1-Tap Live Trigger Toggle */}
+        <div className="flex items-center gap-2 w-full md:w-auto shrink-0 flex-wrap">
           {gameState.audience_survey?.form_url && (
             <>
               <button
                 type="button"
                 onClick={handleToggleSurveyLive}
                 disabled={isTogglingSurveyLive}
-                className={`flex-1 md:flex-initial px-3.5 py-2 rounded-[3px] text-xs font-mono font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-md ${
+                className={`min-h-[44px] sm:min-h-[38px] flex-1 md:flex-initial px-3.5 py-2 rounded-[2px] text-xs font-mono font-bold transition flex items-center justify-center gap-1.5 cursor-pointer border ${
                   gameState.audience_survey?.force_active
-                    ? 'bg-rose-600 hover:bg-rose-500 text-white border border-rose-400 animate-pulse'
-                    : 'bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-400/40'
+                    ? 'bg-rose-600 hover:bg-rose-500 text-white border-rose-400'
+                    : 'bg-emerald-600 hover:bg-emerald-500 text-white border-emerald-400/40'
                 }`}
                 title={gameState.audience_survey?.force_active ? 'Dừng phát khảo sát trên máy khán giả' : 'Phát lệnh khảo sát lên máy 10% khán giả ngay lúc này'}
               >
@@ -830,7 +831,7 @@ export const AdminPollManager: React.FC<AdminPollManagerProps> = ({
                   type="button"
                   onClick={handleDisableSurveyComplete}
                   disabled={isTogglingSurveyLive}
-                  className="px-3 py-2 rounded-[3px] bg-rose-950/80 hover:bg-rose-900 text-rose-300 border border-rose-500/50 text-xs font-mono font-bold transition-all flex items-center justify-center gap-1 cursor-pointer shadow-md"
+                  className="min-h-[44px] sm:min-h-[38px] px-3 py-2 rounded-[2px] bg-[#100526] hover:bg-rose-950/60 text-rose-300 border border-rose-500/40 text-xs font-mono font-bold transition flex items-center justify-center gap-1 cursor-pointer"
                   title="Tắt hoàn toàn khảo sát trên máy tất cả khán giả"
                 >
                   <Power className="w-3.5 h-3.5" />
@@ -848,7 +849,7 @@ export const AdminPollManager: React.FC<AdminPollManagerProps> = ({
                 soundFx.playClick();
                 onOpenAudienceSurvey();
               }}
-              className="flex-1 md:flex-initial px-4 py-2 rounded-[3px] bg-purple-950/60 hover:bg-purple-900/80 text-[#F7CAC9] border border-[#F7CAC9]/40 font-mono font-bold text-xs uppercase tracking-wider transition-all shadow-md cursor-pointer flex items-center justify-center gap-1.5"
+              className="min-h-[44px] sm:min-h-[38px] flex-1 md:flex-initial px-4 py-2 rounded-[2px] bg-[#100526] hover:bg-white/10 text-[#F7CAC9] border border-[#F7CAC9]/35 font-mono font-bold text-xs uppercase tracking-wider transition cursor-pointer flex items-center justify-center gap-1.5"
             >
               <FileSpreadsheet className="w-3.5 h-3.5 text-[#F7CAC9]" />
               <span>Cấu Hình Form (10%)</span>
@@ -857,22 +858,22 @@ export const AdminPollManager: React.FC<AdminPollManagerProps> = ({
         </div>
       </div>
 
-      {/* Poll Manager Tab Content with Fluent UI v2 Transition */}
+      {/* Poll Manager Tab Content */}
       <div key={managerTab} className="fluent-tab-panel">
-        {/* ================= VIEW 1: TELEMETRY & LIVE CONTROLS (WHEN A POLL IS ACTIVE OR REVEALED) ================= */}
+        {/* ================= VIEW 1: TELEMETRY & LIVE CONTROLS ================= */}
         {managerTab === 'TELEMETRY' && (
-        <div className="space-y-6">
+        <div className="space-y-4">
           {isPollLive && currentPoll ? (
-            <div className="fluent-box rounded-[2px] p-5 sm:p-7 shadow-2xl space-y-6 relative overflow-hidden border border-white/10 text-white">
+            <div className="bg-[#160832] rounded-[2px] p-4 sm:p-6 space-y-5 border border-white/10 text-white">
               {/* Header Status Row */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/10">
                 <div className="flex items-center gap-3">
-                  <span className={`w-3.5 h-3.5 rounded-full ${
+                  <span className={`w-2.5 h-2.5 rounded-[1px] shrink-0 ${
                     currentPoll.status === 'ACTIVE'
-                      ? 'bg-emerald-400 animate-ping'
+                      ? 'bg-emerald-400'
                       : currentPoll.status === 'LOCKED'
                       ? 'bg-amber-400'
-                      : 'bg-blue-400'
+                      : 'bg-sky-400'
                   }`} />
                   <div>
                     <span className="text-xs font-mono font-black uppercase tracking-wider text-[#F7CAC9]">
@@ -880,19 +881,19 @@ export const AdminPollManager: React.FC<AdminPollManagerProps> = ({
                     </span>
                     <h2 className="text-base sm:text-lg font-black text-white">
                       {currentPoll.status === 'ACTIVE'
-                        ? '🟢 ĐANG NHẬN BIỂU QUYẾT TỪ KHÁN PHÒNG'
+                        ? 'ĐANG NHẬN BIỂU QUYẾT TỪ KHÁN PHÒNG'
                         : currentPoll.status === 'LOCKED'
-                        ? '🔒 ĐÃ KHÓA BÌNH CHỌN (CHỜ CÔNG BỐ)'
-                        : '✨ ĐÃ CÔNG BỐ KẾT QUẢ TRÊN MÀN HÌNH'}
+                        ? 'ĐÃ KHÓA BÌNH CHỌN (CHỜ CÔNG BỐ)'
+                        : 'ĐÃ CÔNG BỐ KẾT QUẢ TRÊN MÀN HÌNH'}
                     </h2>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2 flex-wrap">
                   {currentPoll.time_limit > 0 && currentPoll.status === 'ACTIVE' && (
-                    <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] fluent-box-nested text-amber-300 border border-amber-500/40 font-mono font-bold text-xs">
-                      <Clock className="w-4 h-4 text-amber-400 animate-spin" />
-                      <span>Đếm ngược: <strong className={activeTimeLeft <= 5 ? 'text-rose-400 text-sm animate-pulse' : 'text-amber-200'}>{activeTimeLeft}s</strong></span>
+                    <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] bg-[#100526] text-amber-300 border border-amber-500/35 font-mono font-bold text-xs tabular-nums">
+                      <Clock className="w-4 h-4 text-amber-400" />
+                      <span>Đếm ngược: <strong className={activeTimeLeft <= 5 ? 'text-rose-400 text-sm' : 'text-amber-200'}>{activeTimeLeft}s</strong></span>
                     </div>
                   )}
 
@@ -903,15 +904,15 @@ export const AdminPollManager: React.FC<AdminPollManagerProps> = ({
                     </span>
                   )}
 
-                  <span className="px-3 py-1.5 rounded-[2px] text-xs font-mono font-bold fluent-box-nested text-white border border-white/15 flex items-center gap-1.5">
+                  <span className="px-3 py-1.5 rounded-[2px] text-xs font-mono font-bold bg-[#100526] text-white border border-white/10 flex items-center gap-1.5 tabular-nums">
                     <Users className="w-3.5 h-3.5 text-sky-400" />
-                    <span>{totalVotes} / {activeAudienceCount} Khán giả ({activeAudienceCount > 0 ? Math.round((totalVotes / activeAudienceCount) * 100) : 0}%)</span>
+                    <span>{totalVotes} / {activeAudienceCount} ({activeAudienceCount > 0 ? Math.round((totalVotes / activeAudienceCount) * 100) : 0}%)</span>
                   </span>
                 </div>
               </div>
 
               {/* Question Text Box */}
-              <div className="space-y-1.5 fluent-box-nested border border-white/10 rounded-[2px] p-4 sm:p-5">
+              <div className="space-y-1.5 bg-[#100526] border border-white/10 rounded-[2px] p-4">
                 <div className="flex items-center justify-between text-[11px] font-mono uppercase text-white/50">
                   <span>Câu hỏi khảo sát đang phát sóng:</span>
                   {currentPoll.context_note && (
@@ -1705,38 +1706,21 @@ export const AdminPollManager: React.FC<AdminPollManagerProps> = ({
       </div>
 
       {/* Dismiss Poll Confirmation Modal */}
-      {isDismissDialogOpen && (
-        <div className="fluent-dialog-overlay animate-fadeIn">
-          <div className="max-w-md w-full fluent-box border border-rose-500/30 rounded-[2px] p-6 shadow-2xl text-white">
-            <h3 className="font-black text-rose-300 text-lg">Xác nhận Đóng Poll?</h3>
-            <p className="text-white/70 text-sm mt-2">
-              Bạn có chắc chắn muốn đóng bình chọn trực tiếp này và đưa khán giả trở lại màn hình chờ không? Thao tác này sẽ dừng ngay lập tức việc nhận bình chọn.
-            </p>
-            <div className="mt-6 flex justify-end gap-3">
-              <button
-                type="button"
-                onClick={() => setIsDismissDialogOpen(false)}
-                className="px-4 py-2 rounded-[2px] fluent-box-nested hover:bg-white/20 text-white font-bold text-sm transition cursor-pointer border border-white/10"
-              >
-                Hủy
-              </button>
-              <button
-                type="button"
-                onClick={async () => {
-                  setIsDismissDialogOpen(false);
-                  await handleDismissPoll();
-                }}
-                className="px-4 py-2 rounded-[2px] bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm transition shadow-lg cursor-pointer"
-              >
-                Đồng ý Đóng
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmDialog
+        isOpen={isDismissDialogOpen}
+        onClose={() => setIsDismissDialogOpen(false)}
+        onConfirm={async () => {
+          setIsDismissDialogOpen(false);
+          await handleDismissPoll();
+        }}
+        title="Xác nhận Đóng Poll?"
+        description="Bạn có chắc chắn muốn đóng bình chọn trực tiếp này và đưa khán giả trở lại màn hình chờ không? Thao tác này sẽ dừng ngay lập tức việc nhận bình chọn."
+        tone="danger"
+        confirmLabel="Đồng ý Đóng"
+      />
 
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-[350] fluent-box border border-[#F7CAC9]/40 text-[#F7CAC9] px-4 py-3 rounded-[2px] shadow-2xl flex items-center gap-2 animate-fadeIn text-sm">
+        <div className="fixed bottom-6 right-6 z-[350] bg-[#160832] border border-[#F7CAC9]/40 text-[#F7CAC9] px-4 py-3 rounded-[2px] flex items-center gap-2 animate-fadeIn text-sm">
           <AlertCircle className="w-4 h-4 text-[#F7CAC9] shrink-0" />
           <span>{toastMessage}</span>
         </div>

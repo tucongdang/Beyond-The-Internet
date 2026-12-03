@@ -2,84 +2,400 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Helper functions
-    function isAuthenticated() {
-      return request.auth != null;
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
     }
 
-    // 1. Game State: Public read and write for real-time app synchronization
-    match /game_state/{document} {
-      allow read, write: if true;
+    // Shared hardened validation primitives
+    function incoming() {
+      return request.resource.data;
     }
 
-    // 2. Users Collection: Public read and write for participant sync & leaderboard
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-\\.@:]+$');
+    }
+
+    function isOptString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isOptBool(data, field) {
+      return !(field in data) || (data[field] is bool);
+    }
+
+    function isOptNumber(data, field) {
+      return !(field in data) || (data[field] is int || data[field] is float);
+    }
+
+    function isOptList(data, field, maxLen) {
+      return !(field in data) || (data[field] is list && data[field].size() <= maxLen);
+    }
+
+    function isValidGameState(data) {
+      return data.keys().size() <= 160
+        && isOptString(data, 'status', 32)
+        && (!('status' in data) || data.status in ['STANDBY', 'ACTIVE', 'LOCKED', 'REVEAL'])
+        && isOptString(data, 'round_type', 64)
+        && isOptString(data, 'round_name', 200)
+        && isOptString(data, 'question_id', 128)
+        && isOptString(data, 'question_text', 5000)
+        && isOptString(data, 'explanation', 5000)
+        && isOptString(data, 'correct_key', 500)
+        && isOptNumber(data, 'time_limit')
+        && (!('time_limit' in data) || (data.time_limit >= 0 && data.time_limit <= 3600))
+        && isOptNumber(data, 'server_start_time')
+        && isOptNumber(data, 'qr_scan_count')
+        && (!('qr_scan_count' in data) || data.qr_scan_count >= 0)
+        && isOptNumber(data, 'last_scan_at')
+        && isOptNumber(data, 'last_updated')
+        && isOptList(data, 'qr_history', 100);
+    }
+
+    function isValidUser(userId, data) {
+      return data.keys().size() <= 30
+        && data.keys().hasAll(['uid'])
+        && !('role' in data)
+        && !('isAdmin' in data)
+        && !('isSuperAdmin' in data)
+        && data.uid is string && data.uid == userId && isValidId(data.uid)
+        && isOptString(data, 'name', 120)
+        && isOptString(data, 'mssv', 50)
+        && isOptString(data, 'gender', 20)
+        && isOptString(data, 'birthYear', 10)
+        && isOptString(data, 'anonymizedUid', 32)
+        && isOptString(data, 'teamId', 64)
+        && isOptString(data, 'teamName', 120)
+        && isOptString(data, 'email', 160)
+        && isOptString(data, 'username', 120)
+        && isOptString(data, 'passwordHash', 256)
+        && isOptString(data, 'salt', 128)
+        && isOptString(data, 'soundPack', 32)
+        && isOptString(data, 'consentVersion', 64)
+        && isOptString(data, 'note', 500)
+        && isOptBool(data, 'emailVerified')
+        && isOptBool(data, 'isRegistered')
+        && isOptBool(data, 'consentGiven')
+        && isOptBool(data, 'ageConfirmation')
+        && isOptBool(data, 'isDeletedByPDPD')
+        && isOptNumber(data, 'registeredAt')
+        && isOptNumber(data, 'consentTimestamp')
+        && isOptNumber(data, 'deletedAt');
+    }
+
+    function isValidResponse(data) {
+      return data.keys().hasAll(['questionId', 'uid', 'response'])
+        && data.keys().hasOnly(['questionId', 'uid', 'response', 'updatedAt'])
+        && isValidId(data.questionId)
+        && isValidId(data.uid)
+        && data.response is map
+        && data.response.keys().size() <= 20
+        && data.response.keys().hasAll(['choice', 'timestamp'])
+        && data.response.choice is string && data.response.choice.size() <= 500
+        && (data.response.timestamp is int || data.response.timestamp is float)
+        && isOptNumber(data, 'updatedAt');
+    }
+
+    function isValidPresence(data) {
+      return data.keys().hasAll(['online', 'last_active'])
+        && data.keys().hasOnly(['online', 'last_active', 'name', 'mssv'])
+        && data.online is bool
+        && (data.last_active is int || data.last_active is float)
+        && isOptString(data, 'name', 120)
+        && isOptString(data, 'mssv', 50);
+    }
+
+    function isValidQrScan(data) {
+      return data.keys().size() <= 12
+        && data.keys().hasAll(['timestamp'])
+        && (data.timestamp is int || data.timestamp is float)
+        && isOptString(data, 'id', 128)
+        && isOptString(data, 'source', 100)
+        && isOptString(data, 'deviceType', 64)
+        && isOptString(data, 'userAgent', 300);
+    }
+
+    function isValidNotificationMessage(data) {
+      return data.keys().size() <= 20
+        && isOptString(data, 'id', 128)
+        && isOptString(data, 'title', 200)
+        && isOptString(data, 'message', 1000)
+        && isOptString(data, 'type', 32)
+        && isOptString(data, 'channel', 64)
+        && isOptString(data, 'uid', 128)
+        && isOptString(data, 'questionId', 128)
+        && isOptString(data, 'contestantId', 128)
+        && isOptString(data, 'contestantName', 120)
+        && isOptBool(data, 'read')
+        && isOptBool(data, 'recalled')
+        && isOptNumber(data, 'timestamp')
+        && isOptNumber(data, 'updatedAt')
+        && isOptNumber(data, 'recalled_at');
+    }
+
+    function isValidCheerEvent(data) {
+      return data.keys().hasAll(['type', 'uid', 'count', 'timestamp'])
+        && data.keys().hasOnly(['type', 'uid', 'name', 'mssv', 'count', 'combo', 'timestamp'])
+        && isOptString(data, 'type', 32)
+        && isValidId(data.uid)
+        && isOptString(data, 'name', 120)
+        && isOptString(data, 'mssv', 50)
+        && (data.count is int || data.count is float) && data.count >= 1 && data.count <= 200
+        && isOptNumber(data, 'combo')
+        && (data.timestamp is int || data.timestamp is float);
+    }
+
+    function isValidGameCheerSummary(data) {
+      return data.keys().hasAll(['totalCheers', 'lastUpdated'])
+        && data.keys().hasOnly(['totalCheers', 'lastUpdated'])
+        && (data.totalCheers is int || data.totalCheers is float) && data.totalCheers >= 0
+        && (data.lastUpdated is int || data.lastUpdated is float);
+    }
+
+    function isValidShout(data) {
+      return data.keys().hasAll(['uid', 'sender_name', 'text', 'timestamp'])
+        && data.keys().hasOnly([
+          'id', 'uid', 'sender_name', 'sender_mssv', 'sender_avatar',
+          'text', 'emoji', 'color', 'timestamp', 'timestamp_iso',
+          'likes', 'liked_by', 'is_pinned', 'status'
+        ])
+        && isValidId(data.uid)
+        && data.sender_name is string && data.sender_name.size() >= 1 && data.sender_name.size() <= 80
+        && isOptString(data, 'sender_mssv', 50)
+        && isOptString(data, 'sender_avatar', 120)
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 160
+        && isOptString(data, 'emoji', 16)
+        && isOptString(data, 'color', 40)
+        && isOptString(data, 'timestamp_iso', 64)
+        && (data.timestamp is int || data.timestamp is float)
+        && isOptNumber(data, 'likes')
+        && isOptList(data, 'liked_by', 5000)
+        && isOptBool(data, 'is_pinned')
+        && (!('status' in data) || data.status in ['ACTIVE', 'HIDDEN', 'FLAGGED', 'PENDING']);
+    }
+
+    function isValidAudienceQA(qaId, data) {
+      return data.keys().hasAll(['id', 'uid', 'question_text', 'created_at'])
+        && data.keys().hasOnly([
+          'id', 'uid', 'author_name', 'author_mssv', 'is_anonymous',
+          'question_text', 'category', 'status', 'upvotes', 'upvoted_uids',
+          'created_at', 'featured_at', 'answered_at', 'admin_notes'
+        ])
+        && data.id is string && data.id == qaId && isValidId(data.id)
+        && isValidId(data.uid)
+        && isOptString(data, 'author_name', 100)
+        && isOptString(data, 'author_mssv', 50)
+        && isOptBool(data, 'is_anonymous')
+        && data.question_text is string && data.question_text.size() >= 1 && data.question_text.size() <= 400
+        && isOptString(data, 'category', 64)
+        && (!('status' in data) || data.status in ['PENDING', 'APPROVED', 'FEATURED', 'ANSWERED', 'HIDDEN', 'REJECTED'])
+        && isOptNumber(data, 'upvotes')
+        && isOptList(data, 'upvoted_uids', 5000)
+        && (data.created_at is int || data.created_at is float)
+        && isOptNumber(data, 'featured_at')
+        && isOptNumber(data, 'answered_at')
+        && isOptString(data, 'admin_notes', 500);
+    }
+
+    function isValidActivityLog(data) {
+      return data.keys().hasAll(['type', 'title', 'timestamp'])
+        && data.keys().size() <= 20
+        && data.type is string && data.type.size() >= 1 && data.type.size() <= 80
+        && isOptString(data, 'category', 64)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && isOptString(data, 'description', 1000)
+        && (data.timestamp is int || data.timestamp is float)
+        && isOptString(data, 'timestamp_iso', 64)
+        && isOptString(data, 'actor_id', 128)
+        && isOptString(data, 'actor_role', 64)
+        && isOptString(data, 'actor_name', 120)
+        && isOptString(data, 'round_id', 64)
+        && isOptString(data, 'question_id', 128)
+        && isOptList(data, 'research_tags', 30);
+    }
+
+    function isValidQuestionLike(questionId, data) {
+      return data.keys().hasAll(['question_id', 'count', 'uids'])
+        && data.keys().hasOnly(['question_id', 'count', 'uids', 'last_updated'])
+        && data.question_id is string && data.question_id == questionId && isValidId(data.question_id)
+        && (data.count is int || data.count is float) && data.count >= 0 && data.count <= 10000
+        && data.uids is list && data.uids.size() <= 10000
+        && isOptNumber(data, 'last_updated');
+    }
+
+    function isValidContestantPrediction(data) {
+      return data.keys().hasAll(['questionId', 'uid', 'contestantId', 'timestamp'])
+        && data.keys().size() <= 12
+        && isValidId(data.questionId)
+        && isValidId(data.uid)
+        && isValidId(data.contestantId)
+        && isOptString(data, 'contestantName', 120)
+        && (data.timestamp is int || data.timestamp is float)
+        && isOptNumber(data, 'updatedAt');
+    }
+
+    function isValidChampionVote(voteId, data) {
+      return data.keys().hasAll(['uid', 'contestantId'])
+        && data.keys().size() <= 12
+        && data.uid is string && data.uid == voteId && isValidId(data.uid)
+        && isValidId(data.contestantId)
+        && isOptString(data, 'contestantName', 120)
+        && isOptNumber(data, 'timestamp')
+        && isOptNumber(data, 'updatedAt');
+    }
+
+    function isValidLeaderboardSummary(data) {
+      return data.keys().hasAll(['questionId', 'roundFilter', 'totalPlayers', 'totalSubmissions', 'updatedAt', 'entries'])
+        && data.keys().hasOnly(['questionId', 'roundFilter', 'totalPlayers', 'totalSubmissions', 'survivorsCount', 'survivalRate', 'updatedAt', 'entries', 'teamScores'])
+        && isOptString(data, 'questionId', 128)
+        && data.roundFilter is string && data.roundFilter in ['ALL', 'R1', 'R2', 'R3', 'R4']
+        && (data.totalPlayers is int || data.totalPlayers is float) && data.totalPlayers >= 0 && data.totalPlayers <= 20000
+        && (data.totalSubmissions is int || data.totalSubmissions is float) && data.totalSubmissions >= 0 && data.totalSubmissions <= 200000
+        && isOptNumber(data, 'survivorsCount')
+        && isOptNumber(data, 'survivalRate')
+        && (data.updatedAt is int || data.updatedAt is float)
+        && data.entries is list && data.entries.size() <= 200
+        && isOptList(data, 'teamScores', 32);
+    }
+
+    // 0. Startup connectivity check doc
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+      allow list, write: if false;
+    }
+
+    // 1. Game State: Single authoritative document ('current'), never deletable
+    match /game_state/{docId} {
+      allow get: if docId == 'current';
+      allow list: if true;
+      allow create, update: if docId == 'current' && isValidGameState(incoming());
+      allow delete: if false;
+    }
+
+    // 2. Users Collection: Participant profiles with immutable UID & RBAC field protection
     match /users/{userId} {
-      allow read, write: if true;
+      allow get, list: if true;
+      allow create: if isValidId(userId) && isValidUser(userId, incoming());
+      allow update: if isValidId(userId)
+        && isValidUser(userId, incoming())
+        && incoming().uid == existing().uid;
+      allow delete: if false;
     }
 
-    // 3. Quiz Responses: Submit live quiz answers
+    // 3. Quiz Responses: Live quiz submissions
     match /responses/{responseId} {
-      allow read, write: if true;
+      allow get, list: if true;
+      allow create, update: if isValidId(responseId) && isValidResponse(incoming());
+      allow delete: if isValidId(responseId);
     }
 
-    // 4. Presence Heartbeats: Owner write or audience ping, public read
+    // 4. Presence Heartbeats
     match /presence/{userId} {
-      allow read, write: if true;
+      allow get, list: if true;
+      allow create, update: if isValidId(userId) && isValidPresence(incoming());
+      allow delete: if isValidId(userId);
     }
 
-    // 5. QR Scans: Submit QR scan event
+    // 5. QR Scans
     match /qr_scans/{scanId} {
-      allow read, write: if true;
+      allow get, list: if true;
+      allow create: if isValidId(scanId) && isValidQrScan(incoming());
+      allow update: if false;
+      allow delete: if isValidId(scanId);
     }
 
-    // 6. Notifications: User messages or global
-    match /notifications/{userId}/messages/{messageId} {
-      allow read, write: if true;
+    // 6. Notifications & Fallback Channels
+    match /notifications/{channel}/messages/{messageId} {
+      allow get, list: if isValidId(channel);
+      allow create: if isValidId(channel) && isValidId(messageId) && isValidNotificationMessage(incoming());
+      allow update: if isValidId(channel) && isValidId(messageId)
+        && isValidNotificationMessage(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['read', 'recalled', 'recalled_at', 'uid', 'questionId', 'contestantId', 'contestantName', 'timestamp', 'updatedAt']);
+      allow delete: if isValidId(channel) && isValidId(messageId);
     }
 
-    // 7. Cheer Events (High-frequency live tap bursts)
+    // 7. Cheer Events (Immutable burst logs)
     match /cheer_events/{eventId} {
-      allow read, write: if true;
+      allow get, list: if true;
+      allow create: if isValidId(eventId) && isValidCheerEvent(incoming());
+      allow update, delete: if false;
     }
 
     // 8. Cumulative Cheer Summary Counter
     match /game_cheer/{docId} {
-      allow read, write: if true;
+      allow get: if docId == 'summary';
+      allow list: if true;
+      allow create, update: if docId == 'summary' && isValidGameCheerSummary(incoming());
+      allow delete: if false;
     }
 
-    // 9. Audience Shouts: Public read & create, admin manage
+    // 9. Audience Shouts (Restricted partial updates for likes, pin, and moderation status)
     match /shouts/{shoutId} {
-      allow read, write: if true;
+      allow get, list: if true;
+      allow create: if isValidId(shoutId) && isValidShout(incoming());
+      allow update: if isValidId(shoutId)
+        && isValidShout(incoming())
+        && incoming().uid == existing().uid
+        && incoming().diff(existing()).affectedKeys().hasOnly(['likes', 'liked_by', 'is_pinned', 'status']);
+      allow delete: if isValidId(shoutId);
     }
 
-    // 10. Audience Q&A: Public read & create & upvote
+    // 10. Audience Q&A (Restricted partial updates for upvotes & moderation status)
     match /audience_qa/{qaId} {
-      allow read, write: if true;
+      allow get, list: if true;
+      allow create: if isValidId(qaId) && isValidAudienceQA(qaId, incoming());
+      allow update: if isValidId(qaId)
+        && isValidAudienceQA(qaId, incoming())
+        && incoming().id == existing().id
+        && incoming().uid == existing().uid
+        && incoming().diff(existing()).affectedKeys().hasOnly(['upvotes', 'upvoted_uids', 'status', 'admin_notes', 'featured_at', 'answered_at']);
+      allow delete: if isValidId(qaId);
     }
 
-    // 11. Activity Logs: Audit trail
+    // 11. Activity Logs (Immutable audit records; update blocked)
     match /activity_logs/{logId} {
-      allow read, write: if true;
+      allow get, list: if true;
+      allow create: if isValidId(logId) && isValidActivityLog(incoming());
+      allow update: if false;
+      allow delete: if isValidId(logId);
     }
 
-    // 12. Question Likes: Separate document per question to avoid game_state collisions
+    // 12. Question Likes
     match /question_likes/{questionId} {
-      allow read, write: if true;
+      allow get, list: if true;
+      allow create, update: if isValidId(questionId) && isValidQuestionLike(questionId, incoming());
+      allow delete: if false;
     }
 
-    // 13. Admin Users (Technical Team Access Control & Approval Workflow)
+    // 13. Admin Users (Server-managed; strictly locked from client SDK tampering)
     match /admin_users/{adminId} {
-      allow read, write: if true;
+      allow read, write: if false;
     }
 
-    // 14. Contestant Predictions (Pre-match audience contestant picks)
+    // 14. Contestant Predictions
     match /contestant_predictions/{predictionId} {
-      allow read, write: if true;
+      allow get, list: if true;
+      allow create, update: if isValidId(predictionId) && isValidContestantPrediction(incoming());
+      allow delete: if isValidId(predictionId);
     }
 
-    // 15. Champion Votes (Audience voting for match champion)
+    // 15. Champion Votes
     match /champion_votes/{voteId} {
-      allow read, write: if true;
+      allow get, list: if true;
+      allow create, update: if isValidId(voteId) && isValidChampionVote(voteId, incoming());
+      allow delete: if isValidId(voteId);
+    }
+
+    // 16. Pre-aggregated Leaderboard Summary (1-doc snapshot for 500+ audience clients)
+    match /leaderboard_summary/{docId} {
+      allow get: if docId == 'current';
+      allow list: if true;
+      allow create, update: if docId == 'current' && isValidLeaderboardSummary(incoming());
+      allow delete: if false;
     }
   }
 }

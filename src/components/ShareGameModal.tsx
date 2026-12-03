@@ -1,13 +1,11 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useLanguage } from '../hooks/useLanguage';
-import { createPortal } from 'react-dom';
 import { workerComputeService } from '../services/workerComputeService';
 import {
   Share2,
   Copy,
   Check,
   Download,
-  X,
   Smartphone,
   Sparkles,
   Radio,
@@ -23,6 +21,7 @@ import { syncService } from '../services/syncService';
 import { vibrateTap, vibrateCopy, vibrateShare, vibrateSuccess } from '../utils/hapticUtils';
 import { QR_PALETTES, QrPaletteId } from '../types';
 import { CrossFadeQrCode } from './CrossFadeQrCode';
+import { ResponsiveModal } from './ui/ResponsiveModal';
 
 interface ShareGameModalProps {
   isOpen: boolean;
@@ -224,384 +223,344 @@ export const ShareGameModal: React.FC<ShareGameModalProps> = React.memo(({
     document.body.removeChild(link);
   }, [qrDataUrl]);
 
-  if (!isOpen) return null;
-
   const canNativeShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
 
-  const modalContent = (
-    <div
-      id="share-game-modal-overlay"
-      className="fluent-dialog-overlay z-[60] animate-fadeIn"
-      onMouseMove={handleUserActivity}
-      onTouchStart={handleUserActivity}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="share-game-title"
-      onClick={(e) => {
-        handleUserActivity();
-        if (e.target === e.currentTarget) {
-          soundFx.playClick();
+  const handleSafeClose = useCallback(() => {
+    soundFx.playClick();
+    vibrateTap();
+    onClose();
+  }, [onClose]);
+
+  const headerControls = (
+    <div className="flex items-center gap-1.5 flex-wrap justify-end">
+      <button
+        id="btn-toggle-share-diagnostics"
+        type="button"
+        onClick={() => {
           vibrateTap();
-          onClose();
-        }
-      }}
-    >
-      <div
-        id="share-game-modal-content"
-        className={`fluent-dialog w-full bg-[#16062f] border border-[#F7CAC9]/30 rounded-[3px] shadow-2xl shadow-purple-950/90 relative flex flex-col items-center select-none transition-all duration-300 ${
-          displayMode === 'fullscreen'
-            ? 'max-w-4xl min-h-[88vh] md:min-h-[92vh] justify-between p-6 sm:p-8'
-            : 'max-w-md p-4 sm:p-6'
+          soundFx.playClick();
+          setShowDiagnostics((prev) => !prev);
+        }}
+        className={`min-h-[36px] flex items-center gap-1 px-2.5 py-1 rounded-[2px] font-mono text-[11px] font-bold transition cursor-pointer border ${
+          showDiagnostics
+            ? 'bg-sky-500 text-[#0D0420] border-sky-400'
+            : diagnosticData.status === 'error'
+            ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+            : 'bg-[#160832] hover:bg-white/10 text-sky-300 border-white/15'
         }`}
-        onMouseMove={handleUserActivity}
-        onTouchStart={handleUserActivity}
+        title={localLanguage !== 'vi' ? 'Toggle diagnostics & QR status (Key D)' : 'Mở bảng kiểm tra chẩn đoán & trạng thái dịch vụ tạo QR (Phím D)'}
       >
-        {/* Structured Header Row */}
-        <div className="w-full flex items-center justify-between pb-3 border-b border-white/10 mb-3 shrink-0">
-          {/* Live indicator badge */}
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] text-[10px] font-mono font-bold uppercase tracking-widest bg-[#F7CAC9]/15 text-[#F7CAC9] border border-[#F7CAC9]/30">
-            <Radio className="w-3 h-3 animate-pulse text-[#F7CAC9]" />
-            <span>
-              {displayMode === 'fullscreen'
-                ? (localLanguage !== 'vi' ? 'Fullscreen Broadcast • Live' : 'Toàn Màn Hình • Trực Tiếp')
-                : (localLanguage !== 'vi' ? 'Invite Audience • Live' : 'Mời Khán Giả • Trực Tiếp')}
-            </span>
-          </div>
+        <Activity className={`w-3.5 h-3.5 ${showDiagnostics ? 'text-[#0D0420]' : 'text-sky-300'}`} />
+        <span className="hidden sm:inline">{localLanguage !== 'vi' ? 'Diagnostics (D)' : 'Chẩn Đoán (D)'}</span>
+        <span className="sm:hidden">Debug</span>
+      </button>
 
-          {/* Action controls on right: Diagnostics, Fullscreen Toggle, Inactivity Timer & Close */}
-          <div className="flex items-center gap-1.5 shrink-0 flex-wrap sm:flex-nowrap justify-end">
-            {/* Diagnostic Overlay Trigger */}
-            <button
-              id="btn-toggle-share-diagnostics"
-              type="button"
-              onClick={() => {
-                vibrateTap();
-                soundFx.playClick();
-                setShowDiagnostics((prev) => !prev);
-              }}
-              className={`flex items-center gap-1 px-2 py-1 rounded-[2px] font-mono text-[11px] font-bold transition active:scale-95 cursor-pointer border ${
-                showDiagnostics
-                  ? 'bg-sky-500 text-black border-sky-300 shadow-md shadow-sky-500/30 ring-1 ring-sky-300'
-                  : diagnosticData.status === 'error'
-                  ? 'bg-rose-500/25 text-rose-300 border-rose-500/50 animate-pulse'
-                  : 'bg-white/10 hover:bg-white/20 text-sky-300 border-sky-400/30'
-              }`}
-              title={localLanguage !== 'vi' ? 'Toggle diagnostics & QR status (Key D)' : 'Mở bảng kiểm tra chẩn đoán & trạng thái dịch vụ tạo QR (Phím D)'}
-            >
-              <Activity className={`w-3.5 h-3.5 ${showDiagnostics ? 'text-black animate-pulse' : 'text-sky-300'}`} />
-              <span className="hidden sm:inline">{localLanguage !== 'vi' ? 'Diagnostics (D)' : 'Chẩn Đoán (D)'}</span>
-              <span className="sm:hidden">Debug</span>
-            </button>
-
-            {/* Responsive Toggle Button: Compact vs Full Screen */}
-            <button
-              id="btn-toggle-share-display-mode"
-              type="button"
-              onClick={() => {
-                vibrateTap();
-                soundFx.playClick();
-                setDisplayMode((prev) => (prev === 'compact' ? 'fullscreen' : 'compact'));
-              }}
-              className={`flex items-center gap-1 px-2 py-1 rounded-[2px] font-mono text-[11px] font-bold transition active:scale-95 cursor-pointer border ${
-                displayMode === 'fullscreen'
-                  ? 'bg-amber-500/25 text-amber-300 border-amber-400/50 shadow-sm'
-                  : 'bg-white/10 hover:bg-white/20 text-[#F7CAC9] border-[#F7CAC9]/30'
-              }`}
-              title={
-                displayMode === 'fullscreen'
-                  ? (localLanguage !== 'vi' ? 'Compact mode (Key F)' : 'Thu gọn (Phím F)')
-                  : (localLanguage !== 'vi' ? 'Fullscreen mode (Key F)' : 'Toàn màn hình máy chiếu (Phím F)')
-              }
-            >
-              {displayMode === 'fullscreen' ? (
-                <>
-                  <Minimize2 className="w-3.5 h-3.5 text-amber-300" />
-                  <span className="text-[10px] hidden sm:inline">{localLanguage !== 'vi' ? 'Compact' : 'Thu Gọn'}</span>
-                </>
-              ) : (
-                <>
-                  <Maximize2 className="w-3.5 h-3.5 text-[#F7CAC9]" />
-                  <span className="text-[10px] hidden sm:inline">{localLanguage !== 'vi' ? 'Fullscreen' : 'Phóng To'}</span>
-                </>
-              )}
-            </button>
-
-            {/* Countdown Badge */}
-            <div
-              id="badge-share-modal-timeout"
-              className={`flex items-center gap-1 px-2 py-1 rounded-[2px] text-[10px] font-mono font-bold border transition ${
-                secondsRemaining <= 10
-                  ? 'bg-rose-500/20 text-rose-300 border-rose-500/40 animate-pulse'
-                  : 'bg-white/10 text-white/70 border-white/15'
-              }`}
-              title={localLanguage !== 'vi' ? `Auto-closing in ${secondsRemaining}s of inactivity` : `Tự động đóng sau ${secondsRemaining}s không hoạt động`}
-            >
-              <Clock className="w-3 h-3 text-[#F7CAC9]" />
-              <span>{secondsRemaining}s</span>
-            </div>
-
-            {/* Modal Close Button */}
-            <button
-              id="btn-close-share-modal"
-              type="button"
-              onClick={() => {
-                soundFx.playClick();
-                vibrateTap();
-                onClose();
-              }}
-              className="min-w-[44px] min-h-[44px] p-2 rounded-[2px] bg-white/10 hover:bg-white/20 text-white/70 hover:text-white flex items-center justify-center transition cursor-pointer"
-              aria-label={localLanguage !== 'vi' ? 'Close (ESC)' : 'Đóng (ESC)'}
-              title={localLanguage !== 'vi' ? 'Close (Key ESC)' : 'Đóng (Phím ESC)'}
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-
-        {/* Modal Title & Round Info */}
-        <div className="text-center mb-3 px-2 shrink-0">
-          <h3 className={`font-black tracking-tight text-white flex items-center justify-center gap-2 ${
-            displayMode === 'fullscreen' ? 'text-xl sm:text-2xl md:text-3xl' : 'text-lg sm:text-xl'
-          }`}>
-            <span>{localLanguage !== 'vi' ? 'Scan Code to Join Arena' : 'Quét Mã Tham Gia Đấu Trường'}</span>
-          </h3>
-          {roundName && (
-            <p className="text-xs sm:text-sm text-[#F7CAC9]/80 font-mono mt-0.5 truncate max-w-md mx-auto">
-              {localLanguage !== 'vi' ? 'Round:' : 'Vòng thi:'} {roundName}
-            </p>
-          )}
-        </div>
-
-        {/* Diagnostics Panel */}
-        {showDiagnostics && (
-          <div 
-            id="panel-share-modal-diagnostics"
-            className="w-full my-2 p-2.5 rounded-[2px] bg-black/60 border border-sky-400/40 text-left font-mono text-[11px] space-y-1 text-sky-200 animate-fadeIn shrink-0"
-          >
-            <div className="flex items-center justify-between text-xs font-bold text-sky-300 border-b border-sky-400/20 pb-1">
-              <span>{localLanguage === 'en' ? 'Diagnostics & Broadcast Telemetry' : 'Bảng Kiểm Tra Chẩn Đoán'}</span>
-              <span className={isFirebaseConnected ? 'text-emerald-400' : 'text-rose-400'}>
-                {isFirebaseConnected ? 'Firebase OK' : 'Firebase Disconnected'}
-              </span>
-            </div>
-            <div className="grid grid-cols-2 gap-x-3 gap-y-1 pt-0.5 text-[10px]">
-              <div className="truncate"><span className="text-white/60">Target:</span> {shareUrl}</div>
-              <div><span className="text-white/60">Palette:</span> {qrPaletteId}</div>
-              <div><span className="text-white/60">Mode:</span> {displayMode}</div>
-              <div><span className="text-white/60">Scans:</span> {estimatedScans}</div>
-            </div>
-          </div>
+      <button
+        id="btn-toggle-share-display-mode"
+        type="button"
+        onClick={() => {
+          vibrateTap();
+          soundFx.playClick();
+          setDisplayMode((prev) => (prev === 'compact' ? 'fullscreen' : 'compact'));
+        }}
+        className={`min-h-[36px] flex items-center gap-1 px-2.5 py-1 rounded-[2px] font-mono text-[11px] font-bold transition cursor-pointer border ${
+          displayMode === 'fullscreen'
+            ? 'bg-[#F7CAC9] text-[#190839] border-[#F7CAC9]'
+            : 'bg-[#160832] hover:bg-white/10 text-[#F7CAC9] border-white/15'
+        }`}
+        title={
+          displayMode === 'fullscreen'
+            ? (localLanguage !== 'vi' ? 'Compact mode (Key F)' : 'Thu gọn (Phím F)')
+            : (localLanguage !== 'vi' ? 'Fullscreen mode (Key F)' : 'Toàn màn hình máy chiếu (Phím F)')
+        }
+      >
+        {displayMode === 'fullscreen' ? (
+          <>
+            <Minimize2 className="w-3.5 h-3.5" />
+            <span className="text-[10px] hidden sm:inline">{localLanguage !== 'vi' ? 'Compact' : 'Thu Gọn'}</span>
+          </>
+        ) : (
+          <>
+            <Maximize2 className="w-3.5 h-3.5" />
+            <span className="text-[10px] hidden sm:inline">{localLanguage !== 'vi' ? 'Fullscreen' : 'Phóng To'}</span>
+          </>
         )}
+      </button>
 
-        {/* Replay Banner when viewing a Recent QR from localStorage */}
-        {previewRecentQr && (
-          <div 
-            id="banner-share-modal-recent-qr-replay"
-            className="w-full my-2 p-2.5 rounded-[2px] bg-amber-500/15 border border-amber-500/40 text-amber-200 text-xs flex items-center justify-between gap-2 text-left animate-fadeIn shrink-0"
-          >
-            <div className="min-w-0">
-              <span className="text-[10px] uppercase font-bold text-amber-400 block tracking-wider">
-                {localLanguage !== 'vi' ? 'Reviewing previous broadcast QR' : 'Đang xem lại mã từ lịch sử broadcast'}
-              </span>
-              <span className="font-bold truncate text-white block text-[11px]">
-                {previewRecentQr.caption || previewRecentQr.roundName || previewRecentQr.url}
-              </span>
-            </div>
-            <button
-              type="button"
-              id="btn-share-modal-return-live-qr"
-              onClick={() => {
-                soundFx.playClick();
-                vibrateTap();
-                setPreviewRecentQr(null);
-              }}
-              className="px-2.5 py-1 rounded-[2px] bg-amber-500 hover:bg-amber-400 text-black font-bold text-[10px] shrink-0 transition active:scale-95 cursor-pointer shadow flex items-center gap-1"
-            >
-              <RotateCcw className="w-3 h-3" />
-              <span>{localLanguage !== 'vi' ? 'Live QR' : 'Về Mã Live'}</span>
-            </button>
-          </div>
-        )}
-        {/* QR Code Container */}
-        <div className="relative group my-1 shrink-0 animate-qr-entrance">
-          <div className={`p-3 sm:p-4 rounded-[2px] shadow-2xl border-2 border-[#F7CAC9]/40 relative transition-all duration-300 ${
-            isTransparentBg
-              ? 'bg-[linear-gradient(45deg,#242424_25%,transparent_25%),linear-gradient(-45deg,#242424_25%,transparent_25%),linear-gradient(45deg,transparent_75%,#242424_75%),linear-gradient(-45deg,transparent_75%,#242424_75%)] bg-[size:16px_16px] bg-[#141414] ring-1 ring-emerald-400/30'
-              : 'bg-white'
-          }`}>
-            <CrossFadeQrCode
-              dataUrl={qrDataUrl}
-              alt="QR Code to Join Game"
-              sizeClass={
-                displayMode === 'fullscreen'
-                  ? 'w-64 h-64 sm:w-80 sm:h-80 md:w-[380px] md:h-[380px] lg:w-[420px] lg:h-[420px]'
-                  : 'w-48 h-48 sm:w-56 sm:h-56'
-              }
-              loadingFallback={
-                <div className={`${
-                  displayMode === 'fullscreen'
-                    ? 'w-64 h-64 sm:w-80 sm:h-80 md:w-[380px] md:h-[380px] lg:w-[420px] lg:h-[420px]'
-                    : 'w-48 h-48 sm:w-56 sm:h-56'
-                } flex flex-col items-center justify-center text-slate-800 gap-2`}>
-                  <div className="w-8 h-8 border-4 border-[#F7CAC9] border-t-transparent rounded-full animate-spin" />
-                  <span className="text-xs font-mono font-bold">
-                    {localLanguage !== 'vi' ? 'Generating QR...' : 'Đang tạo mã QR...'}
-                  </span>
-                </div>
-              }
-            />
-          </div>
-        </div>
-
-        {/* Custom Short Caption below QR Code */}
-        {qrCustomCaption && (
-          <div 
-            id="share-modal-custom-caption"
-            className="my-1 px-3 py-1 rounded-[2px] bg-purple-950/80 border border-[#F7CAC9]/40 text-[#F7CAC9] font-mono font-bold text-xs tracking-wide text-center animate-fadeIn shadow-md inline-flex items-center gap-1.5 max-w-xs break-words"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0 animate-pulse" />
-            <span className="truncate">{qrCustomCaption}</span>
-          </div>
-        )}
-
-        {/* Realtime Firebase Connection & Estimated Scans Status Badges */}
-        <div className="flex items-center justify-center gap-2 flex-wrap my-1.5 shrink-0">
-          <div 
-            id="badge-share-modal-scans"
-            className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[2px] text-[11px] font-mono font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30 shadow-sm shadow-sky-950/40"
-            title={localLanguage !== 'vi' ? 'Total audience scans joining the arena' : 'Tổng số lượt khán giả quét mã QR tham gia đấu trường'}
-          >
-            <ScanLine className="w-3 h-3 text-sky-400" />
-            <span>
-              {localLanguage !== 'vi' ? 'Estimated scans:' : 'Ước tính quét:'} <strong className="text-white font-bold">{estimatedScans}</strong> {localLanguage !== 'vi' ? 'scans' : 'lượt'}
-            </span>
-          </div>
-
-          {isFirebaseConnected ? (
-            <div 
-              id="badge-share-modal-firebase-online"
-              className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[2px] text-[11px] font-mono font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shadow-sm shadow-emerald-950/40"
-              title={localLanguage !== 'vi' ? 'Live arena is online and real-time sync is active' : 'Đấu trường trực tuyến và đồng bộ dữ liệu thời gian thực đang hoạt động ổn định'}
-            >
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
-              </span>
-              <span>{localLanguage !== 'vi' ? 'Connection: Smooth' : 'Đường truyền: Mượt mà'}</span>
-            </div>
-          ) : (
-            <div 
-              id="badge-share-modal-firebase-offline"
-              className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[2px] text-[11px] font-mono font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30 shadow-sm shadow-rose-950/40"
-              title={localLanguage !== 'vi' ? 'Reconnecting to server...' : 'Đang kết nối lại chút nhé...'}
-            >
-              <span className="inline-flex rounded-full h-2 w-2 bg-rose-500 animate-pulse"></span>
-              <span>{localLanguage !== 'vi' ? 'Reconnecting...' : 'Đang kết nối lại...'}</span>
-            </div>
-          )}
-        </div>
-
-        {/* Quick Instructions */}
-        <div className="w-full fluent-box-nested border border-white/10 rounded-[2px] p-2.5 sm:p-3 my-2 text-left text-xs space-y-1 shrink-0">
-          <div className="flex items-center gap-2 text-[#F7CAC9] font-bold">
-            <Smartphone className="w-3.5 h-3.5 text-[#F7CAC9] shrink-0" />
-            <span>{localLanguage !== 'vi' ? 'Instructions for new audience:' : 'Hướng dẫn cho khán giả mới:'}</span>
-          </div>
-          <ol className="text-[11px] text-white/70 space-y-0.5 pl-5 list-decimal leading-relaxed font-sans">
-            <li>{localLanguage !== 'vi' ? 'Open Phone Camera or Scanner app to scan the QR code.' : 'Mở Camera điện thoại hoặc Zalo để quét mã QR.'}</li>
-            <li>{localLanguage !== 'vi' ? 'Enter your Name & Student ID to receive a personal identifier.' : 'Nhập Họ tên & MSSV để nhận mã định danh cá nhân.'}</li>
-            <li>{localLanguage !== 'vi' ? 'Start voting and interacting live with the MC!' : 'Bắt đầu bình chọn và tương tác trực tiếp cùng MC!'}</li>
-          </ol>
-        </div>
-
-        {/* URL Box & Actions */}
-        <div className="w-full space-y-2 shrink-0">
-          {/* Link Box */}
-          <div className="flex items-center gap-2 p-1.5 rounded-[2px] bg-black/40 border border-white/15">
-            <div className="flex-1 min-w-0 px-2 font-mono text-xs text-sky-300 truncate select-all">
-              {shareUrl}
-            </div>
-            <button
-              id="btn-copy-game-url"
-              type="button"
-              onClick={handleCopyLink}
-              className={`px-3 py-1.5 rounded-[2px] text-xs font-bold font-mono transition active:scale-95 flex items-center gap-1.5 shrink-0 cursor-pointer ${
-                copied
-                  ? 'bg-emerald-500 text-black shadow-md shadow-emerald-500/20'
-                  : 'bg-white/10 hover:bg-white/20 text-[#F7CAC9] border border-[#F7CAC9]/30'
-              }`}
-              title={localLanguage !== 'vi' ? 'Copy link to clipboard' : 'Sao chép liên kết vào bộ nhớ tạm'}
-            >
-              {copied ? (
-                <>
-                  <Check className="w-3.5 h-3.5" />
-                  <span>{localLanguage !== 'vi' ? 'Copied!' : 'Đã chép!'}</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="w-3.5 h-3.5" />
-                  <span>Copy URL</span>
-                </>
-              )}
-            </button>
-          </div>
-
-          {/* Action Buttons */}
-          <div className="flex flex-col gap-2 pt-0.5">
-            {canNativeShare && (
-              <button
-                id="btn-native-share"
-                type="button"
-                onClick={handleNativeShare}
-                className="w-full py-2.5 px-3 rounded-[2px] bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-sky-500/25 transition active:scale-95 cursor-pointer"
-                title={localLanguage !== 'vi' ? 'Share via system apps' : 'Chia sẻ link qua các ứng dụng hệ thống trên thiết bị di động'}
-              >
-                <Share2 className="w-4 h-4 text-white shrink-0" />
-                <span>{localLanguage !== 'vi' ? 'Share via App (SMS / AirDrop)' : 'Chia sẻ qua ứng dụng (Zalo / SMS / AirDrop)'}</span>
-              </button>
-            )}
-
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                id="btn-copy-url-primary"
-                type="button"
-                onClick={handleCopyLink}
-                className={`py-2.5 px-3 rounded-[2px] font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-md transition active:scale-95 cursor-pointer ${
-                  copied
-                    ? 'bg-emerald-500 text-black shadow-emerald-500/30'
-                    : 'bg-[#F7CAC9] hover:bg-[#FCEEEC] text-[#190839]'
-                }`}
-              >
-                {copied ? (
-                  <>
-                    <Check className="w-4 h-4" />
-                    <span>{localLanguage !== 'vi' ? 'Copied!' : 'Đã sao chép!'}</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="w-4 h-4" />
-                    <span>{localLanguage !== 'vi' ? 'Copy Join Link' : 'Sao Chép Link Tham Gia'}</span>
-                  </>
-                )}
-              </button>
-
-              <button
-                id="btn-download-qr"
-                type="button"
-                onClick={handleDownloadQr}
-                disabled={!qrDataUrl}
-                className="py-2.5 px-3 rounded-[2px] bg-white/10 hover:bg-white/20 disabled:opacity-50 text-white font-bold text-xs flex items-center justify-center gap-1.5 border border-white/10 transition active:scale-95 cursor-pointer"
-              >
-                <Download className="w-4 h-4" />
-                <span>{localLanguage !== 'vi' ? 'Download QR' : 'Tải ảnh QR'}</span>
-              </button>
-            </div>
-          </div>
-        </div>
+      <div
+        id="badge-share-modal-timeout"
+        className={`min-h-[36px] flex items-center gap-1 px-2 py-1 rounded-[2px] text-[10px] font-mono font-bold border tabular-nums ${
+          secondsRemaining <= 10
+            ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+            : 'bg-[#160832] text-[#B6A6D8] border-white/15'
+        }`}
+        title={localLanguage !== 'vi' ? `Auto-closing in ${secondsRemaining}s of inactivity` : `Tự động đóng sau ${secondsRemaining}s không hoạt động`}
+      >
+        <Clock className="w-3 h-3 text-[#F7CAC9]" />
+        <span>{secondsRemaining}s</span>
       </div>
     </div>
   );
 
-  if (typeof document === 'undefined' || !document.body) return null;
-  return createPortal(modalContent, document.body);
+  return (
+    <ResponsiveModal
+      isOpen={isOpen}
+      onClose={handleSafeClose}
+      maxWidth={displayMode === 'fullscreen' ? '4xl' : 'md'}
+      zIndexClass="z-[60]"
+      language={localLanguage === 'en' ? 'en' : 'vi'}
+      ariaLabelledBy="share-game-title"
+      onMouseMove={handleUserActivity}
+      onTouchStart={handleUserActivity}
+      onPanelClick={handleUserActivity}
+      panelClassName={displayMode === 'fullscreen' ? 'min-h-[85vh]' : ''}
+      bodyClassName="flex flex-col items-center select-none space-y-3"
+      icon={
+        <div className="w-8 h-8 rounded-[2px] bg-[#160832] border border-[#F7CAC9]/30 flex items-center justify-center text-[#F7CAC9]">
+          <Radio className="w-4 h-4" />
+        </div>
+      }
+      title={
+        displayMode === 'fullscreen'
+          ? (localLanguage !== 'vi' ? 'Fullscreen Broadcast · Live' : 'Toàn Màn Hình · Trực Tiếp')
+          : (localLanguage !== 'vi' ? 'Invite Audience · Live' : 'Mời Khán Giả · Trực Tiếp')
+      }
+      headerRight={headerControls}
+    >
+      {/* Modal Title & Round Info */}
+      <div className="text-center px-2 shrink-0">
+        <h3 className={`font-black tracking-tight text-white ${
+          displayMode === 'fullscreen' ? 'text-xl sm:text-2xl md:text-3xl' : 'text-lg sm:text-xl'
+        }`}>
+          {localLanguage !== 'vi' ? 'Scan Code to Join Arena' : 'Quét Mã Tham Gia Đấu Trường'}
+        </h3>
+        {roundName && (
+          <p className="text-xs sm:text-sm text-[#F7CAC9] font-mono mt-0.5 truncate max-w-md mx-auto">
+            {localLanguage !== 'vi' ? 'Round:' : 'Vòng thi:'} {roundName}
+          </p>
+        )}
+      </div>
+
+      {/* Diagnostics Panel */}
+      {showDiagnostics && (
+        <div
+          id="panel-share-modal-diagnostics"
+          className="w-full p-2.5 rounded-[2px] bg-[#100526] border border-sky-400/35 text-left font-mono text-[11px] space-y-1 text-sky-200 shrink-0"
+        >
+          <div className="flex items-center justify-between text-xs font-bold text-sky-300 border-b border-white/10 pb-1">
+            <span>{localLanguage === 'en' ? 'Diagnostics & Broadcast Telemetry' : 'Bảng Kiểm Tra Chẩn Đoán'}</span>
+            <span className={isFirebaseConnected ? 'text-emerald-400' : 'text-rose-400'}>
+              {isFirebaseConnected ? 'Firebase OK' : 'Firebase Disconnected'}
+            </span>
+          </div>
+          <div className="grid grid-cols-2 gap-x-3 gap-y-1 pt-0.5 text-[10px] tabular-nums">
+            <div className="truncate"><span className="text-[#B6A6D8]">Target:</span> {shareUrl}</div>
+            <div><span className="text-[#B6A6D8]">Palette:</span> {qrPaletteId}</div>
+            <div><span className="text-[#B6A6D8]">Mode:</span> {displayMode}</div>
+            <div><span className="text-[#B6A6D8]">Scans:</span> {estimatedScans}</div>
+          </div>
+        </div>
+      )}
+
+      {/* Replay Banner when viewing a Recent QR */}
+      {previewRecentQr && (
+        <div
+          id="banner-share-modal-recent-qr-replay"
+          className="w-full p-2.5 rounded-[2px] bg-amber-500/15 border border-amber-500/40 text-amber-200 text-xs flex items-center justify-between gap-2 text-left shrink-0"
+        >
+          <div className="min-w-0">
+            <span className="text-[10px] uppercase font-bold text-amber-400 block tracking-wider">
+              {localLanguage !== 'vi' ? 'Reviewing previous broadcast QR' : 'Đang xem lại mã từ lịch sử broadcast'}
+            </span>
+            <span className="font-bold truncate text-white block text-[11px]">
+              {previewRecentQr.caption || previewRecentQr.roundName || previewRecentQr.url}
+            </span>
+          </div>
+          <button
+            type="button"
+            id="btn-share-modal-return-live-qr"
+            onClick={() => {
+              soundFx.playClick();
+              vibrateTap();
+              setPreviewRecentQr(null);
+            }}
+            className="min-h-[36px] px-2.5 py-1 rounded-[2px] bg-amber-500 hover:bg-amber-400 text-[#0D0420] font-bold text-[10px] shrink-0 transition cursor-pointer flex items-center gap-1"
+          >
+            <RotateCcw className="w-3 h-3" />
+            <span>{localLanguage !== 'vi' ? 'Live QR' : 'Về Mã Live'}</span>
+          </button>
+        </div>
+      )}
+
+      {/* QR Code Container */}
+      <div className="relative shrink-0">
+        <div className={`p-3 sm:p-4 rounded-[2px] border border-[#F7CAC9]/40 relative ${
+          isTransparentBg ? 'bg-[#100526]' : 'bg-white'
+        }`}>
+          <CrossFadeQrCode
+            dataUrl={qrDataUrl}
+            alt="QR Code to Join Game"
+            sizeClass={
+              displayMode === 'fullscreen'
+                ? 'w-64 h-64 sm:w-80 sm:h-80 md:w-[380px] md:h-[380px] lg:w-[420px] lg:h-[420px]'
+                : 'w-48 h-48 sm:w-56 sm:h-56'
+            }
+            loadingFallback={
+              <div className={`${
+                displayMode === 'fullscreen'
+                  ? 'w-64 h-64 sm:w-80 sm:h-80 md:w-[380px] md:h-[380px] lg:w-[420px] lg:h-[420px]'
+                  : 'w-48 h-48 sm:w-56 sm:h-56'
+              } flex flex-col items-center justify-center text-slate-800 gap-2`}>
+                <div className="w-8 h-8 border-4 border-[#F7CAC9] border-t-transparent rounded-full animate-spin" />
+                <span className="text-xs font-mono font-bold">
+                  {localLanguage !== 'vi' ? 'Generating QR...' : 'Đang tạo mã QR...'}
+                </span>
+              </div>
+            }
+          />
+        </div>
+      </div>
+
+      {/* Custom Short Caption below QR Code */}
+      {qrCustomCaption && (
+        <div
+          id="share-modal-custom-caption"
+          className="px-3 py-1 rounded-[2px] bg-[#100526] border border-[#F7CAC9]/35 text-[#F7CAC9] font-mono font-bold text-xs tracking-wide text-center inline-flex items-center gap-1.5 max-w-xs break-words"
+        >
+          <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+          <span className="truncate">{qrCustomCaption}</span>
+        </div>
+      )}
+
+      {/* Realtime Connection & Estimated Scans Status */}
+      <div className="flex items-center justify-center gap-2 flex-wrap shrink-0 tabular-nums">
+        <div
+          id="badge-share-modal-scans"
+          className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[2px] text-[11px] font-mono font-semibold bg-[#100526] text-sky-300 border border-white/15"
+          title={localLanguage !== 'vi' ? 'Total audience scans joining the arena' : 'Tổng số lượt khán giả quét mã QR tham gia đấu trường'}
+        >
+          <ScanLine className="w-3 h-3 text-sky-400" />
+          <span>
+            {localLanguage !== 'vi' ? 'Estimated scans:' : 'Ước tính quét:'} <strong className="text-white font-bold tabular-nums">{estimatedScans}</strong> {localLanguage !== 'vi' ? 'scans' : 'lượt'}
+          </span>
+        </div>
+
+        {isFirebaseConnected ? (
+          <div
+            id="badge-share-modal-firebase-online"
+            className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[2px] text-[11px] font-mono font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
+            title={localLanguage !== 'vi' ? 'Live arena is online and real-time sync is active' : 'Đấu trường trực tuyến và đồng bộ dữ liệu thời gian thực đang hoạt động ổn định'}
+          >
+            <span className="inline-flex rounded-full h-2 w-2 bg-emerald-400" />
+            <span>{localLanguage !== 'vi' ? 'Connection: Smooth' : 'Đường truyền: Mượt mà'}</span>
+          </div>
+        ) : (
+          <div
+            id="badge-share-modal-firebase-offline"
+            className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[2px] text-[11px] font-mono font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30"
+            title={localLanguage !== 'vi' ? 'Reconnecting to server...' : 'Đang kết nối lại chút nhé...'}
+          >
+            <span className="inline-flex rounded-full h-2 w-2 bg-rose-500" />
+            <span>{localLanguage !== 'vi' ? 'Reconnecting...' : 'Đang kết nối lại...'}</span>
+          </div>
+        )}
+      </div>
+
+      {/* Quick Instructions */}
+      <div className="w-full bg-[#100526] border border-white/10 rounded-[2px] p-2.5 sm:p-3 text-left text-xs space-y-1 shrink-0">
+        <div className="flex items-center gap-2 text-[#F7CAC9] font-bold">
+          <Smartphone className="w-3.5 h-3.5 text-[#F7CAC9] shrink-0" />
+          <span>{localLanguage !== 'vi' ? 'Instructions for new audience:' : 'Hướng dẫn cho khán giả mới:'}</span>
+        </div>
+        <ol className="text-[11px] text-[#E2DBEC] space-y-0.5 pl-5 list-decimal leading-relaxed font-sans">
+          <li>{localLanguage !== 'vi' ? 'Open Phone Camera or Scanner app to scan the QR code.' : 'Mở Camera điện thoại hoặc Zalo để quét mã QR.'}</li>
+          <li>{localLanguage !== 'vi' ? 'Enter your Name & Student ID to receive a personal identifier.' : 'Nhập Họ tên & MSSV để nhận mã định danh cá nhân.'}</li>
+          <li>{localLanguage !== 'vi' ? 'Start voting and interacting live with the MC!' : 'Bắt đầu bình chọn và tương tác trực tiếp cùng MC!'}</li>
+        </ol>
+      </div>
+
+      {/* URL Box & Actions */}
+      <div className="w-full space-y-2 shrink-0">
+        <div className="flex items-center gap-2 p-1.5 rounded-[2px] bg-[#100526] border border-white/15">
+          <div className="flex-1 min-w-0 px-2 font-mono text-xs text-sky-300 truncate select-all">
+            {shareUrl}
+          </div>
+          <button
+            id="btn-copy-game-url"
+            type="button"
+            onClick={handleCopyLink}
+            className={`min-h-[36px] px-3 py-1.5 rounded-[2px] text-xs font-bold font-mono transition flex items-center gap-1.5 shrink-0 cursor-pointer ${
+              copied
+                ? 'bg-emerald-500 text-[#0D0420]'
+                : 'bg-[#160832] hover:bg-white/10 text-[#F7CAC9] border border-[#F7CAC9]/30'
+            }`}
+            title={localLanguage !== 'vi' ? 'Copy link to clipboard' : 'Sao chép liên kết vào bộ nhớ tạm'}
+          >
+            {copied ? (
+              <>
+                <Check className="w-3.5 h-3.5" />
+                <span>{localLanguage !== 'vi' ? 'Copied!' : 'Đã chép!'}</span>
+              </>
+            ) : (
+              <>
+                <Copy className="w-3.5 h-3.5" />
+                <span>Copy URL</span>
+              </>
+            )}
+          </button>
+        </div>
+
+        <div className="flex flex-col gap-2 pt-0.5">
+          {canNativeShare && (
+            <button
+              id="btn-native-share"
+              type="button"
+              onClick={handleNativeShare}
+              className="w-full min-h-[44px] py-2.5 px-3 rounded-[2px] bg-[#100526] hover:bg-white/10 text-sky-300 border border-sky-400/35 font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer"
+              title={localLanguage !== 'vi' ? 'Share via system apps' : 'Chia sẻ link qua các ứng dụng hệ thống trên thiết bị di động'}
+            >
+              <Share2 className="w-4 h-4 shrink-0" />
+              <span>{localLanguage !== 'vi' ? 'Share via App (SMS / AirDrop)' : 'Chia sẻ qua ứng dụng (Zalo / SMS / AirDrop)'}</span>
+            </button>
+          )}
+
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              id="btn-copy-url-primary"
+              type="button"
+              onClick={handleCopyLink}
+              className={`min-h-[44px] py-2.5 px-3 rounded-[2px] font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                copied
+                  ? 'bg-emerald-500 text-[#0D0420]'
+                  : 'bg-[#F7CAC9] hover:bg-[#FCEEEC] text-[#190839]'
+              }`}
+            >
+              {copied ? (
+                <>
+                  <Check className="w-4 h-4" />
+                  <span>{localLanguage !== 'vi' ? 'Copied!' : 'Đã sao chép!'}</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="w-4 h-4" />
+                  <span>{localLanguage !== 'vi' ? 'Copy Join Link' : 'Sao Chép Link Tham Gia'}</span>
+                </>
+              )}
+            </button>
+
+            <button
+              id="btn-download-qr"
+              type="button"
+              onClick={handleDownloadQr}
+              disabled={!qrDataUrl}
+              className="min-h-[44px] py-2.5 px-3 rounded-[2px] bg-[#100526] hover:bg-white/10 disabled:opacity-50 text-white font-bold text-xs flex items-center justify-center gap-1.5 border border-white/15 transition cursor-pointer"
+            >
+              <Download className="w-4 h-4" />
+              <span>{localLanguage !== 'vi' ? 'Download QR' : 'Tải ảnh QR'}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </ResponsiveModal>
+  );
 });

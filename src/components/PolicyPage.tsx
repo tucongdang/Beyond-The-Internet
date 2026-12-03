@@ -462,7 +462,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
     <div className="w-full bg-[#0D0420] text-[#F5EFF9] flex flex-col font-sans select-text h-max grow min-h-full">
       
       {/* Top Sticky Header */}
-      <header className="sticky top-0 z-40 bg-[#16062f]/95 backdrop-blur-xl border-b border-[#F7CAC9]/20 px-4 sm:px-6 py-3 print:hidden shadow-lg">
+      <header className="sticky top-0 z-40 bg-[#160832] border-b border-white/10 px-4 sm:px-6 py-3 print:hidden">
         <div className="max-w-6xl mx-auto flex items-center justify-between gap-3">
           
           {/* Back button with explicit previous view label */}
@@ -474,7 +474,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
               vibrateTap();
               onBack();
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] bg-white/10 hover:bg-white/20 active:scale-95 text-white font-mono text-xs font-bold transition border border-white/15 cursor-pointer group shadow-sm"
+            className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] bg-[#100526] hover:bg-white/10 text-white font-mono text-xs font-bold transition border border-white/15 cursor-pointer group"
             title={localLanguage !== 'vi' ? 'Return to previous view' : 'Quay lại giao diện đang xem trước đó'}
           >
             <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
@@ -486,7 +486,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
             <BrandLogo variant="square" size="xs" />
             <span 
               id="policy-reading-time-header-badge"
-              className="px-1.5 py-0.5 rounded-[2px] bg-sky-500/15 border border-sky-400/30 text-sky-300 font-mono text-[9px] font-semibold hidden md:flex items-center gap-1"
+              className="px-2 py-0.5 rounded-[2px] bg-[#100526] border border-sky-400/35 text-sky-300 font-mono text-[10px] font-semibold hidden md:flex items-center gap-1 tabular-nums"
               title={localLanguage !== 'vi' ? 'Estimated time to read this section' : 'Thời gian ước tính để đọc hết mục này'}
             >
               <Clock className="w-2.5 h-2.5 text-sky-400" />
@@ -502,10 +502,10 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
               type="button"
               id="policy-bookmark-for-later-btn"
               onClick={handleSaveBookmark}
-              className={`p-1.5 sm:px-2.5 sm:py-1.5 rounded-[2px] font-mono text-xs flex items-center gap-1.5 border transition cursor-pointer ${
+              className={`min-h-[38px] p-1.5 sm:px-2.5 sm:py-1.5 rounded-[2px] font-mono text-xs flex items-center gap-1.5 border transition cursor-pointer ${
                 savedBookmark && savedBookmark.scrollProgress === scrollProgress && savedBookmark.tab === activeTab
-                  ? 'bg-amber-500/20 text-amber-200 border-amber-400/40 font-bold shadow'
-                  : 'bg-white/5 hover:bg-white/15 text-white/80 hover:text-white border-white/10'
+                  ? 'bg-amber-950/60 text-amber-200 border-amber-400/45 font-bold'
+                  : 'bg-[#100526] hover:bg-white/10 text-white/85 hover:text-white border-white/15'
               }`}
               title={localLanguage !== 'vi' ? 'Save reading position and URL to local storage for later' : 'Lưu vị trí đọc và đường dẫn vào bộ nhớ máy để đọc tiếp sau'}
             >
@@ -522,7 +522,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
             <button
               type="button"
               onClick={handleCopyPolicyUrl}
-              className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-[2px] bg-white/5 hover:bg-white/15 text-white/80 hover:text-white font-mono text-xs flex items-center gap-1 border border-white/10 cursor-pointer transition"
+              className="min-h-[38px] p-1.5 sm:px-2.5 sm:py-1.5 rounded-[2px] bg-[#100526] hover:bg-white/10 text-white/85 hover:text-white font-mono text-xs flex items-center gap-1 border border-white/15 cursor-pointer transition"
               title="Sao chép link chính sách"
             >
               {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
@@ -532,7 +532,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
             <button
               type="button"
               onClick={handlePrint}
-              className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-[2px] bg-white/5 hover:bg-white/15 text-white/80 hover:text-white font-mono text-xs flex items-center gap-1 border border-white/10 cursor-pointer transition"
+              className="min-h-[38px] p-1.5 sm:px-2.5 sm:py-1.5 rounded-[2px] bg-[#100526] hover:bg-white/10 text-white/85 hover:text-white font-mono text-xs flex items-center gap-1 border border-white/15 cursor-pointer transition"
               title="In hoặc xuất PDF"
             >
               <Printer className="w-3.5 h-3.5" />
@@ -545,7 +545,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
                 soundFx.playClick();
                 toggleLanguage();
               }}
-              className="px-2 py-1.5 rounded-[2px] bg-sky-500/20 text-sky-200 border border-sky-400/30 font-mono text-xs font-bold uppercase cursor-pointer"
+              className="min-h-[38px] px-2.5 py-1.5 rounded-[2px] bg-[#100526] hover:bg-white/10 text-[#F7CAC9] border border-[#F7CAC9]/35 font-mono text-xs font-bold uppercase cursor-pointer transition"
             >
               {localLanguage.toUpperCase()}
             </button>
@@ -555,7 +555,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
 
         {/* Legal Reading Scroll Progress Bar */}
         <div className="mt-2.5 pt-1.5 border-t border-white/10 flex items-center justify-between gap-3 text-[10px] font-mono">
-          <div className="flex items-center gap-1.5 text-white/70">
+          <div className="flex items-center gap-1.5 text-white/75">
             <BookOpen className="w-3.5 h-3.5 text-[#F7CAC9] shrink-0" />
             <span className="hidden sm:inline">
               {localLanguage !== 'vi' ? 'Legal Reading Progress:' : 'Tiến độ đọc văn bản pháp lý:'}
@@ -563,23 +563,23 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
             <span className="sm:hidden">
               {localLanguage !== 'vi' ? 'Progress:' : 'Tiến độ:'}
             </span>
-            <strong className={`font-bold ${scrollProgress >= 100 ? 'text-emerald-400' : 'text-sky-300'}`}>
+            <strong className={`font-bold tabular-nums ${scrollProgress >= 100 ? 'text-emerald-400' : 'text-[#F7CAC9]'}`}>
               {scrollProgress}% {scrollProgress >= 100 && (localLanguage !== 'vi' ? '✓ Read Complete' : '✓ Đã đọc xong')}
             </strong>
             {lastAutosaveBadge && (
-              <span className="text-[9px] text-amber-300 font-mono flex items-center gap-1 animate-pulse ml-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+              <span className="text-[10px] text-amber-300 font-mono flex items-center gap-1 ml-1.5">
+                <span className="w-1.5 h-1.5 rounded-[2px] bg-amber-400" />
                 <span>{localLanguage !== 'vi' ? 'Auto-saved' : 'Tự động lưu'}</span>
               </span>
             )}
           </div>
 
-          <div className="flex-1 max-w-[200px] sm:max-w-xs h-1.5 bg-black/50 border border-white/10 rounded-full overflow-hidden">
+          <div className="flex-1 max-w-[200px] sm:max-w-xs h-1.5 bg-[#100526] border border-white/10 rounded-[2px] overflow-hidden">
             <div 
               className={`h-full transition-all duration-150 ${
                 scrollProgress >= 100 
-                  ? 'bg-gradient-to-r from-emerald-400 to-teal-300 shadow-[0_0_8px_rgba(52,211,153,0.8)]' 
-                  : 'bg-gradient-to-r from-sky-400 via-[#F7CAC9] to-purple-400'
+                  ? 'bg-emerald-400' 
+                  : 'bg-[#F7CAC9]'
               }`}
               style={{ width: `${scrollProgress}%` }}
             />
@@ -592,10 +592,10 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
         
         {/* Saved Bookmark / Auto-saved Prompt Bar if saved position exists */}
         {savedBookmark && (
-          <div className="p-3 sm:p-3.5 rounded-[4px] bg-amber-950/40 border border-amber-500/40 flex flex-wrap items-center justify-between gap-3 text-xs text-amber-200 font-mono shadow-lg print:hidden animate-fadeIn">
+          <div className="p-3 sm:p-3.5 rounded-[2px] bg-[#160832] border border-amber-500/45 flex flex-wrap items-center justify-between gap-3 text-xs text-amber-200 font-mono print:hidden animate-fadeIn">
             <div className="flex items-center gap-2.5 overflow-hidden min-w-[240px] flex-1">
-              <div className="w-7 h-7 rounded-[2px] bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-300 shrink-0">
-                <BookmarkCheck className="w-4 h-4 animate-bounce" />
+              <div className="w-7 h-7 rounded-[2px] bg-amber-950/60 border border-amber-400/40 flex items-center justify-center text-amber-300 shrink-0">
+                <BookmarkCheck className="w-4 h-4" />
               </div>
               <div className="truncate">
                 <div className="flex items-center gap-1.5 font-bold text-white">
@@ -604,7 +604,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
                       ? (localLanguage !== 'vi' ? 'Auto-Saved Reading Position (5s)' : 'Vị Trí Tự Động Lưu (5s)') 
                       : (localLanguage !== 'vi' ? 'Saved Reading Bookmark' : 'Dấu Trang Đã Lưu')}
                   </span>
-                  <span className="px-1.5 py-0.2 rounded bg-amber-500/30 text-amber-200 text-[10px]">
+                  <span className="px-1.5 py-0.5 rounded-[2px] bg-amber-950/60 border border-amber-400/35 text-amber-200 text-[10px] tabular-nums">
                     {savedBookmark.scrollProgress}%
                   </span>
                 </div>
@@ -623,7 +623,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
                 type="button"
                 id="policy-restore-bookmark-btn"
                 onClick={handleRestoreBookmark}
-                className="px-3 py-1.5 rounded-[2px] bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-black text-xs font-mono uppercase tracking-wider transition cursor-pointer shadow-md flex items-center gap-1.5"
+                className="min-h-[38px] px-3 py-1.5 rounded-[2px] bg-[#F7CAC9] hover:bg-[#FDE2E1] text-[#190839] font-black text-xs font-mono uppercase tracking-wider transition cursor-pointer flex items-center gap-1.5"
               >
                 <Bookmark className="w-3.5 h-3.5" />
                 <span>{localLanguage !== 'vi' ? 'Resume Reading' : 'Đọc Tiếp Từ Đây'}</span>
@@ -632,7 +632,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
               <button
                 type="button"
                 onClick={handleClearBookmark}
-                className="p-1.5 rounded-[2px] bg-white/5 hover:bg-rose-500/20 hover:text-rose-300 text-amber-300/70 transition cursor-pointer border border-transparent hover:border-rose-400/30"
+                className="min-w-[38px] min-h-[38px] p-1.5 rounded-[2px] bg-[#100526] hover:bg-rose-950/60 hover:text-rose-300 text-amber-300/75 transition cursor-pointer border border-white/10 hover:border-rose-400/35 flex items-center justify-center"
                 title={localLanguage !== 'vi' ? 'Clear saved bookmark' : 'Xóa dấu trang'}
               >
                 <X className="w-3.5 h-3.5" />
@@ -642,7 +642,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
         )}
 
         {/* Banner Section */}
-        <div className="p-5 sm:p-6 rounded-[4px] bg-gradient-to-r from-[#1E0B38] via-[#15072B] to-[#120524] border border-[#F7CAC9]/30 shadow-xl relative overflow-hidden">
+        <div className="p-5 sm:p-6 rounded-[2px] bg-[#160832] border border-white/15">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-2 text-left">
               {/* Zero-Pill Unboxed Metadata with Typographic Separators */}
@@ -652,12 +652,12 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
                   <span>{PDPD_LAW_REFERENCE}</span>
                 </span>
                 <span aria-hidden="true" className="text-white/30">·</span>
-                <span className="flex items-center gap-1 text-sky-300">
+                <span className="flex items-center gap-1 text-sky-300 tabular-nums">
                   <Clock className="w-3.5 h-3.5 text-sky-400" />
                   <span>{localLanguage !== 'vi' ? readingTimeEstimate.labelEn : readingTimeEstimate.labelVi}</span>
                 </span>
                 <span aria-hidden="true" className="text-white/30">·</span>
-                <span className="text-purple-200">
+                <span className="text-[#F7CAC9]">
                   {localLanguage !== 'vi' ? `Version ${PDPD_CONSENT_VERSION}` : `Phiên bản ${PDPD_CONSENT_VERSION}`}
                 </span>
               </div>
@@ -672,7 +672,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
               </p>
             </div>
 
-            <div className="shrink-0 text-left sm:text-right font-mono text-xs text-white/60 space-y-1">
+            <div className="shrink-0 text-left sm:text-right font-mono text-xs text-white/65 space-y-1">
               <div>Hiệu lực: <strong className="text-white">Mùa giải 2027</strong></div>
               <div className="text-[10px] text-emerald-400 font-semibold">Trạng thái: Đang áp dụng chính thức</div>
             </div>
@@ -680,15 +680,15 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
         </div>
 
         {/* Navigation Tabs (4 Comprehensive Tabs) */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-1 bg-white/5 border border-white/10 rounded-[2px] font-mono text-xs font-bold select-none print:hidden">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 bg-[#100526] border border-white/10 rounded-[2px] font-mono text-xs font-bold select-none print:hidden">
           <button
             type="button"
             id="tab-terms-btn"
             onClick={() => handleTabChange('TERMS')}
-            className={`py-2.5 px-2.5 rounded-[2px] transition flex items-center justify-center gap-1.5 cursor-pointer text-center ${
+            className={`min-h-[42px] py-2.5 px-2.5 rounded-[2px] transition flex items-center justify-center gap-1.5 cursor-pointer text-center ${
               activeTab === 'TERMS' || activeTab === 'TERMS_AI'
-                ? 'bg-[#F7CAC9] text-[#190839] shadow-md font-black' 
-                : 'text-white/70 hover:text-white hover:bg-white/5'
+                ? 'bg-[#F7CAC9] text-[#190839] font-black' 
+                : 'text-white/75 hover:text-white hover:bg-white/5'
             }`}
           >
             <FileText className="w-3.5 h-3.5 shrink-0" />
@@ -699,10 +699,10 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
             type="button"
             id="tab-privacy-btn"
             onClick={() => handleTabChange('PRIVACY')}
-            className={`py-2.5 px-2.5 rounded-[2px] transition flex items-center justify-center gap-1.5 cursor-pointer text-center ${
+            className={`min-h-[42px] py-2.5 px-2.5 rounded-[2px] transition flex items-center justify-center gap-1.5 cursor-pointer text-center ${
               activeTab === 'PRIVACY' 
-                ? 'bg-[#F7CAC9] text-[#190839] shadow-md font-black' 
-                : 'text-white/70 hover:text-white hover:bg-white/5'
+                ? 'bg-[#F7CAC9] text-[#190839] font-black' 
+                : 'text-white/75 hover:text-white hover:bg-white/5'
             }`}
           >
             <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
@@ -713,10 +713,10 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
             type="button"
             id="tab-data-btn"
             onClick={() => handleTabChange('DATA')}
-            className={`py-2.5 px-2.5 rounded-[2px] transition flex items-center justify-center gap-1.5 cursor-pointer text-center ${
+            className={`min-h-[42px] py-2.5 px-2.5 rounded-[2px] transition flex items-center justify-center gap-1.5 cursor-pointer text-center ${
               activeTab === 'DATA' 
-                ? 'bg-[#F7CAC9] text-[#190839] shadow-md font-black' 
-                : 'text-white/70 hover:text-white hover:bg-white/5'
+                ? 'bg-[#F7CAC9] text-[#190839] font-black' 
+                : 'text-white/75 hover:text-white hover:bg-white/5'
             }`}
           >
             <Scale className="w-3.5 h-3.5 shrink-0" />
@@ -727,10 +727,10 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
             type="button"
             id="tab-subject-rights-btn"
             onClick={() => handleTabChange('SUBJECT_RIGHTS')}
-            className={`py-2.5 px-2.5 rounded-[2px] transition flex items-center justify-center gap-1.5 cursor-pointer text-center ${
+            className={`min-h-[42px] py-2.5 px-2.5 rounded-[2px] transition flex items-center justify-center gap-1.5 cursor-pointer text-center ${
               activeTab === 'SUBJECT_RIGHTS' 
-                ? 'bg-[#F7CAC9] text-[#190839] shadow-md font-black' 
-                : 'text-white/70 hover:text-white hover:bg-white/5'
+                ? 'bg-[#F7CAC9] text-[#190839] font-black' 
+                : 'text-white/75 hover:text-white hover:bg-white/5'
             }`}
           >
             <Award className="w-3.5 h-3.5 shrink-0" />
@@ -743,7 +743,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
           <div className="space-y-6 text-left leading-relaxed animate-fadeIn">
             
             {/* Quick in-page Search & Jump Filter */}
-            <div className="p-3 sm:p-4 rounded-[2px] bg-white/5 border border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 print:hidden">
+            <div className="p-3 sm:p-4 rounded-[2px] bg-[#160832] border border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 print:hidden">
               <div className="relative w-full sm:w-80">
                 <Search className="w-3.5 h-3.5 text-white/40 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
@@ -751,7 +751,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={localLanguage !== 'vi' ? 'Search legal articles...' : 'Tìm kiếm điều khoản trong mục này...'}
-                  className="w-full pl-8 pr-7 py-1.5 bg-[#0D0420] border border-white/15 focus:border-[#F7CAC9] rounded-[2px] text-xs text-white placeholder:text-white/30 font-mono outline-none"
+                  className="w-full min-h-[38px] pl-8 pr-7 py-1.5 bg-[#100526] border border-white/15 focus:border-[#F7CAC9] rounded-[2px] text-xs text-white placeholder:text-white/35 font-mono outline-none"
                 />
                 {searchQuery && (
                   <button
@@ -765,14 +765,14 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
               </div>
 
               {searchQuery && (
-                <span className="text-[11px] font-mono text-[#F7CAC9] font-semibold shrink-0">
+                <span className="text-[11px] font-mono text-[#F7CAC9] font-semibold shrink-0 tabular-nums">
                   {localLanguage !== 'vi' ? `Found ${filteredArticles.length} matching clause(s)` : `Tìm thấy ${filteredArticles.length} điều khoản`}
                 </span>
               )}
 
               {/* Table of Contents jump badges */}
               <div className="flex items-center gap-1 overflow-x-auto w-full sm:w-auto pb-1 sm:pb-0 custom-scrollbar text-[10px] font-mono">
-                <span className="text-white/40 shrink-0 mr-1 flex items-center gap-0.5">
+                <span className="text-white/45 shrink-0 mr-1 flex items-center gap-0.5">
                   <Filter className="w-3 h-3" />
                   <span>Xem nhanh:</span>
                 </span>
@@ -786,7 +786,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
                       setActiveArticleIndex(art.num);
                       setTimeout(() => setActiveArticleIndex(null), 2000);
                     }}
-                    className="px-2 py-0.5 rounded-[2px] bg-white/5 hover:bg-white/15 border border-white/10 text-white/70 hover:text-[#F7CAC9] transition cursor-pointer shrink-0"
+                    className="min-h-[28px] px-2 py-0.5 rounded-[2px] bg-[#100526] hover:bg-white/10 border border-white/10 text-white/75 hover:text-[#F7CAC9] transition cursor-pointer shrink-0 tabular-nums"
                   >
                     Đ.{art.num}
                   </button>
@@ -795,7 +795,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
             </div>
 
             {/* Document Introduction Box */}
-            <div className="p-4 rounded-[2px] bg-sky-950/40 border border-sky-500/30 text-sky-200 text-xs flex items-start gap-3">
+            <div className="p-4 rounded-[2px] bg-[#160832] border border-sky-500/35 text-sky-200 text-xs flex items-start gap-3">
               <CheckCircle2 className="w-5 h-5 text-sky-400 shrink-0 mt-0.5" />
               <div>
                 <strong className="block font-bold text-white mb-0.5 uppercase font-mono">
@@ -808,7 +808,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
             {/* Rendered Articles (Filtered or All) */}
             <div className="space-y-4">
               {filteredArticles.length === 0 ? (
-                <div className="p-6 text-center text-white/50 bg-white/5 border border-white/10 rounded-[2px] font-mono text-xs">
+                <div className="p-6 text-center text-white/55 bg-[#160832] border border-white/10 rounded-[2px] font-mono text-xs">
                   Không tìm thấy điều khoản nào khớp với từ khóa "{searchQuery}".
                 </div>
               ) : (
@@ -816,15 +816,15 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
                   <section 
                     key={art.id} 
                     id={art.id}
-                    className={`p-4 sm:p-5 rounded-[2px] border transition-all ${
+                    className={`p-4 sm:p-5 rounded-[2px] border transition ${
                       activeArticleIndex === art.num 
-                        ? 'bg-[#F7CAC9]/15 border-[#F7CAC9] shadow-lg shadow-purple-950/40' 
-                        : 'bg-white/5 border-white/10 hover:border-white/20'
+                        ? 'bg-[#160832] border-[#F7CAC9]' 
+                        : 'bg-[#160832] border-white/10 hover:border-white/20'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 mb-2">
                       <h3 className="text-sm sm:text-base font-bold text-[#F7CAC9] flex items-center gap-2 font-mono">
-                        <span className="px-2 py-0.5 rounded-[2px] bg-[#F7CAC9]/20 text-[#F7CAC9] text-xs font-black">
+                        <span className="px-2 py-0.5 rounded-[2px] bg-[#100526] border border-[#F7CAC9]/30 text-[#F7CAC9] text-xs font-black tabular-nums shrink-0">
                           Điều {art.num}
                         </span>
                         <span>{art.title}</span>
@@ -833,7 +833,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
                       <button
                         type="button"
                         onClick={() => handleCopyArticleLink(art.id, art.title)}
-                        className="p-1 px-2 rounded bg-white/5 hover:bg-white/15 text-white/60 hover:text-[#F7CAC9] transition cursor-pointer text-[11px] font-mono flex items-center gap-1 shrink-0 border border-white/10"
+                        className="min-h-[32px] p-1 px-2.5 rounded-[2px] bg-[#100526] hover:bg-white/10 text-white/70 hover:text-[#F7CAC9] transition cursor-pointer text-[11px] font-mono flex items-center gap-1 shrink-0 border border-white/15"
                         title={localLanguage !== 'vi' ? 'Copy link to this clause' : 'Sao chép đường dẫn trực tiếp điều khoản này'}
                       >
                         <Copy className="w-3 h-3" />
@@ -873,7 +873,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
 
                     {/* Interactive European GDPR Cookie Settings trigger for Article 5 */}
                     {art.id === 'data-sec-5' && (
-                      <div className="mt-4 sm:ml-7 p-3.5 rounded-[2px] bg-gradient-to-r from-blue-950/40 via-purple-950/30 to-[#120726] border border-blue-500/40 space-y-3">
+                      <div className="mt-4 sm:ml-7 p-3.5 rounded-[2px] bg-[#100526] border border-blue-500/40 space-y-3">
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                           <div className="flex items-center gap-2">
                             <span className="text-base" aria-hidden="true">🇪🇺</span>
@@ -881,7 +881,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
                               {localLanguage !== 'vi' ? 'EU GDPR & ePrivacy Compliance Dashboard' : 'Trung Tâm Tùy Chọn Cookie Theo Chuẩn Châu Âu (GDPR)'}
                             </span>
                           </div>
-                          <span className="text-[10px] font-mono text-blue-300 bg-blue-500/20 px-2 py-0.5 rounded-[2px] border border-blue-500/30 w-fit">
+                          <span className="text-[10px] font-mono text-blue-300 bg-[#160832] px-2 py-0.5 rounded-[2px] border border-blue-500/35 w-fit">
                             Directive 2002/58/EC & GDPR Art. 7
                           </span>
                         </div>
@@ -898,7 +898,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
                               vibrateTap();
                               window.dispatchEvent(new CustomEvent('bti-open-cookie-settings'));
                             }}
-                            className="px-3.5 py-1.5 rounded-[2px] bg-[#F7CAC9] hover:bg-white text-[#190839] font-mono text-xs font-bold transition cursor-pointer flex items-center gap-1.5 active:scale-95 shadow-md"
+                            className="min-h-[38px] px-3.5 py-1.5 rounded-[2px] bg-[#F7CAC9] hover:bg-[#FDE2E1] text-[#190839] font-mono text-xs font-bold transition cursor-pointer flex items-center gap-1.5"
                           >
                             <SlidersHorizontal className="w-3.5 h-3.5" />
                             <span>{localLanguage !== 'vi' ? 'Open EU Cookie Settings' : 'Mở Cài Đặt Cookie Châu Âu'}</span>
@@ -914,7 +914,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
             {/* AI Transparency & Anti-cheat special addendum for Terms tab */}
             {(activeTab === 'TERMS' || activeTab === 'TERMS_AI') && (
               <div className="pt-4 space-y-4">
-                <div className="p-4 rounded-[2px] bg-purple-950/40 border border-purple-500/30 text-purple-200 text-xs flex items-start gap-3">
+                <div className="p-4 rounded-[2px] bg-[#160832] border border-purple-500/35 text-purple-200 text-xs flex items-start gap-3">
                   <Bot className="w-5 h-5 text-purple-400 shrink-0 mt-0.5" />
                   <div>
                     <strong className="block font-bold text-white mb-0.5 uppercase font-mono">
@@ -933,7 +933,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
         {activeTab === 'SUBJECT_RIGHTS' && (
           <div className="space-y-6 text-left leading-relaxed animate-fadeIn">
             
-            <div className="p-4 rounded-[2px] bg-emerald-950/40 border border-emerald-500/30 text-emerald-200 text-xs flex items-start gap-3">
+            <div className="p-4 rounded-[2px] bg-[#160832] border border-emerald-500/35 text-emerald-200 text-xs flex items-start gap-3">
               <Scale className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
               <div>
                 <strong className="block font-bold text-white mb-0.5 uppercase font-mono">
@@ -944,7 +944,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
             </div>
 
             {/* Self-service data deletion */}
-            <div className="p-5 rounded-[2px] bg-rose-950/20 border border-rose-500/40 space-y-3">
+            <div className="p-5 rounded-[2px] bg-[#160832] border border-rose-500/40 space-y-3">
               <div className="flex items-center gap-2 text-rose-300 font-bold font-mono text-sm">
                 <Trash2 className="w-4 h-4 text-rose-400" />
                 <span>Kích Hoạt Quyền Xóa Dữ Liệu Cá Nhân Trực Tiếp</span>
@@ -966,14 +966,14 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
                         }));
                       }
                     }}
-                    className="px-4 py-2 rounded-[2px] bg-rose-600 hover:bg-rose-500 text-white font-mono text-xs font-bold transition flex items-center gap-2 cursor-pointer shadow-md"
+                    className="min-h-[40px] px-4 py-2 rounded-[2px] bg-rose-600 hover:bg-rose-500 text-white font-mono text-xs font-bold transition flex items-center gap-2 cursor-pointer"
                   >
                     <Trash2 className="w-4 h-4" />
                     <span>Yêu Cầu Xóa Dữ Liệu Cho Tài Khoản: {currentUser.mssv || currentUser.name}</span>
                   </button>
                 </div>
               ) : (
-                <div className="p-2.5 rounded-[2px] bg-black/40 border border-white/10 text-xs text-white/70 font-mono">
+                <div className="p-2.5 rounded-[2px] bg-[#100526] border border-white/10 text-xs text-white/75 font-mono">
                   Trạng thái hiện tại: Bạn chưa đăng nhập. Dữ liệu trên trình duyệt này chỉ bao gồm trạng thái phiên làm việc và cài đặt giao diện cục bộ. Bạn có thể xóa bất cứ lúc nào qua tính năng Xóa dữ liệu duyệt web của trình duyệt.
                 </div>
               )}
@@ -982,7 +982,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
             {/* DPO Contact Info & Statutory Timelines under Article 5 Decree 356/2025/ND-CP */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               
-              <div className="p-5 rounded-[2px] bg-white/5 border border-white/10 space-y-3">
+              <div className="p-5 rounded-[2px] bg-[#160832] border border-white/10 space-y-3">
                 <h4 className="text-sm font-bold text-white font-mono flex items-center gap-2">
                   <Mail className="w-4 h-4 text-sky-400" />
                   Kênh Tiếp Nhận & Thời Hạn Xử Lý (Điều 5 NĐ 356/2025)
@@ -994,7 +994,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
                   </div>
                   <div>
                     <span className="text-white/50 block text-[10px]">Email tiếp nhận yêu cầu chủ thể dữ liệu:</span>
-                    <a href="mailto:dpo-bti2027@domain.edu.vn" className="text-sky-300 underline font-bold">
+                    <a href="mailto:dpo-bti2027@domain.edu.vn" className="text-[#F7CAC9] underline font-bold">
                       dpo-bti2027@domain.edu.vn
                     </a>
                   </div>
@@ -1010,13 +1010,13 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
                 </div>
               </div>
 
-              <div className="p-5 rounded-[2px] bg-white/5 border border-white/10 space-y-3">
+              <div className="p-5 rounded-[2px] bg-[#160832] border border-white/10 space-y-3">
                 <h4 className="text-sm font-bold text-white font-mono flex items-center gap-2">
                   <FileText className="w-4 h-4 text-emerald-400" />
                   Gửi Yêu Cầu Trực Tuyến Tới Ban Tổ Chức
                 </h4>
                 {dpoFormSent ? (
-                  <div className="p-3 bg-emerald-950/40 border border-emerald-500/40 text-emerald-300 text-xs rounded-[2px] flex items-center gap-2">
+                  <div className="p-3 bg-emerald-950/60 border border-emerald-500/40 text-emerald-300 text-xs rounded-[2px] flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 shrink-0" />
                     <span>Yêu cầu của bạn đã được ghi nhận. Ban Thư ký sẽ liên hệ xác minh qua email trong 24-48 giờ.</span>
                   </div>
@@ -1028,7 +1028,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
                       vibrateSuccess();
                       setDpoFormSent(true);
                     }}
-                    className="space-y-2 text-left"
+                    className="space-y-2.5 text-left"
                   >
                     <textarea
                       required
@@ -1036,11 +1036,11 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
                       value={dpoMessage}
                       onChange={(e) => setDpoMessage(e.target.value)}
                       placeholder="Mô tả nội dung yêu cầu (VD: Yêu cầu trích xuất lịch sử điểm, hủy tài khoản MSSV...)"
-                      className="w-full p-2 bg-[#0D0420] border border-white/15 focus:border-sky-400 text-xs text-white rounded-[2px] outline-none font-mono placeholder:text-white/30"
+                      className="w-full p-2.5 bg-[#100526] border border-white/15 focus:border-[#F7CAC9] text-xs text-white rounded-[2px] outline-none font-mono placeholder:text-white/35"
                     />
                     <button
                       type="submit"
-                      className="w-full py-2 px-3 bg-sky-600 hover:bg-sky-500 text-white font-mono font-bold text-xs uppercase tracking-wider rounded-[2px] transition cursor-pointer"
+                      className="min-h-[40px] w-full py-2 px-3 bg-[#F7CAC9] hover:bg-[#FDE2E1] text-[#190839] font-mono font-bold text-xs uppercase tracking-wider rounded-[2px] transition cursor-pointer"
                     >
                       Gửi Yêu Cầu Tới DPO
                     </button>
@@ -1055,7 +1055,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
 
         {/* Bottom Return Bar for easy 1-click exit back to previous state */}
         <div className="pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 print:hidden">
-          <div className="text-left text-xs font-mono text-white/50">
+          <div className="text-left text-xs font-mono text-white/55">
             <span>Bạn đang xem chính sách tại: </span>
             <strong className="text-white">{PDPD_CONSENT_VERSION}</strong>
           </div>
@@ -1068,7 +1068,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
               vibrateTap();
               onBack();
             }}
-            className="w-full sm:w-auto px-6 py-2.5 rounded-[2px] bg-[#F7CAC9] text-[#190839] hover:bg-[#FCEEEC] font-mono font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition cursor-pointer shadow-lg active:scale-98"
+            className="min-h-[44px] w-full sm:w-auto px-6 py-2.5 rounded-[2px] bg-[#F7CAC9] text-[#190839] hover:bg-[#FDE2E1] font-mono font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>{returnLabel}</span>
@@ -1078,16 +1078,16 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
       </div>
 
       {/* Footer */}
-      <footer className="mt-auto border-t border-white/10 bg-[#090218] px-4 py-6 text-center text-xs font-mono text-white/50 space-y-2 print:border-none">
+      <footer className="mt-auto border-t border-white/10 bg-[#100526] px-4 py-6 text-center text-xs font-mono text-white/55 space-y-2 print:border-none">
         <p>BEYOND THE INTERNET 2027 • HỆ THỐNG ĐẤU TRƯỜNG TƯƠNG TÁC THỜI GIAN THỰC</p>
-        <p className="text-[11px] text-white/40">
+        <p className="text-[11px] text-white/45">
           Căn cứ Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15, Nghị định 356/2025/NĐ-CP, Luật An ninh mạng 116/2025/QH15 & Luật Trí tuệ nhân tạo 134/2025/QH15.
         </p>
       </footer>
 
       {/* Floating Bookmark Toast */}
       {bookmarkToast && (
-        <div className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-[2px] bg-[#1a1033] border border-amber-400/60 text-amber-100 font-mono text-xs shadow-2xl flex items-center gap-2.5 animate-fadeIn print:hidden">
+        <div className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-[2px] bg-[#160832] border border-amber-400/50 text-amber-100 font-mono text-xs flex items-center gap-2.5 animate-fadeIn print:hidden">
           <BookmarkCheck className="w-4 h-4 text-amber-400 shrink-0" />
           <span>{bookmarkToast}</span>
         </div>
@@ -1099,7 +1099,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
           type="button"
           id="btn-policy-back-to-top"
           onClick={handleScrollToTop}
-          className="fixed bottom-20 right-5 sm:bottom-8 sm:right-8 z-50 p-3 rounded-full bg-[#1c0836]/90 hover:bg-[#F7CAC9] text-[#F7CAC9] hover:text-[#190839] border border-[#F7CAC9]/40 shadow-2xl backdrop-blur-md transition-all duration-300 active:scale-90 animate-fadeIn flex items-center justify-center cursor-pointer group print:hidden"
+          className="fixed bottom-20 right-5 sm:bottom-8 sm:right-8 z-50 min-w-[44px] min-h-[44px] p-3 rounded-[2px] bg-[#160832] hover:bg-[#F7CAC9] text-[#F7CAC9] hover:text-[#190839] border border-[#F7CAC9]/40 transition flex items-center justify-center cursor-pointer group print:hidden"
           title={localLanguage !== 'vi' ? 'Scroll smoothly back to top' : 'Cuộn mượt về đầu trang'}
           aria-label="Back to top"
         >

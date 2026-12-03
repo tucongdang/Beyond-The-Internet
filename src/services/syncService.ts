@@ -16,7 +16,15 @@ import {
   buildPendingDedupeKey,
   OFFLINE_MODE_STORAGE_KEY,
   OfflineSyncState,
+  PendingSyncItem,
+  resolveAutoQueueDecision,
 } from '../utils/offlineModeUtils';
+import {
+  chunkItems,
+  computeBulkJitterMs,
+  readAllClientProgressFromIndexedDb,
+  selectReadyPendingItems,
+} from '../utils/offlineOutbox';
 import {
   enqueueResponseForBackgroundSync,
   resolveBackgroundSyncItems,
@@ -24,10 +32,19 @@ import {
   registerReconcileCallback,
 } from './serviceWorkerManager';
 import firebaseConfig from '../../firebase-applet-config.json';
-import { GameState, UserResponse, FirebaseConfig, UserInfo, PingInfo, PingQuality, LatencyHistoryPoint, LatencyStats, EmergencyPoll, EmergencyPollHistoryItem, ActivityLogType, ActivityLogCategory, QrHistoryItem, QrScanEvent, HourlyScanDataPoint, QrScanTrendMetrics, ContestantPrediction, ChampionVote } from '../types';
+import { GameState, UserResponse, FirebaseConfig, UserInfo, PingInfo, PingQuality, LatencyHistoryPoint, LatencyStats, EmergencyPoll, EmergencyPollHistoryItem, ActivityLogType, ActivityLogCategory, QrHistoryItem, QrScanEvent, HourlyScanDataPoint, QrScanTrendMetrics, ContestantPrediction, ChampionVote, LeaderboardSummaryDoc } from '../types';
 import { INITIAL_QUESTION_BANK } from '../data/questionBank';
-import { calculateLeaderboard } from '../utils/leaderboardUtils';
+import {
+  isStateValueEqual,
+  checkAndFilterSpamText,
+  calculateLatencyStatsFromHistory,
+  generateSeedScanEventsData,
+  computeHourlyScanDataFromEvents,
+  computePollHistoryItemData,
+  calculateTeamScoresFromData,
+} from './syncAnalyticsHelpers';
 import { getSecureRandomId, getSecureRandomInt, secureShuffle } from '../utils/cryptoUtils';
+export { isStateValueEqual };
 import {
   buildChampionVoteFallbackDocPath,
   buildPredictionFallbackDocPath,
@@ -36,6 +53,7 @@ import {
   CONTESTANT_PREDICTION_FALLBACK_SEGMENTS,
   decideFirestoreFallbackAction,
   FirestoreOperationType,
+  isOfflineOrTransientNetworkError,
   isPermissionDeniedError,
 } from '../utils/firestoreFallbackUtils';
 
@@ -95,6 +113,25 @@ const STORAGE_KEY_LOCAL_AUDIT_LOGS = 'BTI2026_LOCAL_AUDIT_LOGS';
 const STORAGE_KEY_PREDICTIONS = 'BTI2026_CONTESTANT_PREDICTIONS';
 const STORAGE_KEY_CHAMPION_VOTES = 'BTI2026_CHAMPION_VOTES';
 
+export type FirestoreAdminSyncPhase = 'IDLE' | 'QUEUED' | 'SYNCING' | 'SYNCED' | 'ERROR';
+
+export interface FirestoreAdminSyncStatus {
+  phase: FirestoreAdminSyncPhase;
+  actionKey: string | null;
+  actionLabel: string | null;
+  pendingCount: number;
+  startedAt: number | null;
+  lastSyncedAt: number | null;
+  lastLatencyMs: number | null;
+  errorMessage: string | null;
+  isFirestoreConnected: boolean;
+}
+
+export interface AdminSyncActionMeta {
+  actionKey?: string;
+  actionLabel?: string;
+}
+
 export const DEFAULT_GAME_STATE: GameState = {
   active_module: 'GAME',
   lucky_draw: {
@@ -147,7 +184,7 @@ export const DEFAULT_GAME_STATE: GameState = {
   qr_transparent_bg: false,
   projector_dimmed: false,
   projector_scale: 1.0,
-  projector_autofit: true,
+  projector_layout_mode: 'FLUID',
   projector_safe_margin: 0,
   vcnv_clues: [false, false, false, false],
   vcnv_keyword: '',
@@ -217,38 +254,7 @@ type ResponseListener = (responses: Record<string, UserResponse>) => void;
 type AllResponsesListener = (allResponses: Record<string, Record<string, UserResponse>>) => void;
 type PresenceListener = (count: number, users: Record<string, { online: boolean; last_active: number; name?: string; mssv?: string }>) => void;
 
-/**
- * Fast deep-equality check tailored for GameState properties.
- * Handles primitives, objects with toMillis(), arrays, and plain key-value objects.
- */
-export function isStateValueEqual(a: any, b: any): boolean {
-  if (Object.is(a, b)) return true;
-  if (typeof a !== 'object' || a === null || typeof b !== 'object' || b === null) {
-    return false;
-  }
-  // Check for Firestore Timestamp objects or objects with toMillis()
-  if (typeof (a as any)?.toMillis === 'function' && typeof (b as any)?.toMillis === 'function') {
-    return (a as any).toMillis() === (b as any).toMillis();
-  }
-  if (Array.isArray(a)) {
-    if (!Array.isArray(b) || a.length !== b.length) return false;
-    for (let i = 0; i < a.length; i++) {
-      if (!isStateValueEqual(a[i], b[i])) return false;
-    }
-    return true;
-  }
-  if (Array.isArray(b)) return false;
-
-  const keysA = Object.keys(a);
-  const keysB = Object.keys(b);
-  if (keysA.length !== keysB.length) return false;
-  for (let i = 0; i < keysA.length; i++) {
-    const key = keysA[i];
-    if (!Object.prototype.hasOwnProperty.call(b, key)) return false;
-    if (!isStateValueEqual(a[key], b[key])) return false;
-  }
-  return true;
-}
+// Pure helpers (isStateValueEqual, checkAndFilterSpamText, etc.) are imported from ./syncAnalyticsHelpers
 
 class RealtimeSyncService {
   private firebaseApp: any = null;
@@ -269,10 +275,7 @@ class RealtimeSyncService {
 
   private shouldSyncFullCollections(): boolean {
     if (this.clientRole !== 'AUDIENCE') return true;
-    if (this.fullLeaderboardSyncCount > 0) return true;
-    if (this.cachedGameState.show_summary) return true;
-    if (this.cachedGameState.event_schedule?.enabled && this.cachedGameState.event_schedule.status === 'CONCLUDED') return true;
-    return false;
+    return this.fullLeaderboardSyncCount > 0;
   }
 
   public setClientRole(role: 'AUDIENCE' | 'ADMIN' | 'PROJECTOR') {
@@ -330,14 +333,31 @@ class RealtimeSyncService {
   private auditLogListeners: Set<(logs: any[]) => void> = new Set();
   private predictionListeners: Set<(predictions: Record<string, Record<string, ContestantPrediction>>) => void> = new Set();
   private championVoteListeners: Set<(votes: Record<string, ChampionVote>) => void> = new Set();
+  private leaderboardSummaryListeners: Set<(summary: LeaderboardSummaryDoc | null) => void> = new Set();
   private questionSyncListeners: Set<(isSyncing: boolean) => void> = new Set();
   private isSyncingQuestion: boolean = false;
   private questionSyncTimeout: any = null;
+  private adminSyncListeners: Set<(status: FirestoreAdminSyncStatus) => void> = new Set();
+  private adminSyncStatus: FirestoreAdminSyncStatus = {
+    phase: 'IDLE',
+    actionKey: null,
+    actionLabel: null,
+    pendingCount: 0,
+    startedAt: null,
+    lastSyncedAt: null,
+    lastLatencyMs: null,
+    errorMessage: null,
+    isFirestoreConnected: false,
+  };
+  private adminSyncResetTimer: ReturnType<typeof setTimeout> | null = null;
+  private pendingAdminActionMeta: { actionKey: string; actionLabel: string } | null = null;
+  private activeFirestoreWrites: number = 0;
 
   private cachedGameState: GameState = DEFAULT_GAME_STATE;
   private cachedResponses: Record<string, Record<string, UserResponse>> = {};
   private cachedPredictions: Record<string, Record<string, ContestantPrediction>> = {};
   private cachedChampionVotes: Record<string, ChampionVote> = {};
+  private cachedLeaderboardSummary: LeaderboardSummaryDoc | null = null;
   private cachedPresence: Record<string, { online: boolean; last_active: number; name?: string; mssv?: string }> = {};
   private cachedScanEvents: QrScanEvent[] = [];
   private cachedAuditLogs: any[] = [];
@@ -349,6 +369,7 @@ class RealtimeSyncService {
   private serverTimeOffset: number = 0;
   
   private updateGameStateTimeout: any = null;
+  private pendingGameStateDelta: Partial<GameState> = {};
   private gameStateUpdatePromise: Promise<void> | null = null;
   private gameStateUpdateResolve: (() => void) | null = null;
   private unsubscribes: (() => void)[] = [];
@@ -356,6 +377,8 @@ class RealtimeSyncService {
   private unsubPredictions: (() => void) | null = null;
   private championVotesUseFallback: boolean = false;
   private predictionsUseFallback: boolean = false;
+  private pingSchedulerTimer: ReturnType<typeof setTimeout> | null = null;
+  private reconnectFlushTimer: ReturnType<typeof setTimeout> | null = null;
 
   public getSynchronizedNow(): number {
     return Date.now() + this.serverTimeOffset;
@@ -388,9 +411,14 @@ class RealtimeSyncService {
         }
         this.notifyConnectionChange();
         triggerBackgroundResponseSync().catch(() => {});
-        this.measurePing().then(() => {
-          this.syncPendingOfflineProgress().catch(() => {});
-        });
+        const jitterDelay = computeBulkJitterMs(150, 1200);
+        if (this.reconnectFlushTimer) clearTimeout(this.reconnectFlushTimer);
+        this.reconnectFlushTimer = setTimeout(() => {
+          this.reconnectFlushTimer = null;
+          this.measurePing().then(() => {
+            this.syncPendingOfflineProgress(false).catch(() => {});
+          });
+        }, jitterDelay);
       });
       window.addEventListener('offline', () => {
         this.setFirebaseConnected(false);
@@ -546,18 +574,35 @@ class RealtimeSyncService {
     }
 
     // Setup local presence heartbeat cleaner
-    setInterval(() => {
+    const presenceCleanerTimer = setInterval(() => {
       if (typeof document === 'undefined' || !document.hidden) {
         this.cleanStalePresence();
       }
     }, 10000);
+    if (typeof (presenceCleanerTimer as any).unref === 'function') {
+      (presenceCleanerTimer as any).unref();
+    }
 
-    // Periodic ping measurement (every 8 seconds when tab is active)
-    setInterval(() => {
+    // Periodic jittered ping measurement (8s–14s when tab is active) via lightweight /api/health
+    this.scheduleNextPing();
+  }
+
+  private scheduleNextPing() {
+    if (this.pingSchedulerTimer) {
+      clearTimeout(this.pingSchedulerTimer);
+    }
+    const delayMs = computeBulkJitterMs(8000, 14000);
+    this.pingSchedulerTimer = setTimeout(() => {
+      this.pingSchedulerTimer = null;
       if (typeof document !== 'undefined' && !document.hidden && this.getIsFirebaseConnected()) {
-        this.measurePing();
+        this.measurePing().finally(() => this.scheduleNextPing());
+      } else {
+        this.scheduleNextPing();
       }
-    }, 8000);
+    }, delayMs);
+    if (typeof (this.pingSchedulerTimer as any)?.unref === 'function') {
+      (this.pingSchedulerTimer as any).unref();
+    }
   }
 
   private initLatencyHistorySeed() {
@@ -856,20 +901,62 @@ class RealtimeSyncService {
     }
   }
 
+  private autoReconnectTimer: any = null;
+  private autoReconnectAttempt = 0;
+
+  public scheduleAutoReconnect() {
+    if (this.autoReconnectTimer) return;
+    const baseDelay = Math.min(18000, Math.pow(1.65, this.autoReconnectAttempt) * 1000 + computeBulkJitterMs(400, 2500));
+    this.autoReconnectTimer = setTimeout(() => {
+      this.autoReconnectTimer = null;
+      if (!this.isFirebaseConnected) {
+        this.autoReconnectAttempt++;
+        if (typeof navigator === 'undefined' || navigator.onLine) {
+          this.attachFirebaseListeners();
+          this.measurePing().catch(() => {});
+        }
+      } else {
+        this.autoReconnectAttempt = 0;
+      }
+    }, baseDelay);
+    if (typeof this.autoReconnectTimer?.unref === 'function') {
+      this.autoReconnectTimer.unref();
+    }
+  }
+
+  public cancelAutoReconnect() {
+    if (this.autoReconnectTimer) {
+      clearTimeout(this.autoReconnectTimer);
+      this.autoReconnectTimer = null;
+    }
+    this.autoReconnectAttempt = 0;
+  }
+
   private setFirebaseConnected(status: boolean) {
     const isBrowserOffline = typeof navigator !== 'undefined' && !navigator.onLine;
     const nextStatus = isBrowserOffline ? false : status;
     const wasConnected = this.isFirebaseConnected;
     if (wasConnected !== nextStatus) {
       this.isFirebaseConnected = nextStatus;
+      this.adminSyncStatus = {
+        ...this.adminSyncStatus,
+        isFirestoreConnected: nextStatus,
+      };
+      this.notifyAdminSyncListeners();
       this.notifyConnectionChange();
       if (!wasConnected && nextStatus) {
+        this.cancelAutoReconnect();
         const pending = getPendingSyncQueue();
         if (pending.length > 0) {
-          setTimeout(() => {
-            this.syncPendingOfflineProgress().catch(() => {});
-          }, 150);
+          const jitterDelay = computeBulkJitterMs(150, 1200);
+          if (this.reconnectFlushTimer) clearTimeout(this.reconnectFlushTimer);
+          this.reconnectFlushTimer = setTimeout(() => {
+            this.reconnectFlushTimer = null;
+            this.syncPendingOfflineProgress(false).catch(() => {});
+          }, jitterDelay);
         }
+      } else if (!nextStatus) {
+        this.scheduleAutoReconnect();
       }
     }
   }
@@ -1034,8 +1121,193 @@ class RealtimeSyncService {
     }
   }
 
+  private async reconcileIndexedDbOutboxIntoQueue(currentQueue: PendingSyncItem[]): Promise<PendingSyncItem[]> {
+    try {
+      const idbRows = await readAllClientProgressFromIndexedDb();
+      if (!idbRows || idbRows.length === 0) return currentQueue;
+      const existingDedupe = new Set(currentQueue.map((item) => item.dedupeKey));
+      let merged = [...currentQueue];
+      let mutated = false;
+
+      for (const row of idbRows) {
+        if (!row?.dedupeKey || existingDedupe.has(row.dedupeKey)) continue;
+        const p = row.payload || {};
+        if (row.dedupeKey.startsWith('response:') && p.questionId && p.uid && p.response) {
+          merged.push({
+            id: row.id,
+            dedupeKey: row.dedupeKey,
+            type: 'response',
+            questionId: p.questionId,
+            uid: p.uid,
+            payload: p.response,
+            savedAt: row.enqueuedAt || Date.now(),
+            attempts: row.attempts || 0,
+            nextRetryAt: row.nextRetryAt,
+            autoQueued: true,
+          });
+          existingDedupe.add(row.dedupeKey);
+          mutated = true;
+        } else if (row.dedupeKey.startsWith('prediction:') && p.questionId && p.uid && p.prediction) {
+          merged.push({
+            id: row.id,
+            dedupeKey: row.dedupeKey,
+            type: 'prediction',
+            questionId: p.questionId,
+            uid: p.uid,
+            payload: p.prediction,
+            savedAt: row.enqueuedAt || Date.now(),
+            attempts: row.attempts || 0,
+            nextRetryAt: row.nextRetryAt,
+            autoQueued: true,
+          });
+          existingDedupe.add(row.dedupeKey);
+          mutated = true;
+        } else if (row.dedupeKey.startsWith('champion_vote:') && p.uid && p.vote) {
+          merged.push({
+            id: row.id,
+            dedupeKey: row.dedupeKey,
+            type: 'champion_vote',
+            uid: p.uid,
+            payload: p.vote,
+            savedAt: row.enqueuedAt || Date.now(),
+            attempts: row.attempts || 0,
+            nextRetryAt: row.nextRetryAt,
+            autoQueued: true,
+          });
+          existingDedupe.add(row.dedupeKey);
+          mutated = true;
+        } else if (row.dedupeKey.startsWith('user_profile:') && p.uid && p.userInfo) {
+          merged.push({
+            id: row.id,
+            dedupeKey: row.dedupeKey,
+            type: 'user_profile',
+            uid: p.uid,
+            payload: p.userInfo,
+            savedAt: row.enqueuedAt || Date.now(),
+            attempts: row.attempts || 0,
+            nextRetryAt: row.nextRetryAt,
+            autoQueued: true,
+          });
+          existingDedupe.add(row.dedupeKey);
+          mutated = true;
+        }
+      }
+      if (mutated) {
+        merged.sort((a, b) => a.savedAt - b.savedAt);
+        savePendingSyncQueue(merged);
+      }
+      return merged;
+    } catch {
+      return currentQueue;
+    }
+  }
+
+  private async syncSinglePendingItem(
+    item: PendingSyncItem,
+    syncedIds: string[],
+    failuresById: Record<string, string>
+  ): Promise<void> {
+    if (item.type === 'response' && item.questionId && item.uid) {
+      const path = `responses/${item.questionId}_${item.uid}`;
+      try {
+        await this.withWriteTimeout(
+          setDoc(
+            doc(this.db!, 'responses', `${item.questionId}_${item.uid}`),
+            this.removeUndefined({
+              questionId: item.questionId,
+              uid: item.uid,
+              response: {
+                ...item.payload,
+                isOfflineSync: true,
+                syncedAt: Date.now()
+              }
+            })
+          ),
+          4500
+        );
+        syncedIds.push(item.id);
+        this.notifyBackendReconcileForResponse(item);
+      } catch (err: any) {
+        if (err?.code === 'permission-denied' || /insufficient permissions/i.test(String(err?.message || ''))) {
+          try { handleFirestoreError(err, OperationType.WRITE, path); } catch (loggedErr: any) {
+            failuresById[item.id] = loggedErr?.message || 'Permission denied';
+          }
+        } else {
+          failuresById[item.id] = err?.message || 'Firestore write failed';
+        }
+      }
+    } else if (item.type === 'prediction' && item.questionId && item.uid) {
+      const path = `contestant_predictions/${item.questionId}_${item.uid}`;
+      try {
+        await this.withWriteTimeout(this.writePredictionToFirestore(item.payload as ContestantPrediction), 4500);
+        syncedIds.push(item.id);
+      } catch (err: any) {
+        if (isPermissionDeniedError(err)) {
+          try { handleFirestoreError(err, OperationType.WRITE, path); } catch (loggedErr: any) {
+            failuresById[item.id] = loggedErr?.message || 'Permission denied';
+          }
+        } else {
+          failuresById[item.id] = err?.message || 'Firestore write failed';
+        }
+      }
+    } else if (item.type === 'champion_vote' && item.uid) {
+      const path = `champion_votes/${item.uid}`;
+      try {
+        await this.withWriteTimeout(this.writeChampionVoteToFirestore(item.payload as ChampionVote), 4500);
+        syncedIds.push(item.id);
+      } catch (err: any) {
+        if (isPermissionDeniedError(err)) {
+          try { handleFirestoreError(err, OperationType.WRITE, path); } catch (loggedErr: any) {
+            failuresById[item.id] = loggedErr?.message || 'Permission denied';
+          }
+        } else {
+          failuresById[item.id] = err?.message || 'Firestore write failed';
+        }
+      }
+    } else if (item.type === 'user_profile' && item.uid) {
+      const path = `users/${item.uid}`;
+      try {
+        await this.withWriteTimeout(
+          setDoc(
+            doc(this.db!, 'users', item.uid),
+            this.removeUndefined(item.payload),
+            { merge: true }
+          ),
+          4500
+        );
+        syncedIds.push(item.id);
+      } catch (err: any) {
+        if (err?.code === 'permission-denied' || /insufficient permissions/i.test(String(err?.message || ''))) {
+          try { handleFirestoreError(err, OperationType.WRITE, path); } catch (loggedErr: any) {
+            failuresById[item.id] = loggedErr?.message || 'Permission denied';
+          }
+        } else {
+          failuresById[item.id] = err?.message || 'Firestore write failed';
+        }
+      }
+    } else {
+      syncedIds.push(item.id);
+    }
+  }
+
+  private notifyBackendReconcileForResponse(item: PendingSyncItem): void {
+    if (typeof fetch !== 'function' || item.type !== 'response' || !item.questionId || !item.uid) return;
+    try {
+      void fetch('/api/responses/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          questionId: item.questionId,
+          uid: item.uid,
+          choice: item.payload?.choice ?? '',
+          dedupeKey: item.dedupeKey,
+        }),
+      }).catch(() => {});
+    } catch {}
+  }
+
   public async syncPendingOfflineProgress(force: boolean = false): Promise<{ syncedCount: number; failedCount: number; pendingCount: number }> {
-    const queue = getPendingSyncQueue();
+    let queue = await this.reconcileIndexedDbOutboxIntoQueue(getPendingSyncQueue());
     if (this.isSyncingPendingQueue) {
       return { syncedCount: 0, failedCount: 0, pendingCount: queue.length };
     }
@@ -1061,6 +1333,11 @@ class RealtimeSyncService {
         });
       }
       return { syncedCount: 0, failedCount: 0, pendingCount: 0 };
+    }
+
+    const readyItems = selectReadyPendingItems(queue, Date.now(), force);
+    if (readyItems.length === 0) {
+      return { syncedCount: 0, failedCount: 0, pendingCount: queue.length };
     }
 
     triggerBackgroundResponseSync().catch(() => {});
@@ -1094,89 +1371,76 @@ class RealtimeSyncService {
 
       const syncedIds: string[] = [];
       const failuresById: Record<string, string> = {};
+      const chunks = chunkItems(readyItems, 25);
 
-      for (const item of queue) {
+      for (const chunk of chunks) {
         if (typeof navigator !== 'undefined' && !navigator.onLine) break;
-        try {
-          if (item.type === 'response' && item.questionId && item.uid) {
-            const path = `responses/${item.questionId}_${item.uid}`;
-            try {
-              await this.withWriteTimeout(
-                setDoc(
-                  doc(this.db!, 'responses', `${item.questionId}_${item.uid}`),
+        const canBatchAll =
+          chunk.length > 1 &&
+          chunk.every((item) => {
+            if (item.type === 'prediction') return !this.predictionsUseFallback;
+            if (item.type === 'champion_vote') return !this.championVotesUseFallback;
+            return true;
+          });
+
+        if (canBatchAll && this.db) {
+          try {
+            const batch = writeBatch(this.db);
+            const nowTs = Date.now();
+            for (const item of chunk) {
+              if (item.type === 'response' && item.questionId && item.uid) {
+                batch.set(
+                  doc(this.db, 'responses', `${item.questionId}_${item.uid}`),
                   this.removeUndefined({
                     questionId: item.questionId,
                     uid: item.uid,
                     response: {
                       ...item.payload,
                       isOfflineSync: true,
-                      syncedAt: Date.now()
-                    }
+                      syncedAt: nowTs,
+                    },
                   })
-                ),
-                4500
-              );
-              syncedIds.push(item.id);
-            } catch (err: any) {
-              if (err?.code === 'permission-denied' || /insufficient permissions/i.test(String(err?.message || ''))) {
-                try { handleFirestoreError(err, OperationType.WRITE, path); } catch (loggedErr: any) {
-                  failuresById[item.id] = loggedErr?.message || 'Permission denied';
-                }
-              } else {
-                failuresById[item.id] = err?.message || 'Firestore write failed';
+                );
+              } else if (item.type === 'prediction' && item.questionId && item.uid) {
+                batch.set(
+                  doc(this.db, 'contestant_predictions', `${item.questionId}_${item.uid}`),
+                  this.removeUndefined({
+                    ...item.payload,
+                    updatedAt: nowTs,
+                  }),
+                  { merge: true }
+                );
+              } else if (item.type === 'champion_vote' && item.uid) {
+                batch.set(
+                  doc(this.db, 'champion_votes', item.uid),
+                  this.removeUndefined({
+                    ...item.payload,
+                    updatedAt: nowTs,
+                  }),
+                  { merge: true }
+                );
+              } else if (item.type === 'user_profile' && item.uid) {
+                batch.set(
+                  doc(this.db, 'users', item.uid),
+                  this.removeUndefined(item.payload),
+                  { merge: true }
+                );
               }
             }
-          } else if (item.type === 'prediction' && item.questionId && item.uid) {
-            const path = `contestant_predictions/${item.questionId}_${item.uid}`;
-            try {
-              await this.writePredictionToFirestore(item.payload as ContestantPrediction);
+            await this.withWriteTimeout(batch.commit(), 6000);
+            for (const item of chunk) {
               syncedIds.push(item.id);
-            } catch (err: any) {
-              if (isPermissionDeniedError(err)) {
-                try { handleFirestoreError(err, OperationType.WRITE, path); } catch (loggedErr: any) {
-                  failuresById[item.id] = loggedErr?.message || 'Permission denied';
-                }
-              } else {
-                failuresById[item.id] = err?.message || 'Firestore write failed';
-              }
+              this.notifyBackendReconcileForResponse(item);
             }
-          } else if (item.type === 'champion_vote' && item.uid) {
-            const path = `champion_votes/${item.uid}`;
-            try {
-              await this.writeChampionVoteToFirestore(item.payload as ChampionVote);
-              syncedIds.push(item.id);
-            } catch (err: any) {
-              if (isPermissionDeniedError(err)) {
-                try { handleFirestoreError(err, OperationType.WRITE, path); } catch (loggedErr: any) {
-                  failuresById[item.id] = loggedErr?.message || 'Permission denied';
-                }
-              } else {
-                failuresById[item.id] = err?.message || 'Firestore write failed';
-              }
-            }
-          } else if (item.type === 'user_profile' && item.uid) {
-            const path = `users/${item.uid}`;
-            try {
-              await setDoc(
-                doc(this.db!, 'users', item.uid),
-                this.removeUndefined(item.payload),
-                { merge: true }
-              );
-              syncedIds.push(item.id);
-            } catch (err: any) {
-              if (err?.code === 'permission-denied' || /insufficient permissions/i.test(String(err?.message || ''))) {
-                try { handleFirestoreError(err, OperationType.WRITE, path); } catch (loggedErr: any) {
-                  failuresById[item.id] = loggedErr?.message || 'Permission denied';
-                }
-              } else {
-                failuresById[item.id] = err?.message || 'Firestore write failed';
-              }
-            }
-          } else {
-            syncedIds.push(item.id);
+            continue;
+          } catch {
+            // Fall back to per-item sync inside this chunk so 1 item failure/permission fallback never blocks others
           }
-        } catch (unexpectedErr: any) {
-          failuresById[item.id] = unexpectedErr?.message || 'Sync failed';
+        }
+
+        for (const item of chunk) {
+          if (typeof navigator !== 'undefined' && !navigator.onLine) break;
+          await this.syncSinglePendingItem(item, syncedIds, failuresById);
         }
       }
 
@@ -1271,6 +1535,16 @@ class RealtimeSyncService {
               syncPulse: true,
               source: 'polling'
             });
+          }
+
+          // Poll leaderboard_summary/current (1-doc summary for Audience & Projector)
+          const summarySnap = await getDoc(doc(this.db, 'leaderboard_summary', 'current'));
+          if (summarySnap.exists()) {
+            const summaryData = summarySnap.data() as LeaderboardSummaryDoc;
+            if (!this.cachedLeaderboardSummary || summaryData.updatedAt >= this.cachedLeaderboardSummary.updatedAt) {
+              this.cachedLeaderboardSummary = summaryData;
+              this.notifyLeaderboardSummaryListeners();
+            }
           }
 
           // Poll responses (full for Admin/Projector/leaderboard, user-scoped for Audience)
@@ -1475,6 +1749,28 @@ class RealtimeSyncService {
     if (!isBatterySaver) {
       this.attachPredictionsListener(this.predictionsUseFallback);
       this.attachChampionVotesListener(this.championVotesUseFallback);
+    }
+
+    // 6. Listen to 1-document pre-aggregated leaderboard_summary/current (scales to 500+ audience clients)
+    if (!isBatterySaver) {
+      this.unsubscribes.push(
+        onSnapshot(
+          doc(this.db, 'leaderboard_summary', 'current'),
+          (snap) => {
+            if (!snap.exists()) return;
+            const summaryData = snap.data() as LeaderboardSummaryDoc;
+            if (!this.cachedLeaderboardSummary || summaryData.updatedAt >= this.cachedLeaderboardSummary.updatedAt) {
+              this.cachedLeaderboardSummary = summaryData;
+              this.notifyLeaderboardSummaryListeners();
+            }
+          },
+          (error) => {
+            if (!isPermissionDeniedError(error)) {
+              console.warn('Firestore leaderboard_summary listener note:', error);
+            }
+          }
+        )
+      );
     }
   }
 
@@ -1968,6 +2264,111 @@ class RealtimeSyncService {
     }, durationMs);
   }
 
+  private notifyAdminSyncListeners(): void {
+    const snapshot: FirestoreAdminSyncStatus = {
+      ...this.adminSyncStatus,
+      isFirestoreConnected: this.getIsFirebaseConnected(),
+    };
+    this.adminSyncListeners.forEach((listener) => {
+      try {
+        listener(snapshot);
+      } catch (e) {}
+    });
+  }
+
+  private updateAdminSyncStatus(patch: Partial<FirestoreAdminSyncStatus>): void {
+    this.adminSyncStatus = {
+      ...this.adminSyncStatus,
+      ...patch,
+      isFirestoreConnected: patch.isFirestoreConnected ?? this.getIsFirebaseConnected(),
+    };
+    this.notifyAdminSyncListeners();
+  }
+
+  private scheduleAdminSyncIdleReset(delayMs: number = 3500): void {
+    if (this.adminSyncResetTimer) {
+      clearTimeout(this.adminSyncResetTimer);
+      this.adminSyncResetTimer = null;
+    }
+    this.adminSyncResetTimer = setTimeout(() => {
+      this.adminSyncResetTimer = null;
+      if (this.adminSyncStatus.phase === 'SYNCED' && this.activeFirestoreWrites === 0 && !this.updateGameStateTimeout) {
+        this.updateAdminSyncStatus({
+          phase: 'IDLE',
+          actionKey: null,
+          actionLabel: null,
+          pendingCount: 0,
+          startedAt: null,
+          errorMessage: null,
+        });
+      }
+    }, delayMs);
+    if (typeof (this.adminSyncResetTimer as any)?.unref === 'function') {
+      (this.adminSyncResetTimer as any).unref();
+    }
+  }
+
+  private inferAdminActionMeta(newState: Partial<GameState>, meta?: AdminSyncActionMeta): { actionKey: string; actionLabel: string } {
+    if (meta?.actionKey && meta?.actionLabel) {
+      return { actionKey: meta.actionKey, actionLabel: meta.actionLabel };
+    }
+    if (newState.question_id !== undefined && newState.status === 'STANDBY') {
+      return {
+        actionKey: meta?.actionKey || 'LOAD_QUESTION',
+        actionLabel: meta?.actionLabel || `Nạp câu hỏi ${newState.question_id}`,
+      };
+    }
+    if (newState.status === 'ACTIVE') {
+      return {
+        actionKey: meta?.actionKey || 'START_QUESTION',
+        actionLabel: meta?.actionLabel || 'Mở câu hỏi & đếm ngược',
+      };
+    }
+    if (newState.status === 'LOCKED') {
+      return {
+        actionKey: meta?.actionKey || 'LOCK_VOTING',
+        actionLabel: meta?.actionLabel || 'Khóa bình chọn',
+      };
+    }
+    if (newState.status === 'REVEAL') {
+      return {
+        actionKey: meta?.actionKey || 'REVEAL_RESULTS',
+        actionLabel: meta?.actionLabel || 'Công bố đáp án',
+      };
+    }
+    if (newState.status === 'STANDBY') {
+      return {
+        actionKey: meta?.actionKey || 'RETURN_STANDBY',
+        actionLabel: meta?.actionLabel || 'Đưa về chế độ chờ',
+      };
+    }
+    if (newState.lobby_locked !== undefined) {
+      return {
+        actionKey: meta?.actionKey || 'LOBBY_LOCK',
+        actionLabel: meta?.actionLabel || (newState.lobby_locked ? 'Khóa sảnh chờ' : 'Mở sảnh chờ'),
+      };
+    }
+    return {
+      actionKey: meta?.actionKey || 'GAME_STATE_UPDATE',
+      actionLabel: meta?.actionLabel || 'Cập nhật trạng thái sân khấu',
+    };
+  }
+
+  public getAdminSyncStatus(): FirestoreAdminSyncStatus {
+    return {
+      ...this.adminSyncStatus,
+      isFirestoreConnected: this.getIsFirebaseConnected(),
+    };
+  }
+
+  public subscribeToAdminSyncStatus(callback: (status: FirestoreAdminSyncStatus) => void): () => void {
+    this.adminSyncListeners.add(callback);
+    callback(this.getAdminSyncStatus());
+    return () => {
+      this.adminSyncListeners.delete(callback);
+    };
+  }
+
   public subscribeToResponses(callback: ResponseListener): () => void {
     this.responseListeners.add(callback);
     const currentQResponses = this.cachedResponses[this.cachedGameState.question_id] || {};
@@ -2050,47 +2451,7 @@ class RealtimeSyncService {
   }
 
   public calculateLatencyStats(): LatencyStats {
-    const validPoints = this.latencyHistory.filter(p => p.latencyMs !== null && p.status === 'ONLINE');
-    const totalSamples = this.latencyHistory.length;
-
-    if (validPoints.length === 0) {
-      return {
-        currentMs: this.currentPingInfo.latencyMs,
-        avgMs: 0,
-        minMs: 0,
-        maxMs: 0,
-        jitterMs: 0,
-        stabilityScore: 0,
-        samplesCount: totalSamples
-      };
-    }
-
-    const latencies = validPoints.map(p => p.latencyMs as number);
-    const sum = latencies.reduce((a, b) => a + b, 0);
-    const avgMs = Math.round(sum / latencies.length);
-    const minMs = Math.min(...latencies);
-    const maxMs = Math.max(...latencies);
-
-    // Calculate jitter (mean absolute difference between consecutive points)
-    let jitterSum = 0;
-    for (let i = 1; i < latencies.length; i++) {
-      jitterSum += Math.abs(latencies[i] - latencies[i - 1]);
-    }
-    const jitterMs = latencies.length > 1 ? Math.round(jitterSum / (latencies.length - 1)) : 0;
-
-    // Stability score: percentage of successful samples with latency < 500ms
-    const healthySamples = validPoints.filter(p => (p.latencyMs as number) < 500).length;
-    const stabilityScore = totalSamples > 0 ? Math.round((healthySamples / totalSamples) * 1000) / 10 : 100;
-
-    return {
-      currentMs: this.currentPingInfo.latencyMs,
-      avgMs,
-      minMs,
-      maxMs,
-      jitterMs,
-      stabilityScore,
-      samplesCount: totalSamples
-    };
+    return calculateLatencyStatsFromHistory(this.latencyHistory, this.currentPingInfo.latencyMs);
   }
 
   public subscribeToLatencyHistory(callback: (history: LatencyHistoryPoint[], stats: LatencyStats) => void): () => void {
@@ -2110,7 +2471,7 @@ class RealtimeSyncService {
   }
 
   public async measurePing(): Promise<PingInfo> {
-    if (!this.getIsFirebaseConnected() || !this.db) {
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
       this.currentPingInfo = {
         latencyMs: null,
         quality: 'offline',
@@ -2123,20 +2484,28 @@ class RealtimeSyncService {
 
     const startTime = performance.now();
     try {
-      const timeoutPromise = new Promise<never>((_, reject) => {
-        setTimeout(() => reject(new Error('Ping timeout')), 4000);
-      });
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = setTimeout(() => {
+        try { controller?.abort(); } catch {}
+      }, 4000);
 
-      const pingFetch = (async () => {
-        if (!this.db) throw new Error('No DB');
-        try {
-          return await getDocFromServer(doc(this.db, 'game_state', 'current'));
-        } catch {
-          return await getDoc(doc(this.db, 'game_state', 'current'));
+      try {
+        if (typeof fetch === 'function') {
+          const resp = await fetch(`/api/health?t=${Date.now()}`, {
+            method: 'GET',
+            cache: 'no-store',
+            signal: controller?.signal,
+          });
+          if (!resp.ok) {
+            throw new Error(`Health ping HTTP ${resp.status}`);
+          }
+        } else if (this.db) {
+          await getDoc(doc(this.db, 'game_state', 'current'));
         }
-      })();
+      } finally {
+        clearTimeout(timer);
+      }
 
-      await Promise.race([pingFetch, timeoutPromise]);
       const rtt = Math.round(performance.now() - startTime);
 
       let quality: PingQuality = 'excellent';
@@ -2158,7 +2527,7 @@ class RealtimeSyncService {
       this.recordLatencyPoint(rtt, quality);
       this.notifyPingListeners();
       return this.currentPingInfo;
-    } catch (err) {
+    } catch {
       this.currentPingInfo = {
         latencyMs: null,
         quality: 'offline',
@@ -2172,15 +2541,19 @@ class RealtimeSyncService {
 
   // --- Operations / Mutations ---
 
-  private removeUndefined<T>(obj: T): T {
-    if (obj === null || typeof obj !== 'object') return obj;
-    if (Array.isArray(obj)) return obj.map(item => this.removeUndefined(item)) as unknown as T;
+  private removeUndefined<T>(obj: T, seen = new WeakSet<object>(), depth = 0): T {
+    if (obj === null || typeof obj !== 'object' || depth > 32) return obj;
+    if (seen.has(obj as object)) return obj;
+    if (typeof obj === 'object') {
+      seen.add(obj as object);
+    }
+    if (Array.isArray(obj)) return obj.map(item => this.removeUndefined(item, seen, depth + 1)) as unknown as T;
     const clean: any = {};
     for (const key in obj) {
       if (Object.prototype.hasOwnProperty.call(obj, key)) {
         const val = (obj as any)[key];
         if (val !== undefined) {
-          clean[key] = this.removeUndefined(val);
+          clean[key] = this.removeUndefined(val, seen, depth + 1);
         }
       }
     }
@@ -2297,8 +2670,9 @@ class RealtimeSyncService {
     }
   }
 
-  public updateGameState(newState: Partial<GameState>): Promise<void> {
+  public updateGameState(newState: Partial<GameState>, meta?: AdminSyncActionMeta): Promise<void> {
     const prev = this.cachedGameState;
+    const resolvedMeta = this.inferAdminActionMeta(newState, meta);
     const updated: GameState = { ...prev, ...newState, last_updated: Date.now() };
 
     // Detect and record audit logs for major state changes
@@ -2368,9 +2742,10 @@ class RealtimeSyncService {
       this.triggerQuestionSyncPulse(340);
     }
 
+    const nowTs = Date.now();
     this.applyIncrementalGameStateUpdate({
       ...newState,
-      last_updated: Date.now()
+      last_updated: nowTs
     }, {
       notifyListeners: true,
       persistLocal: true,
@@ -2378,8 +2753,20 @@ class RealtimeSyncService {
       syncPulse: true,
       source: 'local'
     });
+
+    this.pendingGameStateDelta = {
+      ...this.pendingGameStateDelta,
+      ...newState,
+      last_updated: nowTs,
+    };
     
     if (this.db && this.isFirebaseConnected) {
+      if (this.adminSyncResetTimer) {
+        clearTimeout(this.adminSyncResetTimer);
+        this.adminSyncResetTimer = null;
+      }
+      this.pendingAdminActionMeta = resolvedMeta;
+
       if (!this.gameStateUpdatePromise) {
         this.gameStateUpdatePromise = new Promise<void>((resolve) => {
           this.gameStateUpdateResolve = resolve;
@@ -2391,21 +2778,99 @@ class RealtimeSyncService {
       }
 
       const p = this.gameStateUpdatePromise;
+
+      this.updateAdminSyncStatus({
+        phase: 'QUEUED',
+        actionKey: resolvedMeta.actionKey,
+        actionLabel: resolvedMeta.actionLabel,
+        pendingCount: this.activeFirestoreWrites + 1,
+        startedAt: nowTs,
+        errorMessage: null,
+        isFirestoreConnected: true,
+      });
       
       this.updateGameStateTimeout = setTimeout(async () => {
+        const batchMeta = this.pendingAdminActionMeta || resolvedMeta;
+        this.pendingAdminActionMeta = null;
+        const resolve = this.gameStateUpdateResolve;
+        this.gameStateUpdatePromise = null;
+        this.gameStateUpdateResolve = null;
+        this.updateGameStateTimeout = null;
+
+        const deltaPayload = this.removeUndefined(this.pendingGameStateDelta);
+        this.pendingGameStateDelta = {};
+
+        if (Object.keys(deltaPayload).length === 0) {
+          if (resolve) resolve();
+          return;
+        }
+
+        this.activeFirestoreWrites += 1;
+        const writeStartedAt = Date.now();
+        this.updateAdminSyncStatus({
+          phase: 'SYNCING',
+          actionKey: batchMeta.actionKey,
+          actionLabel: batchMeta.actionLabel,
+          pendingCount: this.activeFirestoreWrites + (this.updateGameStateTimeout ? 1 : 0),
+          startedAt: writeStartedAt,
+          errorMessage: null,
+          isFirestoreConnected: true,
+        });
+
         try {
-          const cleaned = this.removeUndefined(this.cachedGameState);
-          await setDoc(doc(this.db!, 'game_state', 'current'), cleaned);
-        } catch (err) {
-          console.error('Failed to set game_state in Firestore:', err);
+          try {
+            await updateDoc(doc(this.db!, 'game_state', 'current'), deltaPayload as any);
+          } catch (err: any) {
+            if (err?.code === 'not-found' || /no document to update/i.test(String(err?.message || ''))) {
+              const cleanedFull = this.removeUndefined(this.cachedGameState);
+              await setDoc(doc(this.db!, 'game_state', 'current'), cleanedFull);
+            } else {
+              throw err;
+            }
+          }
+
+          const completedAt = Date.now();
+          const latencyMs = Math.max(1, completedAt - writeStartedAt);
+          this.activeFirestoreWrites = Math.max(0, this.activeFirestoreWrites - 1);
+          const hasPendingFollowup = Boolean(this.updateGameStateTimeout) || this.activeFirestoreWrites > 0;
+
+          if (!hasPendingFollowup) {
+            this.updateAdminSyncStatus({
+              phase: 'SYNCED',
+              actionKey: batchMeta.actionKey,
+              actionLabel: batchMeta.actionLabel,
+              pendingCount: 0,
+              startedAt: writeStartedAt,
+              lastSyncedAt: completedAt,
+              lastLatencyMs: latencyMs,
+              errorMessage: null,
+              isFirestoreConnected: true,
+            });
+            this.scheduleAdminSyncIdleReset(3500);
+          } else {
+            this.updateAdminSyncStatus({
+              phase: this.activeFirestoreWrites > 0 ? 'SYNCING' : 'QUEUED',
+              pendingCount: this.activeFirestoreWrites + (this.updateGameStateTimeout ? 1 : 0),
+              lastSyncedAt: completedAt,
+              lastLatencyMs: latencyMs,
+              isFirestoreConnected: true,
+            });
+          }
+        } catch (err: any) {
+          console.error('Failed to update game_state in Firestore:', err);
+          this.activeFirestoreWrites = Math.max(0, this.activeFirestoreWrites - 1);
+          this.updateAdminSyncStatus({
+            phase: 'ERROR',
+            actionKey: batchMeta.actionKey,
+            actionLabel: batchMeta.actionLabel,
+            pendingCount: this.activeFirestoreWrites + (this.updateGameStateTimeout ? 1 : 0),
+            errorMessage: err?.message || 'Lỗi đồng bộ Firestore',
+            isFirestoreConnected: this.getIsFirebaseConnected(),
+          });
         } finally {
-          const resolve = this.gameStateUpdateResolve;
-          this.gameStateUpdatePromise = null;
-          this.gameStateUpdateResolve = null;
-          this.updateGameStateTimeout = null;
           if (resolve) resolve();
         }
-      }, 300); // 300ms debounce
+      }, 280); // 280ms debounce with delta writes
       
       return p;
     }
@@ -2413,33 +2878,50 @@ class RealtimeSyncService {
     return Promise.resolve();
   }
 
-  // Danh sách từ cấm cơ bản
-  private readonly FORBIDDEN_WORDS = [
-    'đụ', 'đù', 'cặc', 'lồn', 'buồi', 'đĩ', 'chó', 'điếm', 'phò', 'ngu',
-    'fuck', 'shit', 'bitch', 'asshole', 'cút', 'địt', 'đéo', 'vcl', 'đm'
-  ];
-
-  private checkAndFilterSpam(text: string): { isSpam: boolean, filteredText: string } {
-    if (!text) return { isSpam: false, filteredText: text };
-    let filteredText = text;
-    let isSpam = false;
-    
-    // 1. Lọc từ cấm
-    this.FORBIDDEN_WORDS.forEach(word => {
-      const regex = new RegExp(word, 'gi');
-      if (regex.test(filteredText)) {
-        isSpam = true;
-        filteredText = filteredText.replace(regex, '***');
-      }
+  private notifyLeaderboardSummaryListeners() {
+    this.leaderboardSummaryListeners.forEach((listener) => {
+      try {
+        listener(this.cachedLeaderboardSummary);
+      } catch {}
     });
+  }
 
-    // 2. Lọc spam ký tự lặp lại (ví dụ: aaaaa, 11111) hoặc quá dài vô nghĩa
-    if (/(.)\1{4,}/.test(text)) {
-      isSpam = true;
-      filteredText = '*** SPAM ***';
+  public getLeaderboardSummary(): LeaderboardSummaryDoc | null {
+    return this.cachedLeaderboardSummary;
+  }
+
+  public subscribeToLeaderboardSummary(callback: (summary: LeaderboardSummaryDoc | null) => void): () => void {
+    this.leaderboardSummaryListeners.add(callback);
+    callback(this.cachedLeaderboardSummary);
+    return () => {
+      this.leaderboardSummaryListeners.delete(callback);
+    };
+  }
+
+  public async publishLeaderboardSummary(summary: Omit<LeaderboardSummaryDoc, 'updatedAt'> & { updatedAt?: number }): Promise<void> {
+    const normalized: LeaderboardSummaryDoc = {
+      ...summary,
+      entries: Array.isArray(summary.entries) ? summary.entries.slice(0, 150) : [],
+      teamScores: Array.isArray(summary.teamScores) ? summary.teamScores.slice(0, 20) : [],
+      updatedAt: summary.updatedAt ?? Date.now(),
+    };
+    this.cachedLeaderboardSummary = normalized;
+    this.notifyLeaderboardSummaryListeners();
+    if (!this.db || !this.isFirebaseConnected) return;
+    try {
+      await setDoc(
+        doc(this.db, 'leaderboard_summary', 'current'),
+        this.removeUndefined(normalized)
+      );
+    } catch (err) {
+      if (!isPermissionDeniedError(err)) {
+        console.warn('Failed to publish leaderboard_summary:', err);
+      }
     }
+  }
 
-    return { isSpam, filteredText };
+  private checkAndFilterSpam(text: string): { isSpam: boolean; filteredText: string } {
+    return checkAndFilterSpamText(text);
   }
 
   public async submitResponse(questionId: string, uid: string, response: UserResponse): Promise<void> {
@@ -2477,7 +2959,7 @@ class RealtimeSyncService {
     const isNetworkOffline = typeof navigator !== 'undefined' && !navigator.onLine;
     const isDisconnected = !this.db || !this.getIsFirebaseConnected() || isNetworkOffline;
 
-    const backupAndQueueLocally = () => {
+    const backupAndQueueLocally = (autoQueued: boolean) => {
       this.cachedResponses = {
         ...this.cachedResponses,
         [questionId]: {
@@ -2503,6 +2985,7 @@ class RealtimeSyncService {
         uid,
         payload: { ...processedResponse, isOfflineSync: true },
         savedAt: respSavedAt,
+        autoQueued,
       });
       enqueueResponseForBackgroundSync({
         id: respId,
@@ -2517,14 +3000,18 @@ class RealtimeSyncService {
     };
 
     if (isDisconnected) {
-      if (!offlineStorageEnabled) {
-        throw new Error('OFFLINE_MODE_DISABLED');
+      const decision = resolveAutoQueueDecision({
+        isOfflineModeEnabled: offlineStorageEnabled,
+        isNetworkConnected: false,
+      });
+      if (decision === 'QUEUE_LOCALLY') {
+        backupAndQueueLocally(!offlineStorageEnabled);
+        return;
       }
-      backupAndQueueLocally();
-      return;
+      throw new Error('OFFLINE_MODE_DISABLED');
     }
 
-    // Optimistically update in-memory UI & local backup snapshot if Offline Mode is ON
+    // Optimistically update in-memory UI & local backup snapshot
     const isNewResponse = !this.cachedResponses[questionId]?.[uid];
     this.cachedResponses = {
       ...this.cachedResponses,
@@ -2570,10 +3057,16 @@ class RealtimeSyncService {
       if (err?.code === 'permission-denied' || /insufficient permissions/i.test(String(err?.message || ''))) {
         handleFirestoreError(err, OperationType.WRITE, docPath);
       }
+      const isTransient = isOfflineOrTransientNetworkError(err) || (typeof navigator !== 'undefined' && !navigator.onLine);
       this.setFirebaseConnected(false);
-      if (offlineStorageEnabled) {
-        backupAndQueueLocally();
-        console.warn('Network interrupted during submit — saved locally for sync:', err?.message || err);
+      const decision = resolveAutoQueueDecision({
+        isOfflineModeEnabled: offlineStorageEnabled,
+        isNetworkConnected: !isTransient,
+        isTransientFailure: isTransient,
+      });
+      if (decision === 'QUEUE_LOCALLY') {
+        backupAndQueueLocally(!offlineStorageEnabled);
+        console.warn('Network interrupted during submit — auto-queued locally for sync:', err?.message || err);
         return;
       }
       delete this.cachedResponses[questionId][uid];
@@ -2587,7 +3080,7 @@ class RealtimeSyncService {
     const offlineStorageEnabled = getOfflineModeEnabled();
     const isDisconnected = !this.db || !this.getIsFirebaseConnected() || (typeof navigator !== 'undefined' && !navigator.onLine);
 
-    const queueProfileLocally = () => {
+    const queueProfileLocally = (autoQueued: boolean) => {
       recordLocalQuizProgress({
         uid: userInfo.uid,
         timestamp: Date.now(),
@@ -2600,6 +3093,7 @@ class RealtimeSyncService {
         uid: userInfo.uid,
         payload: userInfo,
         savedAt: profileSavedAt,
+        autoQueued,
       });
       enqueueResponseForBackgroundSync({
         id: profileId,
@@ -2617,8 +3111,12 @@ class RealtimeSyncService {
     }
 
     if (isDisconnected) {
-      if (offlineStorageEnabled) {
-        queueProfileLocally();
+      const decision = resolveAutoQueueDecision({
+        isOfflineModeEnabled: offlineStorageEnabled,
+        isNetworkConnected: false,
+      });
+      if (decision === 'QUEUE_LOCALLY') {
+        queueProfileLocally(!offlineStorageEnabled);
         return;
       }
       throw new Error('OFFLINE_MODE_DISABLED');
@@ -2634,10 +3132,16 @@ class RealtimeSyncService {
       if (err?.code === 'permission-denied' || /insufficient permissions/i.test(String(err?.message || ''))) {
         handleFirestoreError(err, OperationType.WRITE, docPath);
       }
+      const isTransient = isOfflineOrTransientNetworkError(err) || (typeof navigator !== 'undefined' && !navigator.onLine);
       this.setFirebaseConnected(false);
-      if (offlineStorageEnabled) {
-        queueProfileLocally();
-        console.warn('Failed to update user profile in Firestore (saved locally for sync):', err);
+      const decision = resolveAutoQueueDecision({
+        isOfflineModeEnabled: offlineStorageEnabled,
+        isNetworkConnected: !isTransient,
+        isTransientFailure: isTransient,
+      });
+      if (decision === 'QUEUE_LOCALLY') {
+        queueProfileLocally(!offlineStorageEnabled);
+        console.warn('Failed to update user profile in Firestore (auto-queued locally):', err);
         return;
       }
       throw err;
@@ -2693,171 +3197,18 @@ class RealtimeSyncService {
   }
 
   public generateSeedScanEvents(count: number = 42): QrScanEvent[] {
-    const now = Date.now();
-    const today = new Date(now);
-    const currentHour = today.getHours();
-    const events: QrScanEvent[] = [];
-
-    // Distribution profile over today's hours: morning warm-up, pre-game peak, active rounds
-    const weights = [
-      0, 0, 0, 0, 0, 0, 1, 2, // 00:00 - 07:00 (minimal)
-      5, 12, 18, 14, 8, 6, // 08:00 - 13:00 (peak morning/noon arrival)
-      10, 16, 20, 24, 18, 12, // 14:00 - 19:00 (evening main tournament peak)
-      8, 4, 2, 1 // 20:00 - 23:00
-    ];
-
-    const sources = ['mobile_qr', 'mobile_qr', 'audience_link', 'mobile_qr', 'admin_test'];
-    const devices = ['iOS Safari', 'Android Chrome', 'Mobile Web', 'iOS Chrome'];
-
-    let eventIdx = 0;
-    const maxHour = Math.min(23, Math.max(8, currentHour));
-
-    // Allocate counts across hours proportionally
-    for (let h = 0; h <= maxHour; h++) {
-      const weight = weights[h] || 1;
-      const hourScans = Math.max(0, Math.round((weight / 150) * count));
-      
-      for (let s = 0; s < hourScans; s++) {
-        if (eventIdx >= count) break;
-        const minute = getSecureRandomInt(0, 57);
-        const sec = getSecureRandomInt(0, 57);
-        const eventDate = new Date(today.getFullYear(), today.getMonth(), today.getDate(), h, minute, sec);
-        const timestamp = eventDate.getTime();
-        if (timestamp > now) continue;
-
-        const hoursStr = `${String(h).padStart(2, '0')}:00`;
-        const dayStr = `${String(today.getDate()).padStart(2, '0')}/${String(today.getMonth() + 1).padStart(2, '0')}`;
-        
-        events.push({
-          id: `seed_scan_${h}_${s}_${eventIdx}`,
-          timestamp,
-          timestamp_iso: eventDate.toISOString(),
-          hour_key: `${dayStr} ${hoursStr}`,
-          hour_number: h,
-          day_str: dayStr,
-          source: sources[eventIdx % sources.length],
-          device_type: devices[eventIdx % devices.length],
-          round_context: h >= 14 ? 'Vòng 2: Vượt Chướng Ngại Vật' : 'Vòng 1: Khởi Động Trực Tiếp'
-        });
-        eventIdx++;
-      }
-    }
-
-    // Ensure we sort chronologically
-    events.sort((a, b) => a.timestamp - b.timestamp);
-    return events;
+    return generateSeedScanEventsData(count);
   }
 
   public computeHourlyScanData(
     eventsList: QrScanEvent[] = this.cachedScanEvents,
     timeRange: 'today' | 'last12h' | 'all' = 'today'
   ): { hourlyData: HourlyScanDataPoint[]; metrics: QrScanTrendMetrics } {
-    const now = Date.now();
-    const today = new Date(now);
-    const currentHour = today.getHours();
-    
-    // Ensure we have data points for all 24 hours of today
-    let effectiveEvents = eventsList;
-    if (effectiveEvents.length === 0 && Number(this.cachedGameState.qr_scan_count) > 0) {
-      effectiveEvents = this.generateSeedScanEvents(Number(this.cachedGameState.qr_scan_count) || 35);
-    }
-
-    const hourlyMap: Record<number, { count: number; sources: Record<string, number> }> = {};
-    for (let h = 0; h < 24; h++) {
-      hourlyMap[h] = { count: 0, sources: {} };
-    }
-
-    effectiveEvents.forEach(evt => {
-      const evtDate = new Date(evt.timestamp);
-      // If filtering today, check date match
-      if (timeRange === 'today') {
-        if (
-          evtDate.getDate() === today.getDate() &&
-          evtDate.getMonth() === today.getMonth() &&
-          evtDate.getFullYear() === today.getFullYear()
-        ) {
-          const h = evtDate.getHours();
-          if (hourlyMap[h]) {
-            hourlyMap[h].count += 1;
-            const src = evt.source || 'mobile_qr';
-            hourlyMap[h].sources[src] = (hourlyMap[h].sources[src] || 0) + 1;
-          }
-        }
-      } else {
-        const h = evtDate.getHours();
-        if (hourlyMap[h]) {
-          hourlyMap[h].count += 1;
-          const src = evt.source || 'mobile_qr';
-          hourlyMap[h].sources[src] = (hourlyMap[h].sources[src] || 0) + 1;
-        }
-      }
-    });
-
-    let peakCount = 0;
-    let peakHourNum = currentHour;
-    Object.entries(hourlyMap).forEach(([hStr, data]) => {
-      if (data.count > peakCount) {
-        peakCount = data.count;
-        peakHourNum = Number(hStr);
-      }
-    });
-
-    let cumulative = 0;
-    const hourlyData: HourlyScanDataPoint[] = [];
-
-    // Filter hours depending on range
-    let startHour = 0;
-    let endHour = 23;
-    if (timeRange === 'last12h') {
-      startHour = Math.max(0, currentHour - 11);
-      endHour = Math.min(23, currentHour + 1);
-    }
-
-    for (let h = startHour; h <= endHour; h++) {
-      const entry = hourlyMap[h] || { count: 0, sources: {} };
-      cumulative += entry.count;
-      const hourStr = `${String(h).padStart(2, '0')}:00`;
-      
-      hourlyData.push({
-        hour: hourStr,
-        displayLabel: `${hourStr}${h === currentHour ? ' (Hiện tại)' : ''}`,
-        hourNumber: h,
-        scans: entry.count,
-        cumulativeScans: cumulative,
-        isCurrentHour: h === currentHour,
-        peakRatio: peakCount > 0 ? Math.round((entry.count / peakCount) * 100) : 0,
-        sources: entry.sources
-      });
-    }
-
-    const totalScans = Math.max(
-      effectiveEvents.length,
-      hourlyData.reduce((acc, curr) => acc + curr.scans, 0),
-      Number(this.cachedGameState.qr_scan_count) || 0
+    return computeHourlyScanDataFromEvents(
+      eventsList,
+      Number(this.cachedGameState.qr_scan_count) || 0,
+      timeRange
     );
-
-    const activeHours = hourlyData.filter(d => d.scans > 0);
-    const avgPerHour = activeHours.length > 0 ? Math.round(totalScans / activeHours.length) : 0;
-    const currentHourScans = hourlyMap[currentHour]?.count || 0;
-    const prevHourScans = currentHour > 0 ? (hourlyMap[currentHour - 1]?.count || 0) : 0;
-    
-    let velocityTrend: 'UP' | 'DOWN' | 'STABLE' = 'STABLE';
-    if (currentHourScans > prevHourScans) velocityTrend = 'UP';
-    else if (currentHourScans < prevHourScans) velocityTrend = 'DOWN';
-
-    const peakHourFormatted = `${String(peakHourNum).padStart(2, '0')}:00 - ${String((peakHourNum + 1) % 24).padStart(2, '0')}:00`;
-
-    const metrics: QrScanTrendMetrics = {
-      totalScans,
-      peakHour: peakHourFormatted,
-      peakCount,
-      avgPerHour,
-      currentHourScans,
-      activeHoursCount: activeHours.length,
-      velocityTrend
-    };
-
-    return { hourlyData, metrics };
   }
 
   public async recordQrScan(source: string = 'qr', deviceType?: string): Promise<void> {
@@ -3079,6 +3430,23 @@ class RealtimeSyncService {
     if (this.broadcastChannel) this.broadcastChannel.postMessage({ type: 'RESPONSES_CLEARED', payload: { questionId } });
     
     if (this.db && this.isFirebaseConnected) {
+      if (this.adminSyncResetTimer) {
+        clearTimeout(this.adminSyncResetTimer);
+        this.adminSyncResetTimer = null;
+      }
+      const actionLabel = questionId ? `Xóa phản hồi ${questionId}` : 'Xóa toàn bộ phản hồi';
+      this.activeFirestoreWrites += 1;
+      const writeStartedAt = Date.now();
+      this.updateAdminSyncStatus({
+        phase: 'SYNCING',
+        actionKey: 'CLEAR_RESPONSES',
+        actionLabel,
+        pendingCount: this.activeFirestoreWrites + (this.updateGameStateTimeout ? 1 : 0),
+        startedAt: writeStartedAt,
+        errorMessage: null,
+        isFirestoreConnected: true,
+      });
+
       try {
         const targetQuery = questionId
           ? query(collection(this.db, 'responses'), where('questionId', '==', questionId))
@@ -3091,77 +3459,46 @@ class RealtimeSyncService {
           chunk.forEach(docSnap => batch.delete(docSnap.ref));
           await batch.commit();
         }
-      } catch (err) { console.error('Failed to clear responses in Firestore:', err); }
+        const completedAt = Date.now();
+        const latencyMs = Math.max(1, completedAt - writeStartedAt);
+        this.activeFirestoreWrites = Math.max(0, this.activeFirestoreWrites - 1);
+        const hasPendingFollowup = Boolean(this.updateGameStateTimeout) || this.activeFirestoreWrites > 0;
+        if (!hasPendingFollowup) {
+          this.updateAdminSyncStatus({
+            phase: 'SYNCED',
+            actionKey: 'CLEAR_RESPONSES',
+            actionLabel,
+            pendingCount: 0,
+            startedAt: writeStartedAt,
+            lastSyncedAt: completedAt,
+            lastLatencyMs: latencyMs,
+            errorMessage: null,
+            isFirestoreConnected: true,
+          });
+          this.scheduleAdminSyncIdleReset(3500);
+        }
+      } catch (err: any) {
+        console.error('Failed to clear responses in Firestore:', err);
+        this.activeFirestoreWrites = Math.max(0, this.activeFirestoreWrites - 1);
+        this.updateAdminSyncStatus({
+          phase: 'ERROR',
+          actionKey: 'CLEAR_RESPONSES',
+          actionLabel,
+          pendingCount: this.activeFirestoreWrites + (this.updateGameStateTimeout ? 1 : 0),
+          errorMessage: err?.message || 'Lỗi xóa phản hồi trên Firestore',
+          isFirestoreConnected: this.getIsFirebaseConnected(),
+        });
+      }
     }
   }
 
   // --- Emergency Poll Workflow & History Archiving ---
   public computePollHistoryItem(poll: EmergencyPoll): EmergencyPollHistoryItem {
-    const responses = this.getEmergencyPollResponses(poll.id);
-    const votesList = Object.values(responses);
-    const totalVotes = votesList.length;
-
-    const counts: Record<string, number> = {};
-    const percentages: Record<string, number> = {};
-    
-    Object.keys(poll.options || {}).forEach(optKey => {
-      counts[optKey] = 0;
-      percentages[optKey] = 0;
-    });
-
-    votesList.forEach(v => {
-      if (v.choice && counts[v.choice] !== undefined) {
-        counts[v.choice] = (counts[v.choice] || 0) + 1;
-      }
-    });
-
-    let highestCount = -1;
-    let dominantChoice = 'NONE';
-    let isTie = false;
-
-    Object.entries(counts).forEach(([key, count]) => {
-      percentages[key] = totalVotes > 0 ? Math.round((count / totalVotes) * 100) : 0;
-      if (count > highestCount) {
-        highestCount = count;
-        dominantChoice = key;
-        isTie = false;
-      } else if (count === highestCount && count > 0) {
-        isTie = true;
-      }
-    });
-
-    if (isTie) {
-      dominantChoice = 'EQUAL';
-    }
-
-    const countA = counts['A'] || 0;
-    const countB = counts['B'] || 0;
-    const percentA = percentages['A'] || 0;
-    const percentB = percentages['B'] || 0;
-
-    return {
-      id: poll.id,
-      question: poll.question,
-      type: poll.type,
-      options: poll.options,
-      time_limit: poll.time_limit,
-      source_type: poll.source_type,
-      source_name: poll.source_name,
-      context_note: poll.context_note,
-      correct_option: poll.correct_option,
-      created_at: poll.created_at,
-      completed_at: Date.now(),
-      totalVotes,
-      countA,
-      countB,
-      percentA,
-      percentB,
-      counts,
-      percentages,
-      dominantChoice,
-      round_context: this.cachedGameState.round_name || 'Khảo sát trực tiếp',
-      responses
-    };
+    return computePollHistoryItemData(
+      poll,
+      this.getEmergencyPollResponses(poll.id),
+      this.cachedGameState.round_name || 'Khảo sát trực tiếp'
+    );
   }
 
   public async launchEmergencyPoll(pollData: {
@@ -3306,33 +3643,7 @@ class RealtimeSyncService {
     allResponses: Record<string, Record<string, UserResponse>>,
     gameState: GameState
   ): Record<string, { total: number; count: number; average: number }> {
-    const teamScores: Record<string, { total: number; count: number; average: number }> = {};
-    if (!gameState.teams || gameState.teams.length === 0) return teamScores;
-    
-    // Initialize teams
-    gameState.teams.forEach(team => {
-      teamScores[team.id] = { total: 0, count: 0, average: 0 };
-    });
-
-    const leaderboard = calculateLeaderboard(allResponses, undefined, gameState);
-
-    leaderboard.forEach(player => {
-       const teamId = player.teamId;
-       if (teamId && teamScores[teamId]) {
-         teamScores[teamId].total += player.totalScore;
-         teamScores[teamId].count += 1;
-       }
-    });
-
-    // Calculate averages
-    Object.keys(teamScores).forEach(teamId => {
-       const ts = teamScores[teamId];
-       if (ts.count > 0) {
-         ts.average = Math.round(ts.total / ts.count);
-       }
-    });
-
-    return teamScores;
+    return calculateTeamScoresFromData(allResponses, gameState);
   }
 
   public getAllResponses(): Record<string, Record<string, UserResponse>> {
@@ -3585,7 +3896,7 @@ class RealtimeSyncService {
     const offlineStorageEnabled = getOfflineModeEnabled();
     const isDisconnected = !this.db || !this.getIsFirebaseConnected() || (typeof navigator !== 'undefined' && !navigator.onLine);
 
-    const queuePredictionLocally = () => {
+    const queuePredictionLocally = (autoQueued: boolean) => {
       this.saveLocalPredictions();
       const predId = `pred_${questionId}_${uid}_${Date.now()}`;
       const predSavedAt = Date.now();
@@ -3596,6 +3907,7 @@ class RealtimeSyncService {
         uid,
         payload: prediction,
         savedAt: predSavedAt,
+        autoQueued,
       });
       enqueueResponseForBackgroundSync({
         id: predId,
@@ -3606,11 +3918,7 @@ class RealtimeSyncService {
     };
 
     if (isDisconnected) {
-      if (offlineStorageEnabled) {
-        queuePredictionLocally();
-      } else {
-        throw new Error('OFFLINE_MODE_DISABLED');
-      }
+      queuePredictionLocally(!offlineStorageEnabled);
     } else {
       if (offlineStorageEnabled) this.saveLocalPredictions();
       try {
@@ -3621,11 +3929,12 @@ class RealtimeSyncService {
           error: err,
           offlineModeEnabled: offlineStorageEnabled,
         });
+        const isTransient = isOfflineOrTransientNetworkError(err) || (typeof navigator !== 'undefined' && !navigator.onLine);
         if (decision.markDisconnected) {
           this.setFirebaseConnected(false);
         }
-        if (decision.action === 'QUEUE_OFFLINE') {
-          queuePredictionLocally();
+        if (decision.action === 'QUEUE_OFFLINE' || isTransient) {
+          queuePredictionLocally(!offlineStorageEnabled);
         } else {
           throw err;
         }
@@ -3698,7 +4007,7 @@ class RealtimeSyncService {
     const offlineStorageEnabled = getOfflineModeEnabled();
     const isDisconnected = !this.db || !this.getIsFirebaseConnected() || (typeof navigator !== 'undefined' && !navigator.onLine);
 
-    const queueVoteLocally = () => {
+    const queueVoteLocally = (autoQueued: boolean) => {
       this.saveLocalChampionVotes();
       const voteId = `vote_${vote.uid}_${Date.now()}`;
       const voteSavedAt = Date.now();
@@ -3708,6 +4017,7 @@ class RealtimeSyncService {
         uid: vote.uid,
         payload: vote,
         savedAt: voteSavedAt,
+        autoQueued,
       });
       enqueueResponseForBackgroundSync({
         id: voteId,
@@ -3718,11 +4028,7 @@ class RealtimeSyncService {
     };
 
     if (isDisconnected) {
-      if (offlineStorageEnabled) {
-        queueVoteLocally();
-      } else {
-        throw new Error('OFFLINE_MODE_DISABLED');
-      }
+      queueVoteLocally(!offlineStorageEnabled);
     } else {
       if (offlineStorageEnabled) this.saveLocalChampionVotes();
       try {
@@ -3733,11 +4039,12 @@ class RealtimeSyncService {
           error: err,
           offlineModeEnabled: offlineStorageEnabled,
         });
+        const isTransient = isOfflineOrTransientNetworkError(err) || (typeof navigator !== 'undefined' && !navigator.onLine);
         if (decision.markDisconnected) {
           this.setFirebaseConnected(false);
         }
-        if (decision.action === 'QUEUE_OFFLINE') {
-          queueVoteLocally();
+        if (decision.action === 'QUEUE_OFFLINE' || isTransient) {
+          queueVoteLocally(!offlineStorageEnabled);
         } else {
           throw err;
         }

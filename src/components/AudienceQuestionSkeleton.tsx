@@ -14,7 +14,7 @@ interface AudienceQuestionSkeletonProps {
 
 const OPTION_KEYS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
-export const AudienceQuestionSkeleton: React.FC<AudienceQuestionSkeletonProps> = ({
+export const AudienceQuestionSkeleton: React.FC<AudienceQuestionSkeletonProps> = React.memo(({
   mode,
   roundType = 'MULTIPLE_CHOICE',
   options,
@@ -297,4 +297,4 @@ export const AudienceQuestionSkeleton: React.FC<AudienceQuestionSkeletonProps> =
       </div>
     </div>
   );
-};
+});

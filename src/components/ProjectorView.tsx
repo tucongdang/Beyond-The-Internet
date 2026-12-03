@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import confetti from '../utils/confetti';
 import { GameState, UserResponse, QR_PALETTES, QrPaletteId, SurvivalStats } from '../types';
+import type { UserScoreSummary } from '../utils/leaderboardUtils';
 import { normalizeVcnvAnswer } from '../utils/exportUtils';
 import { getProjectorTheme } from '../utils/themeUtils';
 import { AnnouncerOverlay } from './AnnouncerOverlay';
@@ -16,7 +17,17 @@ import { vibrateCopy, vibrateShare, vibrateTap, vibrateGrandCelebration } from '
 import { useAdaptiveFontSize } from '../hooks/useAdaptiveFontSize';
 import { useAdminSync } from '../hooks/useAdminSync';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
-import { Radio, Clock, Award, CheckCircle2, BarChart3, BarChart2, Users, Sparkles, Shield, LayoutGrid, Trophy, XCircle, Flame, Zap, BatteryCharging, Timer, QrCode, ListFilter, Heart, MessageSquare, Megaphone, Cloud, CloudUpload, Camera, Copy, Check, Share2, ZoomIn, ZoomOut, Maximize2, Minimize2, Scaling, RotateCcw, Eye, EyeOff, SlidersHorizontal, Pin, PinOff, X } from 'lucide-react';
+import { ProjectorBroadcastHeader } from './projector/ProjectorBroadcastHeader';
+import { ProjectorConnectionBadge } from './projector/ProjectorConnectionBadge';
+import { ProjectorQuestionStage } from './projector/ProjectorQuestionStage';
+import { ProjectorVcnvStage } from './projector/ProjectorVcnvStage';
+import { ProjectorRevealStage } from './projector/ProjectorRevealStage';
+import {
+  ProjectorOperatorToolbar,
+  ProjectorLayoutMode,
+  PROJECTOR_LAYOUT_MODE_META,
+} from './projector/ProjectorOperatorToolbar';
+import { Radio, Clock, Award, CheckCircle2, BarChart3, BarChart2, Users, Sparkles, Shield, LayoutGrid, Trophy, XCircle, Flame, Zap, BatteryCharging, Timer, QrCode, ListFilter, Heart, MessageSquare, Megaphone, Cloud, CloudUpload, Camera, Copy, Check, Share2, SlidersHorizontal } from 'lucide-react';
 
 const Leaderboard = lazyWithRetry(() => import('./Leaderboard').then(m => ({ default: m.Leaderboard })), 'Leaderboard');
 const LuckyDrawProjector = lazyWithRetry(() => import('./LuckyDrawProjector').then(m => ({ default: m.LuckyDrawProjector })), 'LuckyDrawProjector');
@@ -28,6 +39,7 @@ const ProjectorWordCloud = lazyWithRetry(() => import('./ProjectorWordCloud').th
 const ProjectorQAOverlay = lazyWithRetry(() => import('./ProjectorQAOverlay').then(m => ({ default: m.ProjectorQAOverlay })), 'ProjectorQAOverlay');
 const ProjectorResponseBarChart = lazyWithRetry(() => import('./ProjectorResponseBarChart').then(m => ({ default: m.ProjectorResponseBarChart })), 'ProjectorResponseBarChart');
 const ProjectorWaitingRoom = lazyWithRetry(() => import('./ProjectorWaitingRoom').then(m => ({ default: m.ProjectorWaitingRoom })), 'ProjectorWaitingRoom');
+const Top3Podium = lazyWithRetry(() => import('./projector/Top3Podium').then(m => ({ default: m.Top3Podium })), 'Top3Podium');
 
 interface ProjectorViewProps {
   gameState?: GameState;
@@ -36,6 +48,166 @@ interface ProjectorViewProps {
   activeCount?: number;
   isVirtual?: boolean;
 }
+
+interface ProjectorCountdownProps {
+  status: GameState['status'];
+  serverStartTime?: number;
+  timeLimit?: number;
+  isTimerPaused?: boolean;
+  pausedRemainingSeconds?: number;
+  isTTRound: boolean;
+  roundType?: GameState['round_type'];
+}
+
+function computeProjectorRemainingSeconds(
+  status: GameState['status'],
+  serverStartTime: number | undefined,
+  timeLimit: number,
+  isTimerPaused: boolean | undefined,
+  pausedRemainingSeconds: number | undefined
+): number {
+  if (status !== 'ACTIVE') return timeLimit;
+  if (isTimerPaused) {
+    return typeof pausedRemainingSeconds === 'number'
+      ? Math.max(0, pausedRemainingSeconds)
+      : timeLimit;
+  }
+  if (!serverStartTime) return timeLimit;
+  const now = syncService.getSynchronizedNow();
+  const elapsed = Math.floor((now - serverStartTime) / 1000);
+  return Math.max(0, timeLimit - elapsed);
+}
+
+function useProjectorCountdownSeconds(
+  status: GameState['status'],
+  serverStartTime: number | undefined,
+  timeLimit: number,
+  isTimerPaused: boolean | undefined,
+  pausedRemainingSeconds: number | undefined
+): number {
+  const [timeLeft, setTimeLeft] = useState<number>(() =>
+    computeProjectorRemainingSeconds(status, serverStartTime, timeLimit, isTimerPaused, pausedRemainingSeconds)
+  );
+
+  useEffect(() => {
+    if (status !== 'ACTIVE') {
+      setTimeLeft(timeLimit);
+      return;
+    }
+
+    const compute = () =>
+      computeProjectorRemainingSeconds(status, serverStartTime, timeLimit, isTimerPaused, pausedRemainingSeconds);
+
+    setTimeLeft(compute());
+    if (isTimerPaused) return;
+
+    const interval = setInterval(() => {
+      const next = compute();
+      setTimeLeft((prev) => (prev === next ? prev : next));
+    }, 200);
+
+    return () => clearInterval(interval);
+  }, [status, serverStartTime, timeLimit, isTimerPaused, pausedRemainingSeconds]);
+
+  return timeLeft;
+}
+
+const ProjectorStageTimerControls: React.FC<ProjectorCountdownProps> = React.memo(({
+  status,
+  serverStartTime,
+  timeLimit = 20,
+  isTimerPaused,
+  pausedRemainingSeconds,
+  isTTRound,
+  roundType
+}) => {
+  const timeLeft = useProjectorCountdownSeconds(
+    status,
+    serverStartTime,
+    timeLimit,
+    isTimerPaused,
+    pausedRemainingSeconds
+  );
+
+  if (status !== 'ACTIVE') return null;
+
+  const totalTimeLimit = timeLimit || 20;
+  const elapsedSec = Math.max(0, totalTimeLimit - timeLeft);
+  const ttPhase = elapsedSec < 10 ? 1 : elapsedSec < 20 ? 2 : 3;
+
+  return (
+    <div className="flex items-center gap-3">
+      {isTTRound && roundType === 'ELIMINATION_6' && (
+        <div className="hidden sm:flex items-center gap-2 px-3.5 py-1.5 rounded-[2px] fluent-box-nested border border-amber-500/30 text-xs font-mono">
+          <span className="text-white/50 uppercase">Giai đoạn:</span>
+          <span className="font-bold text-amber-300">
+            {ttPhase === 1 ? '1 (6 Phương Án)' : ttPhase === 2 ? '2 (Loại 2 còn 4)' : '3 (Loại tiếp còn 2)'}
+          </span>
+        </div>
+      )}
+
+      <div
+        className={`flex items-center gap-2.5 px-5 py-2 rounded-[3px] font-mono text-2xl lg:text-3xl font-black tabular-nums border transition-colors ${
+          timeLeft <= 3
+            ? 'bg-rose-950/80 border-rose-500 text-rose-300 ring-2 ring-rose-400/50'
+            : timeLeft <= 5
+            ? 'bg-amber-950/70 border-amber-500 text-amber-300 ring-1 ring-amber-400/40'
+            : isTTRound
+            ? 'bg-[#241148]/85 border-amber-500/40 text-amber-300'
+            : 'bg-[#241148]/80 border-[#3E1D74] text-[#F5EFF9]'
+        }`}
+      >
+        {isTTRound ? (
+          <Flame className={`w-6 h-6 ${timeLeft <= 5 ? 'text-rose-400 fill-current' : 'text-amber-400 fill-current'}`} />
+        ) : (
+          <Clock className="w-5 h-5 text-[#F7CAC9]" />
+        )}
+        <span>{timeLeft}s</span>
+      </div>
+    </div>
+  );
+});
+ProjectorStageTimerControls.displayName = 'ProjectorStageTimerControls';
+
+const ProjectorSpeedTrackBar: React.FC<Omit<ProjectorCountdownProps, 'roundType'>> = React.memo(({
+  status,
+  serverStartTime,
+  timeLimit = 20,
+  isTimerPaused,
+  pausedRemainingSeconds,
+  isTTRound
+}) => {
+  const timeLeft = useProjectorCountdownSeconds(
+    status,
+    serverStartTime,
+    timeLimit,
+    isTimerPaused,
+    pausedRemainingSeconds
+  );
+
+  if (!isTTRound || status !== 'ACTIVE') return null;
+
+  const totalTimeLimit = timeLimit || 20;
+
+  return (
+    <div className="w-full h-2.5 fluent-box-nested rounded-[2px] overflow-hidden p-0.5 border border-[#F7CAC9]/30 shadow-inner shrink-0">
+      <div
+        className={`h-full rounded-[2px] ${
+          timeLeft <= 3
+            ? 'bg-rose-600 shadow-lg shadow-rose-600/50'
+            : timeLeft <= 5
+            ? 'bg-rose-400 shadow-md shadow-rose-400/50'
+            : 'bg-[#F7CAC9] shadow-md shadow-[#F7CAC9]/40'
+        }`}
+        style={{
+          width: `${Math.max(0, Math.min(100, (timeLeft / totalTimeLimit) * 100))}%`,
+          transition: 'width 1s linear, background-color 0.3s ease'
+        }}
+      />
+    </div>
+  );
+});
+ProjectorSpeedTrackBar.displayName = 'ProjectorSpeedTrackBar';
 
 export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
   gameState: propGameState,
@@ -59,7 +231,26 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
   const allResponses = propAllResponses ?? stageSync.allResponses;
   const responses = propResponses ?? (allResponses[gameState.question_id] || stageSync.currentResponses);
   const activeCount = propActiveCount ?? stageSync.activeCount;
-  const [timeLeft, setTimeLeft] = useState<number>(gameState.time_limit);
+  const [isOnline, setIsOnline] = useState<boolean>(() => stageSync.isFirebaseConnected);
+  const [pingInfo, setPingInfo] = useState<any>(null);
+
+  useEffect(() => {
+    setIsOnline(stageSync.isFirebaseConnected);
+  }, [stageSync.isFirebaseConnected]);
+
+  useEffect(() => {
+    const unsubPing = syncService.subscribeToPing((info) => {
+      setPingInfo(info);
+    });
+    const unsubConn = syncService.subscribeToConnection((connected) => {
+      setIsOnline(connected);
+    });
+    return () => {
+      unsubPing();
+      unsubConn();
+    };
+  }, []);
+
   const [showHeatmap, setShowHeatmap] = useState<boolean>(true);
   const [showResponseList, setShowResponseList] = useState<boolean>(false);
   const [showWordCloud, setShowWordCloud] = useState<boolean>(false);
@@ -77,24 +268,31 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
     return opts.some(opt => String(opt || '').length > 40);
   }, [gameState?.options]);
 
-  // Projector Scaling & Viewport Engine State
+  // Projector Flexible Layout & Manual Scale Engine State
+  const viewportRootRef = useRef<HTMLDivElement | null>(null);
+
   const [localScale, setLocalScale] = useState<number>(() => {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('bti_projector_scale');
       if (saved) {
         const parsed = parseFloat(saved);
-        if (!isNaN(parsed) && parsed >= 0.7 && parsed <= 1.4) return parsed;
+        if (!isNaN(parsed) && parsed >= 0.7 && parsed <= 1.35) return parsed;
       }
     }
     return gameState.projector_scale || 1.0;
   });
 
-  const [autoFit, setAutoFit] = useState<boolean>(() => {
+  const [layoutMode, setLayoutMode] = useState<ProjectorLayoutMode>(() => {
     if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('bti_projector_autofit');
-      if (saved !== null) return saved === 'true';
+      try {
+        localStorage.removeItem('bti_projector_autofit');
+        const saved = localStorage.getItem('bti_projector_layout_mode');
+        if (saved === 'FLUID' || saved === 'WIDESCREEN' || saved === 'COMPACT') {
+          return saved;
+        }
+      } catch (_) {}
     }
-    return gameState.projector_autofit ?? true;
+    return gameState.projector_layout_mode || 'FLUID';
   });
 
   const [overscanMargin, setOverscanMargin] = useState<number>(() => {
@@ -115,22 +313,24 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
     return false;
   });
 
+  const computeAspectLabel = (w: number, h: number) => {
+    const ratio = w / (h || 1);
+    return Math.abs(ratio - 16 / 9) < 0.05
+      ? '16:9'
+      : Math.abs(ratio - 16 / 10) < 0.05
+      ? '16:10'
+      : Math.abs(ratio - 4 / 3) < 0.05
+      ? '4:3'
+      : Math.abs(ratio - 21 / 9) < 0.08
+      ? '21:9'
+      : ratio.toFixed(2) + ':1';
+  };
+
   const [viewportDim, setViewportDim] = useState<{ width: number; height: number; aspect: string }>(() => {
     if (typeof window !== 'undefined') {
       const w = window.innerWidth;
       const h = window.innerHeight;
-      const ratio = w / (h || 1);
-      const aspect =
-        Math.abs(ratio - 16 / 9) < 0.05
-          ? '16:9'
-          : Math.abs(ratio - 16 / 10) < 0.05
-          ? '16:10'
-          : Math.abs(ratio - 4 / 3) < 0.05
-          ? '4:3'
-          : Math.abs(ratio - 21 / 9) < 0.08
-          ? '21:9'
-          : ratio.toFixed(2) + ':1';
-      return { width: w, height: h, aspect };
+      return { width: w, height: h, aspect: computeAspectLabel(w, h) };
     }
     return { width: 1920, height: 1080, aspect: '16:9' };
   });
@@ -149,10 +349,14 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
   }, [gameState.projector_scale]);
 
   useEffect(() => {
-    if (typeof gameState.projector_autofit === 'boolean') {
-      setAutoFit(gameState.projector_autofit);
+    if (
+      gameState.projector_layout_mode === 'FLUID' ||
+      gameState.projector_layout_mode === 'WIDESCREEN' ||
+      gameState.projector_layout_mode === 'COMPACT'
+    ) {
+      setLayoutMode(gameState.projector_layout_mode);
     }
-  }, [gameState.projector_autofit]);
+  }, [gameState.projector_layout_mode]);
 
   useEffect(() => {
     if (typeof gameState.projector_safe_margin === 'number') {
@@ -160,57 +364,110 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
     }
   }, [gameState.projector_safe_margin]);
 
-  // Viewport resize and fullscreen change listeners
+  // Debounced ResizeObserver + fullscreen change listeners
   useEffect(() => {
-    const handleResize = () => {
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-      const ratio = w / (h || 1);
-      const aspect =
-        Math.abs(ratio - 16 / 9) < 0.05
-          ? '16:9'
-          : Math.abs(ratio - 16 / 10) < 0.05
-          ? '16:10'
-          : Math.abs(ratio - 4 / 3) < 0.05
-          ? '4:3'
-          : Math.abs(ratio - 21 / 9) < 0.08
-          ? '21:9'
-          : ratio.toFixed(2) + ':1';
-      setViewportDim({ width: w, height: h, aspect });
+    let resizeTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const updateDimensions = (w: number, h: number) => {
+      if (w <= 0 || h <= 0) return;
+      const roundedW = Math.round(w);
+      const roundedH = Math.round(h);
+      const aspect = computeAspectLabel(roundedW, roundedH);
+      setViewportDim(prev =>
+        prev.width === roundedW && prev.height === roundedH ? prev : { width: roundedW, height: roundedH, aspect }
+      );
+    };
+
+    const targetEl = viewportRootRef.current;
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined' && targetEl) {
+      observer = new ResizeObserver((entries) => {
+        const latest = entries[entries.length - 1];
+        if (!latest) return;
+        const { width, height } = latest.contentRect;
+        if (resizeTimer) clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => updateDimensions(width, height), 90);
+      });
+      observer.observe(targetEl);
+    }
+
+    const handleWindowResize = () => {
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        updateDimensions(window.innerWidth, window.innerHeight);
+      }, 90);
     };
 
     const handleFullscreenChange = () => {
       setIsFullscreen(Boolean(document.fullscreenElement));
     };
 
-    window.addEventListener('resize', handleResize);
+    if (!observer) {
+      window.addEventListener('resize', handleWindowResize, { passive: true });
+    }
     document.addEventListener('fullscreenchange', handleFullscreenChange);
     return () => {
-      window.removeEventListener('resize', handleResize);
+      if (observer) observer.disconnect();
+      window.removeEventListener('resize', handleWindowResize);
       document.removeEventListener('fullscreenchange', handleFullscreenChange);
+      if (resizeTimer) clearTimeout(resizeTimer);
       if (mouseTimerRef.current) clearTimeout(mouseTimerRef.current);
       if (scaleToastTimeoutRef.current) clearTimeout(scaleToastTimeoutRef.current);
     };
   }, []);
 
-  // Compute effective scale factor
-  // When Auto-Fit is ON: fitScale fills the viewport based on a 1920×1080 reference,
-  // then localScale acts as a *fine-tune multiplier* on top.
-  // When Auto-Fit is OFF: localScale is the sole driver.
-  const effectiveScale = useMemo(() => {
-    if (autoFit && typeof window !== 'undefined') {
-      const scaleX = viewportDim.width / 1920;
-      const scaleY = viewportDim.height / 1080;
-      // Use the *larger* axis so content always fills or slightly overflows the viewport,
-      // rather than letterboxing with empty bands.
-      const fitScale = Math.max(scaleX, scaleY);
-      // localScale offsets from the neutral 1.0 baseline, so only the delta matters
-      const userOffset = localScale - 1.0; // e.g. +0.05 when user picks 105%
-      const combined = fitScale + userOffset;
-      return Math.max(0.65, Math.min(Number(combined.toFixed(4)), 1.50));
+  // Flexible Stage Layout metrics (replaces rigid Auto-Fit transform scaling)
+  const stageWidthClass = useMemo(() => {
+    switch (layoutMode) {
+      case 'WIDESCREEN':
+        return 'max-w-[98vw]';
+      case 'COMPACT':
+        return 'max-w-[88vw]';
+      case 'FLUID':
+      default:
+        return 'max-w-[95vw]';
     }
-    return Math.max(0.65, Math.min(localScale, 1.50));
-  }, [localScale, autoFit, viewportDim]);
+  }, [layoutMode]);
+
+  const stageGridGapClass = useMemo(() => {
+    switch (layoutMode) {
+      case 'WIDESCREEN':
+        return 'gap-6 lg:gap-8 xl:gap-10';
+      case 'COMPACT':
+        return 'gap-3.5 lg:gap-5 xl:gap-6';
+      case 'FLUID':
+      default:
+        return 'gap-5 lg:gap-7 xl:gap-9';
+    }
+  }, [layoutMode]);
+
+  const manualScale = useMemo(() => {
+    if (isVirtual) return 1;
+    return Math.max(0.7, Math.min(Number(localScale.toFixed(3)), 1.35));
+  }, [localScale, isVirtual]);
+
+  const isManualZoomActive = Math.abs(manualScale - 1) > 0.005;
+
+  const stageViewportStyle = useMemo<React.CSSProperties>(() => {
+    const padStyle = overscanMargin > 0 ? `${overscanMargin * 0.5}vh ${overscanMargin * 0.5}vw` : undefined;
+    if (!isManualZoomActive) {
+      return {
+        width: '100%',
+        height: '100%',
+        padding: padStyle,
+        transition: 'padding 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
+      };
+    }
+    return {
+      transform: `scale(${manualScale})`,
+      transformOrigin: 'center center',
+      width: `${(100 / manualScale).toFixed(3)}%`,
+      height: `${(100 / manualScale).toFixed(3)}%`,
+      padding: padStyle,
+      willChange: 'transform',
+      transition: 'transform 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
+    };
+  }, [isManualZoomActive, manualScale, overscanMargin]);
 
   const showToastNotification = (msg: string) => {
     if (scaleToastTimeoutRef.current) clearTimeout(scaleToastTimeoutRef.current);
@@ -228,10 +485,7 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
     } catch (_) {}
     vibrateTap();
     soundFx.playClick();
-    const displayPct = autoFit
-      ? Math.round(clamped * 100) + '% (offset ' + (clamped >= 1 ? '+' : '') + Math.round((clamped - 1) * 100) + '%)'
-      : Math.round(clamped * 100) + '%';
-    showToastNotification('Tỉ lệ: ' + displayPct);
+    showToastNotification('Thu phóng: ' + Math.round(clamped * 100) + '%');
   };
 
   const handleZoomIn = () => {
@@ -244,18 +498,27 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
 
   const handleResetZoom = () => {
     handleSetScale(1.0);
-    showToastNotification('Tỉ lệ: 100% (Mặc định)');
+    setLayoutMode('FLUID');
+    try {
+      localStorage.setItem('bti_projector_layout_mode', 'FLUID');
+    } catch (_) {}
+    showToastNotification('Mặc định: Linh hoạt (100%)');
   };
 
-  const handleToggleAutoFit = () => {
-    const next = !autoFit;
-    setAutoFit(next);
+  const handleSetLayoutMode = (mode: ProjectorLayoutMode) => {
+    setLayoutMode(mode);
     try {
-      localStorage.setItem('bti_projector_autofit', next ? 'true' : 'false');
+      localStorage.setItem('bti_projector_layout_mode', mode);
     } catch (_) {}
     vibrateTap();
     soundFx.playClick();
-    showToastNotification(next ? 'Auto-Fit: BẬT' : 'Auto-Fit: TẮT');
+    showToastNotification('Bố cục: ' + PROJECTOR_LAYOUT_MODE_META[mode].label);
+  };
+
+  const handleCycleLayoutMode = () => {
+    const order: ProjectorLayoutMode[] = ['FLUID', 'WIDESCREEN', 'COMPACT'];
+    const next = order[(order.indexOf(layoutMode) + 1) % order.length];
+    handleSetLayoutMode(next);
   };
 
   const handleCycleOverscan = () => {
@@ -291,10 +554,10 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
     try {
       await syncService.updateGameState({
         projector_scale: localScale,
-        projector_autofit: autoFit,
+        projector_layout_mode: layoutMode,
         projector_safe_margin: overscanMargin
       });
-      showToastNotification('Đã đồng bộ tỉ lệ lên hệ thống!');
+      showToastNotification('Đã đồng bộ bố cục & tỉ lệ lên hệ thống!');
     } catch (err) {
       console.error('Failed to sync projector scale:', err);
       showToastNotification('Đồng bộ thất bại!');
@@ -511,6 +774,19 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
     survivalRate: 100
   });
 
+  const scoringGameState = useMemo(() => ({
+    ...gameState,
+  }), [
+    gameState.question_id,
+    gameState.status,
+    gameState.correct_key,
+    gameState.vcnv_risk_status,
+    gameState.vcnv_status,
+    gameState.vcnv_risk_branch,
+    gameState.vcnv_keyword,
+    gameState.vcnv_risk_answer,
+  ]);
+
   useEffect(() => {
     if (!allResponses || Object.keys(allResponses).length === 0) {
       setSurvivalStats({
@@ -526,7 +802,7 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
     workerComputeService
       .computeLeaderboardBundleAsync({
         allResponses,
-        gameState,
+        gameState: scoringGameState,
         includeSurvivalStats: true
       })
       .then(result => {
@@ -541,7 +817,34 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
     return () => {
       cancelled = true;
     };
-  }, [allResponses, gameState]);
+  }, [allResponses, scoringGameState]);
+
+  const [topScorers, setTopScorers] = useState<UserScoreSummary[]>([]);
+
+  useEffect(() => {
+    if (!allResponses || Object.keys(allResponses).length === 0) {
+      setTopScorers([]);
+      return;
+    }
+    let cancelled = false;
+    workerComputeService
+      .computeLeaderboardBundleAsync({
+        allResponses,
+        gameState: scoringGameState,
+        includeSurvivalStats: false
+      })
+      .then(res => {
+        if (!cancelled && res.leaderboard) {
+          setTopScorers(res.leaderboard.slice(0, 3));
+        }
+      })
+      .catch(err => {
+        console.warn('ProjectorView topScorers compute error:', err);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [allResponses, scoringGameState]);
 
   const keydownLatestRef = useRef({
     gameState,
@@ -549,7 +852,8 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
     handleZoomIn,
     handleZoomOut,
     handleResetZoom,
-    handleToggleAutoFit
+    handleCycleLayoutMode,
+    handleToggleFullscreen
   });
   keydownLatestRef.current = {
     gameState,
@@ -557,7 +861,8 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
     handleZoomIn,
     handleZoomOut,
     handleResetZoom,
-    handleToggleAutoFit
+    handleCycleLayoutMode,
+    handleToggleFullscreen
   };
 
   // Keyboard shortcut: 'L' for Leaderboard, 'B' for Bar Chart, 'H' for Heatmap, 'R'/'S' for Response List, 'W' for Word Cloud
@@ -574,7 +879,8 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
         handleZoomIn: zoomIn,
         handleZoomOut: zoomOut,
         handleResetZoom: resetZoom,
-        handleToggleAutoFit: toggleAutoFit
+        handleCycleLayoutMode: cycleLayoutMode,
+        handleToggleFullscreen: toggleFullscreen
       } = keydownLatestRef.current;
 
       if ((e.key === 'Escape' || e.key === 'x' || e.key === 'X') && latestState.active_module === 'LUCKY_DRAW') {
@@ -670,9 +976,14 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
         resetZoom();
         return;
       }
+      if ((e.key === 'd' || e.key === 'D') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        cycleLayoutMode();
+        return;
+      }
       if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();
-        toggleAutoFit();
+        toggleFullscreen();
         return;
       }
       if ((e.key === 't' || e.key === 'T') && !e.ctrlKey && !e.metaKey && !e.altKey) {
@@ -685,37 +996,6 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isVirtual]);
-
-  useEffect(() => {
-    if (gameState.status !== 'ACTIVE') {
-      setTimeLeft(gameState.time_limit);
-      return;
-    }
-
-    const compute = () => {
-      if (gameState.is_timer_paused) {
-        return typeof gameState.paused_remaining_seconds === 'number'
-          ? Math.max(0, gameState.paused_remaining_seconds)
-          : gameState.time_limit;
-      }
-      if (!gameState.server_start_time) return gameState.time_limit;
-      const now = syncService.getSynchronizedNow();
-      const elapsed = Math.floor((now - gameState.server_start_time) / 1000);
-      return Math.max(0, gameState.time_limit - elapsed);
-    };
-
-    setTimeLeft(compute());
-
-    if (gameState.is_timer_paused) {
-      return;
-    }
-
-    const interval = setInterval(() => {
-      setTimeLeft(compute());
-    }, 200);
-
-    return () => clearInterval(interval);
-  }, [gameState.status, gameState.server_start_time, gameState.time_limit, gameState.is_timer_paused, gameState.paused_remaining_seconds]);
 
 
   // Vote statistics
@@ -868,8 +1148,6 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
     gameState.question_id?.startsWith('TT');
 
   const totalTimeLimit = gameState.time_limit || 20;
-  const elapsedSec = Math.max(0, totalTimeLimit - timeLeft);
-  const ttPhase = elapsedSec < 10 ? 1 : elapsedSec < 20 ? 2 : 3;
 
   const theme = useMemo(() => getProjectorTheme(gameState.projectorTheme), [gameState.projectorTheme]);
   const hasAnnouncer = Boolean(gameState.announcer_overlay?.active && gameState.announcer_overlay?.text?.trim());
@@ -888,6 +1166,7 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
   if ((isScheduledStage || isConcludedStage || isStandbyStage) && !gameState.show_summary && !gameState.grand_finale?.active && !isVirtual) {
     return (
       <div 
+        ref={viewportRootRef}
         id="projector-viewport-root"
         className="fixed inset-0 w-screen h-[100dvh] max-h-[100dvh] overflow-hidden bg-[#0D0420] flex items-center justify-center select-none"
         onMouseMove={handleUserActivity}
@@ -895,39 +1174,37 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
       >
         {/* --- EXACT AUDIENCE BACKGROUND (Sync with AudienceView & App.tsx) --- */}
         <div className="fixed inset-0 z-0 bg-[#190839]/50 backdrop-blur-md pointer-events-none">
-          <div className="absolute top-1/4 -left-1/4 w-[50vw] h-[50vw] bg-[#F7CAC9]/10 backdrop-blur-md rounded-full blur-[120px] pointer-events-none animate-pulse" />
-          <div className="absolute bottom-1/4 -right-1/4 w-[50vw] h-[50vw] bg-[#3E1D74]/30 backdrop-blur-md rounded-full blur-[120px] pointer-events-none animate-pulse" style={{ animationDelay: '1s' }} />
+          <div className="absolute top-1/4 -left-1/4 w-[50vw] h-[50vw] bg-[#F7CAC9]/10 rounded-full blur-[120px] pointer-events-none" />
+          <div className="absolute bottom-1/4 -right-1/4 w-[50vw] h-[50vw] bg-[#3E1D74]/30 rounded-full blur-[120px] pointer-events-none" />
         </div>
         <div className="fixed inset-0 z-0 fluent-noise-overlay opacity-20 mix-blend-overlay pointer-events-none" />
         <div
           id="projector-view-stage"
-          style={{
-            transform: `scale(${effectiveScale})`,
-            transformOrigin: 'center center',
-            width: `${(100 / effectiveScale).toFixed(3)}%`,
-            height: `${(100 / effectiveScale).toFixed(3)}%`,
-            padding: overscanMargin > 0 ? `${overscanMargin * 0.5}vh ${overscanMargin * 0.5}vw` : undefined,
-            willChange: 'transform',
-            transition: 'transform 0.25s cubic-bezier(0.16, 1, 0.3, 1)'
-          }}
-          className="h-full w-full relative overflow-hidden"
+          style={stageViewportStyle}
+          className="h-full w-full relative overflow-hidden flex flex-col justify-center items-center p-4 sm:p-6"
         >
           <React.Suspense fallback={null}>
-            <ProjectorWaitingRoom
-              gameState={gameState}
-              activeCount={activeCount}
-              qrDataUrl={qrDataUrl}
-              audienceJoinUrl={audienceJoinUrl}
-              isPanic={Boolean(gameState.panic_mode)}
-            />
+            {isConcludedStage ? (
+              <div className="w-full max-w-6xl mx-auto space-y-4 flex flex-col items-center justify-center animate-fadeIn">
+                <Top3Podium topScorers={topScorers} localLanguage="vi" />
+              </div>
+            ) : (
+              <ProjectorWaitingRoom
+                gameState={gameState}
+                activeCount={activeCount}
+                qrDataUrl={qrDataUrl}
+                audienceJoinUrl={audienceJoinUrl}
+                isPanic={Boolean(gameState.panic_mode)}
+              />
+            )}
           </React.Suspense>
         </div>
 
       {/* Toast Notification for Scale / Stage Changes */}
       {scaleToast && (
         <div className="fixed top-5 left-1/2 -translate-x-1/2 z-[9999] pointer-events-none animate-fadeIn">
-          <div className="px-4 py-2 rounded-[2px] bg-[#140628]/95 border border-purple-500/50 shadow-2xl backdrop-blur-xl text-white font-mono text-xs sm:text-sm font-bold flex items-center gap-2">
-            <SlidersHorizontal className="w-4 h-4 text-purple-400 animate-pulse" />
+          <div className="px-4 py-2 rounded-[3px] bg-[#140628]/95 border border-purple-500/50 shadow-2xl backdrop-blur-xl text-white font-mono text-xs sm:text-sm font-bold flex items-center gap-2">
+            <SlidersHorizontal className="w-4 h-4 text-purple-300" />
             <span>{scaleToast.text}</span>
           </div>
         </div>
@@ -935,166 +1212,29 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
 
       {/* Floating Operator Toolbar */}
       {!isVirtual && (
-        <div 
-          className={`fixed bottom-3 right-3 sm:right-6 z-50 transition-all duration-300 ${
-            isControlsVisible || isControlsPinned || isMouseActive ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-25 hover:opacity-100 translate-y-1 hover:translate-y-0'
-          }`}
-        >
-          {(isControlsVisible || isControlsPinned) ? (
-            <div className="fluent-acrylic-surface bg-[#0f0524]/95 border border-purple-500/40 rounded-[2px] p-2.5 shadow-[0_8px_32px_rgba(0,0,0,0.8)] backdrop-blur-2xl flex flex-col gap-2 max-w-xl text-white animate-fadeIn">
-              <div className="flex items-center justify-between gap-3 pb-1.5 border-b border-white/10 text-xs font-mono">
-                <div className="flex items-center gap-2">
-                  <Scaling className="w-4 h-4 text-purple-400" />
-                  <span className="font-bold uppercase tracking-wider text-purple-200">ĐIỀU KHIỂN MÀN CHIẾU</span>
-                </div>
-                <div className="flex items-center gap-2 text-[10px] text-white/50">
-                  <span className="px-1.5 py-0.5 rounded bg-white/10 font-bold text-white/80">
-                    {viewportDim.width}×{viewportDim.height} ({viewportDim.aspect})
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setIsControlsPinned(prev => !prev)}
-                    className={`p-1.5 rounded-[2px] hover:bg-white/10 transition cursor-pointer ${isControlsPinned ? 'text-purple-300 bg-purple-500/20' : 'text-white/50 hover:text-white'}`}
-                    title={isControlsPinned ? 'Đang ghim thanh điều khiển' : 'Ghim thanh điều khiển (không tự ẩn)'}
-                    aria-label={isControlsPinned ? 'Bỏ ghim thanh điều khiển' : 'Ghim thanh điều khiển'}
-                  >
-                    {isControlsPinned ? <Pin className="w-3.5 h-3.5" /> : <PinOff className="w-3.5 h-3.5" />}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsControlsVisible(false);
-                      setIsControlsPinned(false);
-                    }}
-                    className="p-1.5 rounded-[2px] hover:bg-white/10 text-white/50 hover:text-white transition cursor-pointer"
-                    title="Ẩn thanh điều khiển (Phím tắt: T)"
-                    aria-label="Ẩn thanh điều khiển"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-
-              {/* Scale Bar Controls */}
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-[11px] font-mono text-white/60 mr-1">Scale:</span>
-
-                {/* Zoom Out Button */}
-                <button
-                  type="button"
-                  onClick={handleZoomOut}
-                  disabled={localScale <= 0.7}
-                  className="w-7 h-7 rounded-[2px] bg-white/10 hover:bg-white/20 disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center text-white transition cursor-pointer font-bold font-mono"
-                  title="Thu nhỏ (-5%) [Phím: -]"
-                >
-                  <ZoomOut className="w-3.5 h-3.5" />
-                </button>
-
-                {/* Preset Chips */}
-                {[0.85, 0.90, 0.95, 1.00, 1.05, 1.10, 1.20].map(s => {
-                  const isActive = Math.abs(localScale - s) < 0.02;
-                  return (
-                    <button
-                      key={s}
-                      type="button"
-                      onClick={() => handleSetScale(s)}
-                      className={`px-2 py-1 rounded-[2px] text-[10px] font-mono font-bold transition cursor-pointer ${
-                        isActive
-                          ? 'bg-purple-600 text-white shadow-md shadow-purple-600/50 ring-1 ring-purple-400'
-                          : 'bg-white/5 hover:bg-white/15 text-white/70 hover:text-white border border-white/10'
-                      }`}
-                    >
-                      {Math.round(s * 100)}%
-                    </button>
-                  );
-                })}
-
-                {/* Zoom In Button */}
-                <button
-                  type="button"
-                  onClick={handleZoomIn}
-                  disabled={localScale >= 1.35}
-                  className="w-7 h-7 rounded-[2px] bg-white/10 hover:bg-white/20 disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center text-white transition cursor-pointer font-bold font-mono"
-                  title="Phóng to (+5%) [Phím: +]"
-                >
-                  <ZoomIn className="w-3.5 h-3.5" />
-                </button>
-
-                {/* Reset Button */}
-                <button
-                  type="button"
-                  onClick={handleResetZoom}
-                  className="px-2 py-1 rounded-[2px] bg-white/10 hover:bg-white/20 text-white/80 hover:text-white text-[10px] font-mono font-bold flex items-center gap-1 transition cursor-pointer border border-white/10"
-                  title="Đặt lại 100% [Phím: 0]"
-                >
-                  <RotateCcw className="w-3 h-3" />
-                  <span>100%</span>
-                </button>
-              </div>
-
-              {/* Quick Actions Row */}
-              <div className="flex items-center gap-1.5 pt-1 border-t border-white/10 flex-wrap">
-                {/* Auto-Fit Toggle Button */}
-                <button
-                  type="button"
-                  onClick={handleToggleAutoFit}
-                  className={`px-2.5 py-1 rounded-[2px] text-xs font-mono font-bold flex items-center gap-1.5 transition cursor-pointer ${
-                    autoFit
-                      ? 'bg-emerald-500 text-black shadow-md shadow-emerald-500/30'
-                      : 'bg-white/10 hover:bg-white/20 text-white/70 border border-white/10'
-                  }`}
-                  title="Tự động tính tỉ lệ theo độ phân giải màn hình [Phím: F]"
-                >
-                  <Maximize2 className="w-3.5 h-3.5" />
-                  <span>Auto-Fit: {autoFit ? 'BẬT' : 'TẮT'}</span>
-                </button>
-
-                {/* Overscan Safe Margin Toggle */}
-                <button
-                  type="button"
-                  onClick={handleCycleOverscan}
-                  className={`px-2.5 py-1 rounded-[2px] text-xs font-mono font-bold flex items-center gap-1.5 transition cursor-pointer ${
-                    overscanMargin > 0
-                      ? 'bg-amber-500 text-black shadow-md shadow-amber-500/30'
-                      : 'bg-white/10 hover:bg-white/20 text-white/70 border border-white/10'
-                  }`}
-                  title="Viền an toàn chống cắt mép máy chiếu (Overscan)"
-                >
-                  <Shield className="w-3.5 h-3.5" />
-                  <span>Viền: {overscanMargin}%</span>
-                </button>
-
-                {/* Fullscreen Button */}
-                <button
-                  type="button"
-                  onClick={handleToggleFullscreen}
-                  className="px-2.5 py-1 rounded-[2px] bg-white/10 hover:bg-white/20 text-white text-xs font-mono font-bold flex items-center gap-1.5 transition cursor-pointer border border-white/10"
-                  title="Bật/Tắt chế độ toàn màn hình [F11]"
-                >
-                  {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
-                  <span>{isFullscreen ? 'Thu nhỏ' : 'Toàn màn hình'}</span>
-                </button>
-
-                {/* Cloud Sync Button */}
-                <button
-                  type="button"
-                  onClick={handleSyncScaleToCloud}
-                  className="px-2.5 py-1 rounded-[2px] bg-purple-500/30 hover:bg-purple-500/50 text-purple-200 text-xs font-mono font-bold flex items-center gap-1.5 transition cursor-pointer border border-purple-400/30"
-                  title="Lưu tỉ lệ này lên máy chủ để các màn chiếu khác cùng nhận"
-                >
-                  <CloudUpload className="w-3.5 h-3.5" />
-                  <span>Lưu đồng bộ</span>
-                </button>
-              </div>
-
-              {/* Hotkey Legend Footer */}
-              <div className="pt-1 border-t border-white/10 flex items-center justify-between gap-2 text-[10px] font-mono text-white/45">
-                <span>Phím tắt sân khấu:</span>
-                <span>[L] BXH · [B] Biểu đồ · [H] Nhiệt · [W] Từ khóa · [P] Chụp · [T] Ẩn</span>
-              </div>
-            </div>
-          ) : null}
-        </div>
+        <ProjectorOperatorToolbar
+          isVisible={isControlsVisible}
+          isPinned={isControlsPinned}
+          isMouseActive={isMouseActive}
+          viewportDim={viewportDim}
+          localScale={localScale}
+          layoutMode={layoutMode}
+          overscanMargin={overscanMargin}
+          isFullscreen={isFullscreen}
+          onTogglePin={() => setIsControlsPinned(prev => !prev)}
+          onHide={() => {
+            setIsControlsVisible(false);
+            setIsControlsPinned(false);
+          }}
+          onZoomIn={handleZoomIn}
+          onZoomOut={handleZoomOut}
+          onSetScale={handleSetScale}
+          onResetZoom={handleResetZoom}
+          onSetLayoutMode={handleSetLayoutMode}
+          onCycleOverscan={handleCycleOverscan}
+          onToggleFullscreen={handleToggleFullscreen}
+          onSyncToCloud={handleSyncScaleToCloud}
+        />
       )}
       </div>
     );
@@ -1102,6 +1242,7 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
 
   return (
     <div 
+      ref={viewportRootRef}
       id="projector-viewport-root"
       className="fixed inset-0 w-screen h-[100dvh] max-h-[100dvh] overflow-hidden bg-[#0D0420] flex items-center justify-center select-none"
       onMouseMove={handleUserActivity}
@@ -1109,21 +1250,13 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
     >
       {/* --- EXACT AUDIENCE BACKGROUND (Sync with AudienceView & App.tsx) --- */}
       <div className="fixed inset-0 z-0 bg-[#190839]/50 backdrop-blur-md pointer-events-none">
-        <div className="absolute top-1/4 -left-1/4 w-[50vw] h-[50vw] bg-[#F7CAC9]/10 backdrop-blur-md rounded-full blur-[120px] pointer-events-none animate-pulse" />
-        <div className="absolute bottom-1/4 -right-1/4 w-[50vw] h-[50vw] bg-[#3E1D74]/30 backdrop-blur-md rounded-full blur-[120px] pointer-events-none animate-pulse" style={{ animationDelay: '1s' }} />
+        <div className="absolute top-1/4 -left-1/4 w-[50vw] h-[50vw] bg-[#F7CAC9]/10 rounded-full blur-[120px] pointer-events-none" />
+        <div className="absolute bottom-1/4 -right-1/4 w-[50vw] h-[50vw] bg-[#3E1D74]/30 rounded-full blur-[120px] pointer-events-none" />
       </div>
       <div className="fixed inset-0 z-0 fluent-noise-overlay opacity-20 mix-blend-overlay pointer-events-none" />
       <div 
         id="projector-view-stage"
-        style={{
-          transform: `scale(${effectiveScale})`,
-          transformOrigin: 'center center',
-          width: `${(100 / effectiveScale).toFixed(3)}%`,
-          height: `${(100 / effectiveScale).toFixed(3)}%`,
-          padding: overscanMargin > 0 ? `${overscanMargin * 0.5}vh ${overscanMargin * 0.5}vw` : undefined,
-          willChange: 'transform',
-          transition: 'transform 0.25s cubic-bezier(0.16, 1, 0.3, 1)'
-        }}
+        style={stageViewportStyle}
         className={`h-full w-full ${theme.bgGradient} text-[#F5EFF9] p-2.5 sm:p-3 md:p-3.5 lg:p-4.5 ${hasAnnouncer ? 'pb-16 sm:pb-20' : ''} flex flex-col justify-between relative overflow-hidden transition-colors duration-700`}>
       {/* Screen flash on capture */}
       {snapshotFlash && !isVirtual && (
@@ -1153,66 +1286,32 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
         </React.Suspense>
       )}
 
-      {/* Stage Header (Bento Style) */}
-      <header className={`relative z-10 w-full max-w-6xl xl:max-w-7xl 2xl:max-w-[1550px] mx-auto fluent-box p-2.5 px-4 sm:px-6 flex items-center justify-between gap-4 transition-all duration-500 group shrink-0 rounded-[3px] border border-white/10 shadow-lg backdrop-blur-xl bg-slate-950/40`}>
-        <div className="flex items-center gap-2.5 flex-wrap">
-          <div className={`w-8 h-8 shrink-0 rounded-[2px] fluent-box-nested text-purple-300 border border-purple-500/30 flex items-center justify-center font-bold shadow-lg`}>
-            <Radio className="w-4 h-4 animate-pulse" />
-          </div>
-          <div>
-            <div className="text-[9px] font-mono uppercase tracking-[0.2em] text-[#F7CAC9] font-bold">
-              STAGE DISPLAY MATRIX • {theme.name.toUpperCase()}
-            </div>
-            <h1 className="text-sm sm:text-base font-bold tracking-tight text-white whitespace-nowrap flex items-center gap-2">
-              <span>{gameState.event_schedule?.title || 'Beyond The Internet 2027'}</span>
-              {gameState.event_schedule?.match_name && (
-                <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30">
-                  {gameState.event_schedule.match_name}
-                </span>
-              )}
-            </h1>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 sm:gap-3 flex-wrap justify-end">
-          <div className="px-3 py-1.5 rounded-[2px] fluent-box flex items-center gap-2 font-mono text-[11px] text-white/70">
-            <Users className="w-3.5 h-3.5 text-purple-300" />
-            <span>
-              Connected: <strong className="text-white font-bold">{voteStats.total}/{activeCount}</strong>
-            </span>
-          </div>
-
-          <div
-            className={`px-3 py-1.5 rounded-[2px] font-bold uppercase tracking-wider text-[11px] border ${
-              gameState.status === 'ACTIVE'
-                ? `${theme.activeBadge} animate-pulse`
-                : gameState.status === 'LOCKED'
-                ? theme.lockedBadge
-                : gameState.status === 'REVEAL'
-                ? theme.revealBadge
-                : `fluent-box-nested text-white/40 border-white/10`
-            }`}
-          >
-            {gameState.status === 'ACTIVE'
-              ? 'BÌNH CHỌN TRỰC TIẾP'
-              : gameState.status === 'LOCKED'
-              ? 'ĐÃ KHÓA BÌNH CHỌN'
-              : gameState.status === 'REVEAL'
-              ? 'CÔNG BỐ KẾT QUẢ'
-              : 'ĐANG CHỜ MC'}
-          </div>
-        </div>
-      </header>
+      {/* Stage Broadcast Header */}
+      <ProjectorBroadcastHeader
+        gameState={gameState}
+        activeCount={activeCount}
+        totalVotes={voteStats.total}
+        themeName={theme.name}
+        themeBadges={{
+          activeBadge: theme.activeBadge,
+          lockedBadge: theme.lockedBadge,
+          revealBadge: theme.revealBadge,
+        }}
+        isFullscreen={isFullscreen}
+        onToggleFullscreen={handleToggleFullscreen}
+        isOnline={isOnline}
+        pingInfo={pingInfo}
+        onRetryConnection={() => syncService.initializeFirebase()}
+        stageWidthClass={stageWidthClass}
+      />
 
       {/* Audience Light Show Stage Indicator (Fluent UI Non-Overlapping Bar) */}
       {gameState.audience_light_show?.active && !isVirtual && (
-        <div className="relative z-10 w-full max-w-6xl xl:max-w-7xl 2xl:max-w-[1550px] mx-auto my-1 px-4 py-2 rounded-[3px] bg-[#1a0828]/95 backdrop-blur-[24px] saturate-150 border border-amber-400/60 text-amber-300 font-mono text-xs shadow-[0_8px_32px_rgba(0,0,0,0.6)] flex items-center justify-between gap-3 animate-pulse">
+        <div className={`relative z-10 w-full ${stageWidthClass} mx-auto my-1 px-4 py-2 rounded-[3px] bg-[#1a0828]/95 backdrop-blur-xl border border-amber-400/50 text-amber-300 font-mono text-xs flex items-center justify-between gap-3`}>
           <div className="flex items-center gap-2.5">
-            <div className="w-6 h-6 rounded-[2px] bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-300">
-              <Sparkles className="w-3.5 h-3.5 text-amber-300 animate-spin" />
-            </div>
+            <Sparkles className="w-4 h-4 text-amber-300 shrink-0" />
             <span className="font-bold uppercase tracking-wider text-amber-200">
-              🌟 BIỂN ÁNH SÁNG KHÁN PHÒNG: {gameState.audience_light_show.message || 'HÒA NHỊP CÙNG SÂN KHẤU'}
+              BIỂN ÁNH SÁNG KHÁN PHÒNG: {gameState.audience_light_show.message || 'HÒA NHỊP CÙNG SÂN KHẤU'}
             </span>
           </div>
           <div className="text-[10px] font-mono text-amber-300/70 hidden sm:inline">
@@ -1225,7 +1324,7 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
       <NextQuestionCountdown gameState={gameState} className="relative z-10 my-2" />
 
       {/* Stage Main Body */}
-      <main className="relative z-10 flex-1 min-h-0 w-full max-w-6xl xl:max-w-7xl 2xl:max-w-[1550px] mx-auto flex flex-col justify-center items-center my-auto py-2 sm:py-3.5 lg:py-5 overflow-hidden">
+      <main className={`relative z-10 flex-1 min-h-0 w-full ${stageWidthClass} mx-auto flex flex-col justify-center items-center my-auto py-2 sm:py-3.5 lg:py-5 overflow-hidden transition-all duration-300`}>
         {gameState.active_module === 'LUCKY_DRAW' ? (
           <div className="relative w-full h-full flex flex-col items-center justify-center">
             {/* Quick Exit Floating Button for Projector Operator */}
@@ -1257,7 +1356,7 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
             />
           </React.Suspense>
         ) : activeProjectorMode === 'BAR_CHART' ? (
-          <div className="w-full max-w-6xl xl:max-w-7xl 2xl:max-w-[1550px] mx-auto space-y-3 animate-fadeIn flex-1 min-h-0 flex flex-col justify-center h-full">
+          <div className="w-full mx-auto space-y-3 animate-fadeIn flex-1 min-h-0 flex flex-col justify-center h-full">
             <React.Suspense fallback={null}>
               <ProjectorResponseBarChart
                 gameState={gameState}
@@ -1267,7 +1366,7 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
             </React.Suspense>
           </div>
         ) : activeProjectorMode === 'WORD_CLOUD' ? (
-          <div className="w-full max-w-6xl xl:max-w-7xl 2xl:max-w-[1550px] mx-auto space-y-3 animate-fadeIn flex-1 min-h-0 flex flex-col justify-center h-full">
+          <div className="w-full mx-auto space-y-3 animate-fadeIn flex-1 min-h-0 flex flex-col justify-center h-full">
             <React.Suspense fallback={null}>
               <ProjectorWordCloud
                 gameState={gameState}
@@ -1277,7 +1376,7 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
             </React.Suspense>
           </div>
         ) : activeProjectorMode === 'RESPONSE_LIST' ? (
-          <div className="w-full max-w-6xl xl:max-w-7xl 2xl:max-w-[1550px] mx-auto space-y-3 animate-fadeIn flex-1 min-h-0 flex flex-col justify-center h-full">
+          <div className="w-full mx-auto space-y-3 animate-fadeIn flex-1 min-h-0 flex flex-col justify-center h-full">
             <React.Suspense fallback={null}>
               <ProjectorResponseList
                 responses={responses}
@@ -1287,7 +1386,7 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
             </React.Suspense>
           </div>
         ) : (activeProjectorMode === 'LEADERBOARD') ? (
-          <div className="w-full max-w-6xl xl:max-w-7xl 2xl:max-w-[1550px] mx-auto animate-fadeIn flex-1 min-h-0 flex flex-col justify-center h-full">
+          <div className="w-full mx-auto animate-fadeIn flex-1 min-h-0 flex flex-col justify-center h-full">
             <React.Suspense fallback={null}>
               <Leaderboard
                 allResponses={allResponses}
@@ -1302,16 +1401,12 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
           /* Dedicated Stage Visual for Round 2: Vượt Chướng Ngại Vật */
           !isVcnvOpened ? (
             /* Standby Stage Visual (Matching Client Landing) */
-            <div className="text-center max-w-2xl mx-auto space-y-6 bg-[#241148]/85 backdrop-blur-xl border border-[#3E1D74] rounded-[4px] p-8 sm:p-12 shadow-2xl animate-fadeIn flex-1 min-h-0 flex flex-col justify-center items-center my-auto">
-              <div className="relative w-32 h-32 mx-auto mb-4 flex items-center justify-center">
-                <div className="absolute inset-0 rounded-[2px] border-2 border-[#F7CAC9]/20 animate-ping" />
-                <div className="absolute inset-3 rounded-[2px] border border-[#F7CAC9]/40 animate-pulse" />
-                <div className="w-20 h-20 rounded-[2px] bg-gradient-horizon flex items-center justify-center shadow-xl shadow-[#F7CAC9]/30">
-                  <Radio className="w-10 h-10 text-white animate-pulse" />
-                </div>
+            <div className="text-center max-w-2xl mx-auto space-y-5 bg-[#241148]/85 backdrop-blur-xl border border-[#3E1D74] rounded-[4px] p-8 sm:p-12 shadow-2xl animate-fadeIn flex-1 min-h-0 flex flex-col justify-center items-center my-auto">
+              <div className="w-16 h-16 rounded-[3px] bg-gradient-horizon flex items-center justify-center shadow-lg">
+                <Radio className="w-8 h-8 text-white" />
               </div>
-              <div className="inline-block px-4 py-1.5 rounded-[2px] text-xs font-bold uppercase tracking-widest bg-[#F7CAC9]/10 backdrop-blur-md text-[#F7CAC9] border border-[#3E1D74] font-mono">
-                SẮN SÀNG KẾT NỐI TRỰC TIẾP
+              <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#F7CAC9] font-mono">
+                SẴN SÀNG KẾT NỐI TRỰC TIẾP
               </div>
               <h2 className="text-3xl lg:text-4xl font-black text-white tracking-tight">
                 {gameState.round_name || 'Vòng 2: Vượt chướng ngại vật'}
@@ -1324,7 +1419,7 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
               </p>
             </div>
           ) : (
-            <div className="w-full max-w-6xl xl:max-w-7xl 2xl:max-w-[1550px] mx-auto space-y-4 sm:space-y-6 animate-fadeIn flex-1 min-h-0 flex flex-col justify-center my-auto">
+            <div className="w-full mx-auto space-y-4 sm:space-y-6 animate-fadeIn flex-1 min-h-0 flex flex-col justify-center my-auto">
               <div className="flex items-center justify-between">
                 <span className="px-4 py-1 rounded-[2px] text-xs font-mono uppercase tracking-wider bg-[#F7CAC9]/20 backdrop-blur-md text-[#F7CAC9] border border-[#F7CAC9]/40 font-bold flex items-center gap-2">
                   <LayoutGrid className="w-4 h-4" /> VÒNG 2: VƯỢT CHƯỚNG NGẠI VẬT
@@ -1343,7 +1438,7 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
               </div>
 
               {/* 2-Column Responsive Layout */}
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-center">
+              <div className={`grid grid-cols-1 lg:grid-cols-12 ${stageGridGapClass} items-center`}>
                 {/* LEFT COLUMN: Heatmaps, Risk Box banners, and Keyword Summary */}
                 <div className="lg:col-span-6 space-y-3">
                   {/* Live Heatmap tag word-cloud for VCNV Predictions (Hidden when round is finalized to prevent vertical stack overload) */}
@@ -1351,7 +1446,7 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
                     <div className="bg-slate-950/40 border border-white/5 rounded-[2px] p-3 sm:p-3.5 shadow-xl space-y-2 animate-fadeIn">
                       <div className="flex justify-between items-center pb-2 border-b border-white/10">
                         <span className="text-xs font-mono font-bold text-rose-300 uppercase tracking-wider flex items-center gap-1.5">
-                          <Zap className="w-3.5 h-3.5 animate-pulse text-rose-400" /> BẢN ĐỒ NHIỆT: DỰ ĐOÁN TỪ KHÓA CNV ({shortStats.total} câu trả lời)
+                          <Zap className="w-3.5 h-3.5 text-rose-400" /> BẢN ĐỒ NHIỆT: DỰ ĐOÁN TỪ KHÓA CNV ({shortStats.total} câu trả lời)
                         </span>
                       </div>
 
@@ -1428,7 +1523,7 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
                   {!gameState.vcnv_summary_active && gameState.vcnv_risk_status !== 'REVEALED' && (
                     <div className="p-4 sm:p-5 rounded-[2px] bg-[#241148]/40 border border-[#3E1D74] shadow-xl backdrop-blur-md space-y-2.5 text-left">
                       <div className="flex items-center gap-2 text-[#F7CAC9] font-mono text-xs font-bold uppercase tracking-wider">
-                        <Sparkles className="w-4 h-4 text-[#F7CAC9] animate-pulse" />
+                        <Sparkles className="w-4 h-4 text-[#F7CAC9]" />
                         <span>QUY TẮC BÌNH CHỌN VÒNG 2</span>
                       </div>
                       <p className="text-xs sm:text-sm text-[#F5EFF9]/90 leading-relaxed font-sans">
@@ -1611,107 +1706,79 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
             </div>
           )
         ) : gameState.status === 'STANDBY' ? (
-          /* Standby Stage Visual (Bento Style) */
-          <div className="text-center max-w-3xl mx-auto space-y-6 bg-[#241148]/50 backdrop-blur-md border border-[#3E1D74] rounded-[2px] p-8 sm:p-12 lg:p-16 min-h-[45vh] md:min-h-[56vh] flex flex-col justify-center items-center shadow-2xl my-auto">
-            <div className="w-24 h-24 rounded-[2px] bg-[#F7CAC9]/20 backdrop-blur-md border border-[#F7CAC9]/30 flex items-center justify-center mx-auto text-[#F7CAC9] shadow-xl shadow-[#0D0420]/20">
-              <Shield className="w-12 h-12 animate-pulse" />
+          /* Standby Stage Visual */
+          <div className="text-center max-w-3xl mx-auto space-y-5 bg-[#241148]/60 backdrop-blur-md border border-[#3E1D74] rounded-[4px] p-8 sm:p-12 lg:p-16 min-h-[45vh] md:min-h-[56vh] flex flex-col justify-center items-center shadow-2xl my-auto">
+            <div className="w-16 h-16 rounded-[3px] bg-[#F7CAC9]/15 border border-[#F7CAC9]/30 flex items-center justify-center mx-auto text-[#F7CAC9]">
+              <Shield className="w-8 h-8" />
             </div>
-            <div className="inline-block px-3 py-1 rounded-[2px] text-xs font-mono uppercase tracking-widest bg-[#F7CAC9] text-[#190839] font-black">
+            <div className="text-xs font-mono uppercase tracking-[0.2em] text-[#F7CAC9] font-bold">
               {gameState.round_name}
             </div>
             <h2 className="text-3xl lg:text-4xl xl:text-5xl font-bold text-white tracking-tight leading-tight max-w-2xl">
               &ldquo;Hãy chú ý lắng nghe diễn biến trên sân khấu...&rdquo;
             </h2>
-            <p className="text-sm sm:text-base text-white/50 max-w-md">
+            <p className="text-sm sm:text-base text-white/55 max-w-md">
               Hệ thống đã sẵn sàng kết nối bình chọn cho tất cả khán giả qua thiết bị di động
             </p>
           </div>
         ) : (
           /* Active / Locked / Reveal Stage Display (Bento Grid) */
-          <div className="w-full max-w-6xl xl:max-w-7xl 2xl:max-w-[1550px] mx-auto space-y-4 lg:space-y-5 flex-1 min-h-0 flex flex-col justify-center my-auto">
+          <div className="w-full mx-auto space-y-4 lg:space-y-5 flex-1 min-h-0 flex flex-col justify-center my-auto">
             {/* Category & Timer row */}
             <div className="flex flex-wrap items-center justify-between gap-3 shrink-0">
-              <div className="flex items-center gap-2">
-                <span className="px-3.5 py-1.5 rounded-[2px] text-xs font-mono uppercase tracking-wider bg-[#F7CAC9]/20 backdrop-blur-md text-[#F7CAC9] border border-[#3E1D74] font-bold">
+              <div className="flex items-center gap-2.5 flex-wrap font-mono text-xs uppercase tracking-wider">
+                <span className="text-[#F7CAC9] font-bold">
                   {gameState.category || gameState.round_name}
                 </span>
                 {isTTRound && (
-                  <span className="px-3 py-1 rounded-[2px] text-xs font-mono uppercase tracking-wider fluent-box-nested text-amber-300 border border-amber-500/40 font-black flex items-center gap-1.5">
-                    <Flame className="w-3.5 h-3.5 animate-pulse" />
-                    TĂNG TỐC
-                  </span>
+                  <>
+                    <span className="text-white/25">·</span>
+                    <span className="text-amber-300 font-bold inline-flex items-center gap-1">
+                      <Flame className="w-3.5 h-3.5" />
+                      TĂNG TỐC
+                    </span>
+                  </>
                 )}
                 {survivalStats.totalContestants > 0 && (
-                  <span className="px-3 py-1 rounded-[2px] text-xs font-mono uppercase tracking-wider bg-emerald-950/70 text-emerald-300 border border-emerald-500/50 font-black flex items-center gap-1.5 shadow-sm shadow-emerald-950/40 animate-fadeIn">
-                    <Shield className="w-3.5 h-3.5 text-emerald-400" />
-                    SINH TỒN: {survivalStats.survivorsCount} / {survivalStats.totalContestants} BẤT BẠI ({survivalStats.survivalRate}%)
-                  </span>
+                  <>
+                    <span className="text-white/25">·</span>
+                    <span className="text-emerald-300 font-bold inline-flex items-center gap-1 tabular-nums">
+                      <Shield className="w-3.5 h-3.5 text-emerald-400" />
+                      SINH TỒN: {survivalStats.survivorsCount}/{survivalStats.totalContestants} ({survivalStats.survivalRate}%)
+                    </span>
+                  </>
                 )}
               </div>
 
-              {gameState.status === 'ACTIVE' && (
-                <div className="flex items-center gap-3">
-                  {/* For Elimination 6 questions: show 10s phase indicator on stage */}
-                  {isTTRound && gameState.round_type === 'ELIMINATION_6' && (
-                    <div className="hidden sm:flex items-center gap-2 px-3.5 py-1.5 rounded-[2px] fluent-box-nested border border-amber-500/30 text-xs font-mono">
-                      <span className="text-white/50 uppercase">Giai đoạn:</span>
-                      <span className="font-bold text-amber-300">
-                        {ttPhase === 1 ? '1 (6 Phương Án)' : ttPhase === 2 ? '2 (Loại 2 còn 4)' : '3 (Loại tiếp còn 2)'}
-                      </span>
-                    </div>
-                  )}
-
-                  {/* Stage Timer Badge */}
-                  <div
-                    className={`flex items-center gap-2.5 px-6 py-2 rounded-[2px] font-mono text-2xl lg:text-3xl font-black border transition-all ${
-                      timeLeft <= 3
-                        ? 'fluent-box-nested border-rose-500 text-rose-400 scale-110 animate-bounce shadow-lg shadow-rose-500/30 ring-2 ring-rose-400/50'
-                        : timeLeft <= 5
-                        ? 'fluent-box-nested border-amber-500 text-amber-300 scale-105 animate-pulse shadow-lg shadow-amber-500/20 ring-2 ring-amber-400/40'
-                        : isTTRound
-                        ? 'fluent-acrylic-surface border-amber-500/40 text-amber-300 shadow-md shadow-amber-500/10'
-                        : 'bg-[#241148]/80 backdrop-blur-md border border-[#3E1D74] text-[#F5EFF9]'
-                    }`}
-                  >
-                    {isTTRound ? (
-                      <Flame className={`w-6 h-6 ${timeLeft <= 5 ? 'text-rose-400 fill-current animate-pulse' : 'text-amber-400 fill-current'}`} />
-                    ) : (
-                      <Clock className="w-5 h-5 text-[#F7CAC9]" />
-                    )}
-                    <span>{timeLeft}s</span>
-                  </div>
-                </div>
-              )}
+              <ProjectorStageTimerControls
+                status={gameState.status}
+                serverStartTime={gameState.server_start_time}
+                timeLimit={totalTimeLimit}
+                isTimerPaused={gameState.is_timer_paused}
+                pausedRemainingSeconds={gameState.paused_remaining_seconds}
+                isTTRound={isTTRound}
+                roundType={gameState.round_type}
+              />
             </div>
 
-            {/* Tăng Tốc Energy Speed Track Bar */}
-            {isTTRound && gameState.status === 'ACTIVE' && (
-              <div className="w-full h-2.5 fluent-box-nested rounded-[2px] overflow-hidden p-0.5 border border-[#F7CAC9]/30 shadow-inner shrink-0">
-                <div
-                  className={`h-full rounded-[2px] ${
-                    timeLeft <= 3
-                      ? 'bg-rose-600 shadow-lg shadow-rose-600/50'
-                      : timeLeft <= 5
-                      ? 'bg-rose-400 shadow-md shadow-rose-400/50'
-                      : 'bg-[#F7CAC9] shadow-md shadow-[#F7CAC9]/40'
-                  }`}
-                  style={{ 
-                    width: `${Math.max(0, Math.min(100, (timeLeft / totalTimeLimit) * 100))}%`,
-                    transition: 'width 1s linear, background-color 0.3s ease'
-                  }}
-                />
-              </div>
-            )}
+            <ProjectorSpeedTrackBar
+              status={gameState.status}
+              serverStartTime={gameState.server_start_time}
+              timeLimit={totalTimeLimit}
+              isTimerPaused={gameState.is_timer_paused}
+              pausedRemainingSeconds={gameState.paused_remaining_seconds}
+              isTTRound={isTTRound}
+            />
 
             {/* Responsive Side-by-Side 2-Column layout for computers / tablets */}
-            <div className={`grid grid-cols-1 md:grid-cols-12 gap-5 lg:gap-7 xl:gap-9 items-stretch flex-1 min-h-0 h-full my-auto`}>
+            <div className={`grid grid-cols-1 md:grid-cols-12 ${stageGridGapClass} items-stretch flex-1 min-h-0 h-full my-auto`}>
               
               {/* LEFT Column: Question Bento Card */}
               <div className={isLongQuestion ? "col-span-1 md:col-span-12 flex flex-col" : "md:col-span-5 flex flex-col h-full min-h-0"}>
                 <div className={`fluent-question-box p-6 sm:p-7 lg:p-8 xl:p-9 shadow-2xl flex flex-col justify-between relative h-full flex-1 min-h-0 rounded-[3px] border border-white/10 backdrop-blur-2xl`}>
                   <div className="flex items-center justify-between gap-3 border-b border-white/10 pb-3 mb-3 relative z-10 shrink-0">
                     <span className="text-[11px] sm:text-xs text-[#F7CAC9] font-mono tracking-wider font-bold flex items-center gap-1.5 uppercase">
-                      <span className="w-1.5 h-1.5 rounded-[2px] bg-[#F7CAC9] animate-pulse" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#F7CAC9]" />
                       <span>{gameState.round_name || 'Câu Hỏi'} · {gameState.question_id}</span>
                     </span>
                     <span className="text-[10px] sm:text-[11px] font-mono text-white/60 tracking-wider">
@@ -1884,9 +1951,9 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
                         </div>
                       </div>
                     ) : (
-                      <div className="fluent-box rounded-[2px] p-8 text-center space-y-3 shadow-xl">
-                        <div className="w-12 h-12 shrink-0 rounded-[2px] bg-[#F7CAC9]/20 text-[#F7CAC9] flex items-center justify-center mx-auto border border-white/10">
-                          <Sparkles className="w-6 h-6 animate-pulse" />
+                      <div className="fluent-box rounded-[3px] p-8 text-center space-y-3 shadow-xl">
+                        <div className="w-12 h-12 shrink-0 rounded-[3px] bg-[#F7CAC9]/15 text-[#F7CAC9] flex items-center justify-center mx-auto border border-white/10">
+                          <Sparkles className="w-6 h-6" />
                         </div>
                         <h3 className="text-xl font-bold text-white">
                           Phần thi Trả lời ngắn
@@ -1894,7 +1961,7 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
                         <p className="text-sm text-white/60 max-w-lg mx-auto">
                           Khán giả và thí sinh đang nhập câu trả lời trực tiếp trên thiết bị di động.
                         </p>
-                        <div className="inline-block px-4 py-1.5 rounded-[2px] bg-[#F7CAC9]/20 border border-white/10 text-[#F7CAC9] font-mono text-xs font-bold">
+                        <div className="text-[#F7CAC9] font-mono text-xs font-bold tabular-nums">
                           Đã nhận: {voteStats.total} phản hồi
                         </div>
                       </div>
@@ -1905,7 +1972,7 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
                       <div className="fluent-box rounded-[2px] p-5 shadow-xl space-y-3 animate-fadeIn">
                         <div className="flex justify-between items-center pb-2 border-b border-white/10">
                           <span className="text-xs font-mono font-bold text-rose-300 uppercase tracking-wider flex items-center gap-1.5">
-                            <Zap className="w-3.5 h-3.5 animate-pulse text-rose-400" /> BẢN ĐỒ NHIỆT KHÁN GIẢ ({shortStats.total} câu trả lời)
+                            <Zap className="w-3.5 h-3.5 text-rose-400" /> BẢN ĐỒ NHIỆT KHÁN GIẢ ({shortStats.total} câu trả lời)
                           </span>
                         </div>
 
@@ -1991,15 +2058,15 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
                   </div>
                 ) : (
                   <div className="h-full flex flex-col justify-between flex-1 min-h-0">
-                    {/* Header line for Multiple Choice status (Display-Only) */}
-                    <div className="flex items-center justify-between mb-2 px-1 shrink-0">
-                      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-[2px] bg-white/5 border border-white/10 text-xs font-mono text-[#F7CAC9] font-bold">
+                    {/* Clean Inline Header for Multiple Choice Status */}
+                    <div className="flex items-center justify-between mb-2 px-1 pb-1.5 border-b border-white/10 shrink-0">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-[0.15em] text-[#F7CAC9]/85 font-semibold">
                         <LayoutGrid className="w-3.5 h-3.5" />
-                        <span>CÁC PHƯƠNG ÁN LỰA CHỌN</span>
-                      </div>
-                      <div className="text-xs font-mono text-white/60 bg-black/40 px-3 py-1 rounded-[2px] border border-white/10">
+                        <span>Phương án lựa chọn</span>
+                      </span>
+                      <span className="text-xs font-mono text-white/65 tabular-nums">
                         Đã nộp: <strong className="text-white font-bold">{voteStats.total}/{activeCount}</strong>
-                      </div>
+                      </span>
                     </div>
 
                     <div className={`grid grid-cols-1 sm:grid-cols-2 ${(!hasLongOptions && isLongQuestion) ? 'lg:grid-cols-4' : ''} gap-2.5 sm:gap-3 md:gap-3.5 h-full flex-1 min-h-0 auto-rows-fr`}>
@@ -2123,7 +2190,7 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
 
       {/* Realtime Audience Cheer & Intensity Meter */}
       {(gameState.projector_show_cheer_meter !== false && showCheerMeter && activeProjectorMode !== 'LEADERBOARD' && !isLeaderboardVisible) && (
-        <div className="relative z-20 w-full max-w-6xl xl:max-w-7xl 2xl:max-w-[1550px] mx-auto my-2 animate-fadeIn">
+        <div className={`relative z-20 w-full ${stageWidthClass} mx-auto my-2 animate-fadeIn`}>
           <ProjectorCheerMeter
             theme={gameState.projectorTheme}
             isProjector={true}
@@ -2134,48 +2201,35 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
 
       {/* Real-time Audience Shout Marquee Ticker */}
       {(gameState.projector_show_shout_marquee !== false && showShoutMarquee && activeProjectorMode !== 'LEADERBOARD' && !isLeaderboardVisible) && (
-        <div className="relative z-20 w-full max-w-6xl xl:max-w-7xl 2xl:max-w-[1550px] mx-auto my-1.5 animate-fadeIn">
+        <div className={`relative z-20 w-full ${stageWidthClass} mx-auto my-1.5 animate-fadeIn`}>
           <AudienceShoutMarquee variant="projector" className="rounded-[2px]" />
         </div>
       )}
 
-      {/* Stage Footer (Clean Fluent UI Telemetry Bar - Display Only) */}
-      <footer className="relative z-10 w-full max-w-6xl xl:max-w-7xl 2xl:max-w-[1550px] mx-auto flex items-center justify-between gap-3 border-t border-white/10 pt-2.5 text-[10px] text-white/40 font-mono whitespace-nowrap overflow-x-auto scrollbar-none shrink-0">
-        <div className="flex items-center gap-2 sm:gap-3">
-          <span className="font-bold text-white/70 tracking-wider">BEYOND THE INTERNET 2027</span>
-          <span>•</span>
-          <span className="text-purple-300">LIVE STAGE MATRIX</span>
-          <span>•</span>
-          <span className="text-emerald-400 font-bold flex items-center gap-1">
-            <span className="w-1.5 h-1.5 rounded-[1px] bg-emerald-400 animate-pulse inline-block" />
-            BROADCAST ACTIVE
+      {/* Stage Footer (Quiet Minimal Watermark — Hidden in WIDESCREEN mode) */}
+      {layoutMode !== 'WIDESCREEN' && (
+        <footer className={`relative z-10 w-full ${stageWidthClass} mx-auto flex items-center justify-between gap-3 border-t border-white/10 pt-2 text-[10px] text-white/35 font-mono whitespace-nowrap overflow-hidden shrink-0`}>
+          <span className="tracking-wider uppercase truncate">
+            BEYOND THE INTERNET 2027 · {gameState.event_schedule?.match_name || gameState.round_name}
           </span>
-        </div>
-        <div className="flex items-center gap-2 sm:gap-3 text-white/50">
-          <span>LATENCY: &lt;100MS</span>
-          <span>•</span>
-          <span>SYNC RATE: 10HZ</span>
-        </div>
-      </footer>
+          <span className="hidden sm:inline text-white/30">MÀN CHIẾU SÂN KHẤU</span>
+        </footer>
+      )}
 
       {/* MODAL: Audience QR Code Display (Sync with Admin Portal) */}
       {gameState.show_qr && (
         <div className="fluent-dialog-overlay animate-fadeIn">
-          <div className="max-w-md w-full bg-[#190839]/50 backdrop-blur-md border-2 border-blue-500/30 rounded-[2px] p-8 text-center text-[#e5e5e5] shadow-[0_0_50px_rgba(59,130,246,0.25)] relative overflow-hidden">
-            {/* Subtle decorative glow */}
-            <div className="absolute -top-10 -right-10 w-40 h-40 fluent-box-nested rounded-[2px] blur-2xl pointer-events-none" />
-            <div className="absolute -bottom-10 -left-10 w-40 h-40 fluent-box-nested rounded-[2px] blur-2xl pointer-events-none" />
-
-            <div className="w-16 h-16 fluent-box-nested rounded-[2px] flex items-center justify-center text-blue-400 mx-auto mb-4 border border-blue-500/20">
-              <QrCode className="w-8 h-8 animate-pulse" />
+          <div className="max-w-md w-full bg-[#190839]/90 backdrop-blur-xl border border-blue-500/35 rounded-[4px] p-8 text-center text-[#e5e5e5] shadow-2xl relative overflow-hidden">
+            <div className="w-14 h-14 bg-blue-500/15 rounded-[3px] flex items-center justify-center text-blue-300 mx-auto mb-4 border border-blue-500/25">
+              <QrCode className="w-7 h-7" />
             </div>
 
             <h3 className="text-2xl font-black text-white uppercase tracking-wider mb-2">MÃ QR KHÁN GIẢ</h3>
-            <p className="text-sm text-white/50 mb-6">
+            <p className="text-sm text-white/55 mb-6">
               Quét mã bằng camera điện thoại để vào màn hình tương tác và tham gia bình chọn trực tiếp!
             </p>
 
-            <div className={`p-5 rounded-[2px] inline-block shadow-2xl border-4 border-blue-500/20 mb-3 animate-qr-entrance hover:scale-105 transition duration-300 ${
+            <div className={`p-5 rounded-[3px] inline-block shadow-2xl border-2 border-blue-500/25 mb-3 animate-qr-entrance ${
               gameState.qr_transparent_bg
                 ? 'bg-[linear-gradient(45deg,#242424_25%,transparent_25%),linear-gradient(-45deg,#242424_25%,transparent_25%),linear-gradient(45deg,transparent_75%,#242424_75%)] bg-[size:16px_16px] bg-[#141414] ring-1 ring-emerald-400/40'
                 : 'bg-white'
@@ -2208,9 +2262,9 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
             {gameState.qr_custom_caption && (
               <div 
                 id="projector-qr-caption"
-                className="mb-4 px-4 py-2 rounded-[2px] bg-gradient-to-r from-blue-950/90 via-indigo-950/90 to-purple-950/90 border border-blue-400/50 text-sky-200 font-mono font-bold text-sm sm:text-base tracking-wide text-center animate-fadeIn shadow-xl shadow-blue-950/60 inline-flex items-center gap-2 max-w-full break-words"
+                className="mb-4 px-4 py-2 rounded-[3px] bg-blue-950/80 border border-blue-400/40 text-sky-200 font-mono font-bold text-sm sm:text-base tracking-wide text-center inline-flex items-center gap-2 max-w-full break-words"
               >
-                <Sparkles className="w-4 h-4 text-amber-300 shrink-0 animate-pulse" />
+                <Sparkles className="w-4 h-4 text-amber-300 shrink-0" />
                 <span className="truncate">{gameState.qr_custom_caption}</span>
               </div>
             )}
@@ -2282,8 +2336,8 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
       {/* Toast Notification for Scale / Stage Changes */}
       {scaleToast && (
         <div className="fixed top-5 left-1/2 -translate-x-1/2 z-[9999] pointer-events-none animate-fadeIn">
-          <div className="px-4 py-2 rounded-[2px] bg-[#140628]/95 border border-purple-500/50 shadow-2xl backdrop-blur-xl text-white font-mono text-xs sm:text-sm font-bold flex items-center gap-2">
-            <SlidersHorizontal className="w-4 h-4 text-purple-400 animate-pulse" />
+          <div className="px-4 py-2 rounded-[3px] bg-[#140628]/95 border border-purple-500/50 shadow-2xl backdrop-blur-xl text-white font-mono text-xs sm:text-sm font-bold flex items-center gap-2">
+            <SlidersHorizontal className="w-4 h-4 text-purple-300" />
             <span>{scaleToast.text}</span>
           </div>
         </div>
@@ -2291,166 +2345,29 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
 
       {/* Floating Operator Toolbar */}
       {!isVirtual && (
-        <div 
-          className={`fixed bottom-3 right-3 sm:right-6 z-50 transition-all duration-300 ${
-            isControlsVisible || isControlsPinned || isMouseActive ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-25 hover:opacity-100 translate-y-1 hover:translate-y-0'
-          }`}
-        >
-          {(isControlsVisible || isControlsPinned) ? (
-            <div className="fluent-acrylic-surface bg-[#0f0524]/95 border border-purple-500/40 rounded-[2px] p-2.5 shadow-[0_8px_32px_rgba(0,0,0,0.8)] backdrop-blur-2xl flex flex-col gap-2 max-w-xl text-white animate-fadeIn">
-              <div className="flex items-center justify-between gap-3 pb-1.5 border-b border-white/10 text-xs font-mono">
-                <div className="flex items-center gap-2">
-                  <Scaling className="w-4 h-4 text-purple-400" />
-                  <span className="font-bold uppercase tracking-wider text-purple-200">ĐIỀU KHIỂN MÀN CHIẾU</span>
-                </div>
-                <div className="flex items-center gap-2 text-[10px] text-white/50">
-                  <span className="px-1.5 py-0.5 rounded bg-white/10 font-bold text-white/80">
-                    {viewportDim.width}×{viewportDim.height} ({viewportDim.aspect})
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setIsControlsPinned(prev => !prev)}
-                    className={`p-1.5 rounded-[2px] hover:bg-white/10 transition cursor-pointer ${isControlsPinned ? 'text-purple-300 bg-purple-500/20' : 'text-white/50 hover:text-white'}`}
-                    title={isControlsPinned ? 'Đang ghim thanh điều khiển' : 'Ghim thanh điều khiển (không tự ẩn)'}
-                    aria-label={isControlsPinned ? 'Bỏ ghim thanh điều khiển' : 'Ghim thanh điều khiển'}
-                  >
-                    {isControlsPinned ? <Pin className="w-3.5 h-3.5" /> : <PinOff className="w-3.5 h-3.5" />}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsControlsVisible(false);
-                      setIsControlsPinned(false);
-                    }}
-                    className="p-1.5 rounded-[2px] hover:bg-white/10 text-white/50 hover:text-white transition cursor-pointer"
-                    title="Ẩn thanh điều khiển (Phím tắt: T)"
-                    aria-label="Ẩn thanh điều khiển"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-
-              {/* Scale Bar Controls */}
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-[11px] font-mono text-white/60 mr-1">Scale:</span>
-
-                {/* Zoom Out Button */}
-                <button
-                  type="button"
-                  onClick={handleZoomOut}
-                  disabled={localScale <= 0.7}
-                  className="w-7 h-7 rounded-[2px] bg-white/10 hover:bg-white/20 disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center text-white transition cursor-pointer font-bold font-mono"
-                  title="Thu nhỏ (-5%) [Phím: -]"
-                >
-                  <ZoomOut className="w-3.5 h-3.5" />
-                </button>
-
-                {/* Preset Chips */}
-                {[0.85, 0.90, 0.95, 1.00, 1.05, 1.10, 1.20].map(s => {
-                  const isActive = Math.abs(localScale - s) < 0.02;
-                  return (
-                    <button
-                      key={s}
-                      type="button"
-                      onClick={() => handleSetScale(s)}
-                      className={`px-2 py-1 rounded-[2px] text-[10px] font-mono font-bold transition cursor-pointer ${
-                        isActive
-                          ? 'bg-purple-600 text-white shadow-md shadow-purple-600/50 ring-1 ring-purple-400'
-                          : 'bg-white/5 hover:bg-white/15 text-white/70 hover:text-white border border-white/10'
-                      }`}
-                    >
-                      {Math.round(s * 100)}%
-                    </button>
-                  );
-                })}
-
-                {/* Zoom In Button */}
-                <button
-                  type="button"
-                  onClick={handleZoomIn}
-                  disabled={localScale >= 1.35}
-                  className="w-7 h-7 rounded-[2px] bg-white/10 hover:bg-white/20 disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center text-white transition cursor-pointer font-bold font-mono"
-                  title="Phóng to (+5%) [Phím: +]"
-                >
-                  <ZoomIn className="w-3.5 h-3.5" />
-                </button>
-
-                {/* Reset Button */}
-                <button
-                  type="button"
-                  onClick={handleResetZoom}
-                  className="px-2 py-1 rounded-[2px] bg-white/10 hover:bg-white/20 text-white/80 hover:text-white text-[10px] font-mono font-bold flex items-center gap-1 transition cursor-pointer border border-white/10"
-                  title="Đặt lại 100% [Phím: 0]"
-                >
-                  <RotateCcw className="w-3 h-3" />
-                  <span>100%</span>
-                </button>
-              </div>
-
-              {/* Quick Actions Row */}
-              <div className="flex items-center gap-1.5 pt-1 border-t border-white/10 flex-wrap">
-                {/* Auto-Fit Toggle Button */}
-                <button
-                  type="button"
-                  onClick={handleToggleAutoFit}
-                  className={`px-2.5 py-1 rounded-[2px] text-xs font-mono font-bold flex items-center gap-1.5 transition cursor-pointer ${
-                    autoFit
-                      ? 'bg-emerald-500 text-black shadow-md shadow-emerald-500/30'
-                      : 'bg-white/10 hover:bg-white/20 text-white/70 border border-white/10'
-                  }`}
-                  title="Tự động tính tỉ lệ theo độ phân giải màn hình [Phím: F]"
-                >
-                  <Maximize2 className="w-3.5 h-3.5" />
-                  <span>Auto-Fit: {autoFit ? 'BẬT' : 'TẮT'}</span>
-                </button>
-
-                {/* Overscan Safe Margin Toggle */}
-                <button
-                  type="button"
-                  onClick={handleCycleOverscan}
-                  className={`px-2.5 py-1 rounded-[2px] text-xs font-mono font-bold flex items-center gap-1.5 transition cursor-pointer ${
-                    overscanMargin > 0
-                      ? 'bg-amber-500 text-black shadow-md shadow-amber-500/30'
-                      : 'bg-white/10 hover:bg-white/20 text-white/70 border border-white/10'
-                  }`}
-                  title="Viền an toàn chống cắt mép máy chiếu (Overscan)"
-                >
-                  <Shield className="w-3.5 h-3.5" />
-                  <span>Viền: {overscanMargin}%</span>
-                </button>
-
-                {/* Fullscreen Button */}
-                <button
-                  type="button"
-                  onClick={handleToggleFullscreen}
-                  className="px-2.5 py-1 rounded-[2px] bg-white/10 hover:bg-white/20 text-white text-xs font-mono font-bold flex items-center gap-1.5 transition cursor-pointer border border-white/10"
-                  title="Bật/Tắt chế độ toàn màn hình [F11]"
-                >
-                  {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
-                  <span>{isFullscreen ? 'Thu nhỏ' : 'Toàn màn hình'}</span>
-                </button>
-
-                {/* Cloud Sync Button */}
-                <button
-                  type="button"
-                  onClick={handleSyncScaleToCloud}
-                  className="px-2.5 py-1 rounded-[2px] bg-purple-500/30 hover:bg-purple-500/50 text-purple-200 text-xs font-mono font-bold flex items-center gap-1.5 transition cursor-pointer border border-purple-400/30"
-                  title="Lưu tỉ lệ này lên máy chủ để các màn chiếu khác cùng nhận"
-                >
-                  <CloudUpload className="w-3.5 h-3.5" />
-                  <span>Lưu đồng bộ</span>
-                </button>
-              </div>
-
-              {/* Hotkey Legend Footer */}
-              <div className="pt-1 border-t border-white/10 flex items-center justify-between gap-2 text-[10px] font-mono text-white/45">
-                <span>Phím tắt sân khấu:</span>
-                <span>[L] BXH · [B] Biểu đồ · [H] Nhiệt · [W] Từ khóa · [P] Chụp · [T] Ẩn</span>
-              </div>
-            </div>
-          ) : null}
-        </div>
+        <ProjectorOperatorToolbar
+          isVisible={isControlsVisible}
+          isPinned={isControlsPinned}
+          isMouseActive={isMouseActive}
+          viewportDim={viewportDim}
+          localScale={localScale}
+          layoutMode={layoutMode}
+          overscanMargin={overscanMargin}
+          isFullscreen={isFullscreen}
+          onTogglePin={() => setIsControlsPinned(prev => !prev)}
+          onHide={() => {
+            setIsControlsVisible(false);
+            setIsControlsPinned(false);
+          }}
+          onZoomIn={handleZoomIn}
+          onZoomOut={handleZoomOut}
+          onSetScale={handleSetScale}
+          onResetZoom={handleResetZoom}
+          onSetLayoutMode={handleSetLayoutMode}
+          onCycleOverscan={handleCycleOverscan}
+          onToggleFullscreen={handleToggleFullscreen}
+          onSyncToCloud={handleSyncScaleToCloud}
+        />
       )}
     </div>
   );

@@ -8,6 +8,11 @@ import {
   SW_BG_SYNC_TAG,
   summarizeCachedEntries,
 } from '../utils/swCachePolicy';
+import {
+  computeBulkJitterMs,
+  removeOutboxRecordsFromIndexedDb,
+  upsertOutboxRecordInIndexedDb,
+} from '../utils/offlineOutbox';
 
 export interface ServiceWorkerStatus {
   supported: boolean;
@@ -328,7 +333,15 @@ export async function enqueueResponseForBackgroundSync(item: {
   savedAt?: number;
   lastError?: string;
 }): Promise<boolean> {
-  if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return false;
+  if (typeof window === 'undefined') return false;
+
+  // Always mirror directly into IndexedDB so items persist even before SW takes control
+  await upsertOutboxRecordInIndexedDb(item);
+
+  if (!('serviceWorker' in navigator)) {
+    await refreshBgSyncStatus();
+    return true;
+  }
 
   const reply = await postSwMessage<{ ok?: boolean; pendingCount?: number }>(
     'ENQUEUE_RESPONSE_SYNC',
@@ -343,11 +356,12 @@ export async function enqueueResponseForBackgroundSync(item: {
     return Boolean(reply.ok);
   }
   await refreshBgSyncStatus();
-  return Boolean(reply?.ok);
+  return true;
 }
 
 export async function resolveBackgroundSyncItems(keys: string[]): Promise<void> {
   if (!keys || keys.length === 0) return;
+  await removeOutboxRecordsFromIndexedDb(keys);
   const reply = await postSwMessage<{ ok?: boolean; pendingCount?: number }>(
     'RESOLVE_RESPONSE_SYNC_ITEMS',
     { keys },
@@ -460,7 +474,10 @@ export async function initServiceWorker(): Promise<ServiceWorkerRegistration | n
       });
 
       window.addEventListener('online', () => {
-        void triggerBackgroundResponseSync();
+        const delayMs = computeBulkJitterMs(150, 1200);
+        window.setTimeout(() => {
+          void triggerBackgroundResponseSync();
+        }, delayMs);
       });
 
       await navigator.serviceWorker.ready;

@@ -277,11 +277,8 @@ export const aiExplanationService = {
     this._emitSpeechState(text, true, type);
 
     try {
-      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-      if (typeof window !== 'undefined') {
-        const token = sessionStorage.getItem('BTI2026_ADMIN_TOKEN') || 'bti2026_admin_authorized';
-        headers['Authorization'] = `Bearer ${token}`;
-      }
+      const { getAdminJsonHeaders } = await import('../utils/adminAuthHeaders');
+      const headers = getAdminJsonHeaders();
 
       const res = await fetch('/api/gemini-tts', {
         method: 'POST',
@@ -485,9 +482,10 @@ export const aiExplanationService = {
     apiKey?: string
   ): Promise<McCoPilotResult> {
     try {
+      const { getAdminJsonHeaders } = await import('../utils/adminAuthHeaders');
       const resp = await fetch('/api/mc-copilot', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAdminJsonHeaders(),
         body: JSON.stringify({
           question_text: questionText,
           correct_key: correctKey,

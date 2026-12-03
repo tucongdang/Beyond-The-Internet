@@ -15,7 +15,7 @@ interface TouchRipple {
   y: number;
 }
 
-export const AudienceLightShowOverlay: React.FC<AudienceLightShowOverlayProps> = ({
+export const AudienceLightShowOverlay: React.FC<AudienceLightShowOverlayProps> = React.memo(({
   lightShow,
   onDismiss
 }) => {
@@ -396,4 +396,4 @@ export const AudienceLightShowOverlay: React.FC<AudienceLightShowOverlayProps> =
     </div>,
     document.body
   );
-};
+});
