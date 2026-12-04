@@ -137,34 +137,34 @@ export const AudienceCheerButton: React.FC<AudienceCheerButtonProps> = React.mem
         } p-3 sm:p-4`}
       >
         {/* Top Header: Crowd Intensity & Reaction Switcher */}
-        <div className="flex items-center justify-between gap-2 mb-2">
-          <div className="flex items-center gap-1.5 text-[11px] font-mono">
-            <Activity className="w-3.5 h-3.5 text-rose-400 animate-pulse" />
-            <span className="text-white/70">{localLanguage !== 'vi' ? 'Hall:' : 'Khán phòng:'}</span>
+        <div className="flex items-center justify-between gap-2 mb-2.5">
+          <div className="flex items-center gap-1.5 text-[11px] font-mono tabular-nums">
+            <Activity className="w-3.5 h-3.5 text-rose-400 animate-pulse stroke-[2.25]" />
+            <span className="text-white/75">{localLanguage !== 'vi' ? 'Hall:' : 'Khán phòng:'}</span>
             <span
-              className="font-bold px-1.5 py-0.2 rounded-[2px] text-[10px]"
+              className="font-bold px-1.5 py-0.5 rounded-[2px] text-[10px]"
               style={{
                 backgroundColor: `${intensityData.colorHex}20`,
                 color: intensityData.colorHex,
                 border: `1px solid ${intensityData.colorHex}40`
               }}
             >
-              {intensityData.intensity}% • {intensityData.bpm} BPM
+              {intensityData.intensity}% · {intensityData.bpm} BPM
             </span>
           </div>
 
           <button
             type="button"
             onClick={() => setShowEmojiPicker(!showEmojiPicker)}
-            className="text-[10px] font-mono text-rose-300/90 hover:text-rose-200 underline flex items-center gap-1 transition"
+            className="min-h-[44px] sm:min-h-[28px] px-2 -mr-2 sm:mr-0 text-[10px] font-mono text-rose-300/90 hover:text-rose-200 underline flex items-center gap-1 transition cursor-pointer"
           >
             {showEmojiPicker ? (localLanguage !== 'vi' ? 'Close icon picker' : 'Đóng chọn icon') : (localLanguage !== 'vi' ? 'Change icon ▾' : 'Đổi icon khác ▾')}
           </button>
         </div>
 
-        {/* Reaction Type Selector Bar (Expandable or inline) */}
+        {/* Reaction Type Selector Bar (Balanced 4x2 grid for 8 types) */}
         {showEmojiPicker && (
-          <div className="grid grid-cols-5 gap-1.5 p-1.5 mb-2.5 fluent-box-nested rounded-[2px] border border-white/10 animate-fadeIn">
+          <div className="grid grid-cols-4 gap-1.5 p-1.5 mb-2.5 fluent-box-nested backdrop-blur-[24px] rounded-[3px] border border-white/15 animate-fadeIn">
             {getCheerTypes(localLanguage).map((item) => (
               <button
                 key={item.type}
@@ -174,14 +174,14 @@ export const AudienceCheerButton: React.FC<AudienceCheerButtonProps> = React.mem
                   setSelectedType(item.type as CheerType);
                   setShowEmojiPicker(false);
                 }}
-                className={`py-1.5 flex flex-col items-center justify-center rounded-[2px] transition text-xs ${
+                className={`min-h-[44px] py-1.5 px-1 flex flex-col items-center justify-center rounded-[2px] transition text-xs cursor-pointer ${
                   selectedType === item.type
-                    ? 'bg-white/10 border border-white/40 scale-105 shadow-md'
+                    ? 'bg-white/15 border border-white/40 scale-[1.03] shadow-md'
                     : 'hover:bg-white/5 border border-transparent'
                 }`}
               >
                 <span className="text-lg">{item.icon}</span>
-                <span className="text-[9px] font-mono text-white/70 mt-0.5">{item.label}</span>
+                <span className="text-[9px] font-mono text-white/75 mt-0.5 truncate max-w-full">{item.label}</span>
               </button>
             ))}
           </div>
@@ -191,7 +191,7 @@ export const AudienceCheerButton: React.FC<AudienceCheerButtonProps> = React.mem
         <button
           type="button"
           onClick={handleTap}
-          className={`w-full relative overflow-hidden py-3 sm:py-3.5 px-4 rounded-[2px] font-black text-sm sm:text-base text-white shadow-lg transition-all duration-100 flex items-center justify-between cursor-pointer border ${
+          className={`w-full min-h-[56px] relative overflow-hidden py-3 sm:py-3.5 px-4 rounded-[3px] font-black text-sm sm:text-base text-white shadow-lg transition-all duration-100 flex items-center justify-between cursor-pointer border ${
             isPressing ? 'scale-[0.98] brightness-125' : 'active:scale-95 hover:brightness-110'
           } ${
             isHighContrast
@@ -214,23 +214,23 @@ export const AudienceCheerButton: React.FC<AudienceCheerButtonProps> = React.mem
               <div className="font-black tracking-wide flex items-center gap-1.5">
                 <span>{localLanguage !== 'vi' ? 'CHEER ON STAGE' : 'CỔ VŨ SÂN KHẤU'}</span>
                 {combo > 1 && (
-                  <span className="px-1.5 py-0.5 rounded-[2px] bg-white/10 backdrop-blur-md border border-white/40 text-[10px] font-mono animate-pulse">
+                  <span className="px-1.5 py-0.5 rounded-[2px] bg-white/15 backdrop-blur-[24px] border border-white/40 text-[10px] font-mono tabular-nums animate-pulse">
                     x{combo} COMBO!
                   </span>
                 )}
               </div>
-              <p className="text-[10px] sm:text-[11px] text-white/80 font-normal leading-tight">
+              <p className="text-[10px] sm:text-[11px] text-white/85 font-normal leading-tight">
                 {localLanguage !== 'vi' ? 'Keep tapping to raise the hall temperature!' : 'Chạm liên tục để đẩy nhiệt độ khán phòng!'}
               </p>
             </div>
           </div>
 
           <div className="relative z-10 flex flex-col items-end">
-            <span className="text-xs font-mono font-bold uppercase tracking-wider bg-black/50 backdrop-blur-[24px] saturate-150/30 px-2 py-0.5 rounded-[2px] border border-white/20">
+            <span className="text-xs font-mono font-bold uppercase tracking-wider bg-black/50 backdrop-blur-[24px] saturate-150 px-2 py-0.5 rounded-[2px] border border-white/25">
               TAP ME ⚡
             </span>
             {intensityData.totalCheers > 0 && (
-              <span className="text-[9px] font-mono text-white/70 mt-0.5">
+              <span className="text-[9px] font-mono tabular-nums text-white/80 mt-0.5">
                 {intensityData.totalCheers.toLocaleString('vi-VN')} {localLanguage !== 'vi' ? 'taps' : 'lượt'}
               </span>
             )}

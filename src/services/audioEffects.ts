@@ -88,6 +88,7 @@ class AudioQueueManager {
 }
 
 export type SoundPackTheme = 'classic' | 'retro' | 'cyberpunk' | 'zen' | 'scifi';
+export type DirectorSoundCue = 'APPLAUSE' | 'SUSPENSE' | 'TING' | 'BUZZER' | 'VICTORY';
 
 export interface SoundPackMeta {
   id: SoundPackTheme;
@@ -197,6 +198,19 @@ class SoundEffectsService {
   private volumeListeners: Set<(vol: number) => void> = new Set();
   private enabledListeners: Set<(enabled: boolean) => void> = new Set();
   private audioActivityListeners: Set<(durationMs: number) => void> = new Set();
+  private duckingEnabled: boolean = (() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const saved = localStorage.getItem('bti_soundfx_ducking');
+        if (saved !== null) return saved !== 'false';
+      } catch {}
+    }
+    return true;
+  })();
+  private duckRatio: number = 1.0;
+  private duckRestoreTimer: ReturnType<typeof setTimeout> | null = null;
+  private duckFadeInterval: ReturnType<typeof setInterval> | null = null;
+  private duckingListeners: Set<(state: { isDucking: boolean; enabled: boolean; ratio: number }) => void> = new Set();
 
   // Lucky Draw & App Phase background music controller (HTMLAudioElements loaded lazily on demand)
   private luckyDrawAudio: HTMLAudioElement | null = null;
@@ -333,6 +347,122 @@ class SoundEffectsService {
     return this.volume;
   }
 
+  private getEffectiveMusicVolume(): number {
+    return Math.max(0, Math.min(1, this.volume * this.duckRatio));
+  }
+
+  private applyEffectiveMusicVolume() {
+    const musicVol = this.getEffectiveMusicVolume();
+    if (this.luckyDrawSpinAudio) {
+      try {
+        this.luckyDrawSpinAudio.volume = musicVol;
+      } catch {}
+    }
+    if (this.luckyDrawWaitingAudio && !this.waitingFadeInterval) {
+      try {
+        this.luckyDrawWaitingAudio.volume = musicVol;
+      } catch {}
+    }
+    if (this.luckyDrawAudio) {
+      try {
+        this.luckyDrawAudio.volume = musicVol;
+      } catch {}
+    }
+  }
+
+  private notifyDuckingListeners() {
+    const payload = {
+      isDucking: this.duckRatio < 0.99,
+      enabled: this.duckingEnabled,
+      ratio: this.duckRatio,
+    };
+    this.duckingListeners.forEach((listener) => {
+      try {
+        listener(payload);
+      } catch {}
+    });
+  }
+
+  public isDuckingEnabled(): boolean {
+    return this.duckingEnabled;
+  }
+
+  public isCurrentlyDucking(): boolean {
+    return this.duckRatio < 0.99;
+  }
+
+  public setDuckingEnabled(enabled: boolean): void {
+    this.duckingEnabled = enabled;
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem('bti_soundfx_ducking', String(enabled));
+      } catch {}
+    }
+    if (!enabled) {
+      if (this.duckRestoreTimer) {
+        clearTimeout(this.duckRestoreTimer);
+        this.duckRestoreTimer = null;
+      }
+      if (this.duckFadeInterval) {
+        clearInterval(this.duckFadeInterval);
+        this.duckFadeInterval = null;
+      }
+      this.duckRatio = 1.0;
+      this.applyEffectiveMusicVolume();
+    }
+    this.notifyDuckingListeners();
+  }
+
+  public subscribeDucking(
+    listener: (state: { isDucking: boolean; enabled: boolean; ratio: number }) => void
+  ): () => void {
+    this.duckingListeners.add(listener);
+    return () => {
+      this.duckingListeners.delete(listener);
+    };
+  }
+
+  /**
+   * Smoothly attenuates background music during soundboard SFX cues (Audio Ducking),
+   * then gradually restores full volume once the cue ends.
+   */
+  public duckBackgroundAudio(durationMs: number = 2400, targetRatio: number = 0.25): void {
+    if (!this.duckingEnabled) return;
+    const clampedTarget = Math.max(0.08, Math.min(0.85, targetRatio));
+    if (this.duckRestoreTimer) {
+      clearTimeout(this.duckRestoreTimer);
+      this.duckRestoreTimer = null;
+    }
+    if (this.duckFadeInterval) {
+      clearInterval(this.duckFadeInterval);
+      this.duckFadeInterval = null;
+    }
+    this.duckRatio = clampedTarget;
+    this.applyEffectiveMusicVolume();
+    this.notifyDuckingListeners();
+
+    this.duckRestoreTimer = setTimeout(() => {
+      this.duckRestoreTimer = null;
+      const startRatio = this.duckRatio;
+      const startedAt = Date.now();
+      const restoreMs = 480;
+      this.duckFadeInterval = setInterval(() => {
+        const progress = Math.min(1, (Date.now() - startedAt) / restoreMs);
+        this.duckRatio = startRatio + (1.0 - startRatio) * progress;
+        this.applyEffectiveMusicVolume();
+        if (progress >= 1) {
+          this.duckRatio = 1.0;
+          this.applyEffectiveMusicVolume();
+          if (this.duckFadeInterval) {
+            clearInterval(this.duckFadeInterval);
+            this.duckFadeInterval = null;
+          }
+          this.notifyDuckingListeners();
+        }
+      }, 40);
+    }, Math.max(250, durationMs));
+  }
+
   public setVolume(vol: number): void {
     this.volume = Math.max(0, Math.min(1, vol));
     this.clearWaitingFade();
@@ -344,22 +474,10 @@ class SoundEffectsService {
         this.masterGain.gain.setValueAtTime(this.volume, this.ctx.currentTime);
       } catch {}
     }
-    if (this.luckyDrawSpinAudio) {
+    this.applyEffectiveMusicVolume();
+    if (this.luckyDrawWaitingAudio && this.luckyDrawActiveTrack === 'spinning' && !this.luckyDrawWaitingAudio.paused) {
       try {
-        this.luckyDrawSpinAudio.volume = this.volume;
-      } catch {}
-    }
-    if (this.luckyDrawWaitingAudio) {
-      try {
-        this.luckyDrawWaitingAudio.volume = this.volume;
-        if (this.luckyDrawActiveTrack === 'spinning' && !this.luckyDrawWaitingAudio.paused) {
-          this.luckyDrawWaitingAudio.pause();
-        }
-      } catch {}
-    }
-    if (this.luckyDrawAudio) {
-      try {
-        this.luckyDrawAudio.volume = this.volume;
+        this.luckyDrawWaitingAudio.pause();
       } catch {}
     }
     this.volumeListeners.forEach(listener => {
@@ -563,15 +681,15 @@ class SoundEffectsService {
   /**
    * Check if sound effects should be silenced (disabled, admin screen, or TTS speaking)
    */
-  public shouldSuppressAudio(): boolean {
+  public shouldSuppressAudio(bypassAdminMute: boolean = false): boolean {
     if (!this.enabled) return true;
-    if (this.adminMuted) return true;
+    if (!bypassAdminMute && this.adminMuted) return true;
     if (this.isTtsSpeaking()) return true;
     return false;
   }
 
-  private getAudioContext(): AudioContext | null {
-    if (this.shouldSuppressAudio()) return null;
+  private getAudioContext(bypassAdminMute: boolean = false): AudioContext | null {
+    if (this.shouldSuppressAudio(bypassAdminMute)) return null;
     if (typeof window === 'undefined') return null;
 
     const AudioContextClass = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
@@ -1503,7 +1621,7 @@ class SoundEffectsService {
           return;
         }
         spinAudio.loop = decision.shouldLoop;
-        spinAudio.volume = this.volume;
+        spinAudio.volume = this.getEffectiveMusicVolume();
         spinAudio.muted = false;
         if (spinAudio.paused) {
           this.attemptPlayLuckyDrawAudio(spinAudio, 'spinning');
@@ -1561,15 +1679,15 @@ class SoundEffectsService {
             this.attemptPlayLuckyDrawAudio(waitingAudio, 'waiting', true);
           } else {
             this.clearWaitingFade();
-            waitingAudio.volume = this.volume;
+            waitingAudio.volume = this.getEffectiveMusicVolume();
             this.attemptPlayLuckyDrawAudio(waitingAudio, 'waiting', false);
           }
         } else {
           if (this.waitingFadeMode === 'out') {
             this.clearWaitingFade();
-            waitingAudio.volume = this.volume;
+            waitingAudio.volume = this.getEffectiveMusicVolume();
           } else if (!this.waitingFadeInterval) {
-            waitingAudio.volume = this.volume;
+            waitingAudio.volume = this.getEffectiveMusicVolume();
           }
           this.luckyDrawIsPlaying = true;
           this.luckyDrawError = null;
@@ -2547,6 +2665,230 @@ class SoundEffectsService {
         osc.stop(now + 0.32);
       });
     } catch {}
+  }
+
+  /**
+   * Studio Applause Soundboard Synthesis (~2.3s auditorium crowd applause)
+   */
+  public playApplause(opts?: { bypassAdminMute?: boolean; duck?: boolean }) {
+    if (opts?.duck !== false) {
+      this.duckBackgroundAudio(2400, 0.25);
+    }
+    const ctx = this.getAudioContext(Boolean(opts?.bypassAdminMute));
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      const dest = this.getDestination(ctx);
+      const duration = 2.3;
+      const sampleCount = Math.floor(ctx.sampleRate * duration);
+      const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+
+      // Stochastic crowd bursts + transient clap density
+      for (let i = 0; i < sampleCount; i++) {
+        const t = i / ctx.sampleRate;
+        const swell = t < 0.25 ? t / 0.25 : Math.max(0, 1 - Math.pow((t - 0.25) / (duration - 0.25), 1.4));
+        const clapMod = 0.65 + 0.35 * Math.sin(t * 58) * Math.cos(t * 37);
+        data[i] = (Math.random() * 2 - 1) * swell * clapMod;
+      }
+
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+
+      const bandpass = ctx.createBiquadFilter();
+      bandpass.type = 'bandpass';
+      bandpass.frequency.setValueAtTime(1650, now);
+      bandpass.Q.value = 0.85;
+
+      const highShelf = ctx.createBiquadFilter();
+      highShelf.type = 'highshelf';
+      highShelf.frequency.value = 3200;
+      highShelf.gain.value = -4;
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.02, now);
+      gain.gain.linearRampToValueAtTime(0.55, now + 0.18);
+      gain.gain.setValueAtTime(0.48, now + 1.15);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+      noise.connect(bandpass);
+      bandpass.connect(highShelf);
+      highShelf.connect(gain);
+      gain.connect(dest);
+
+      noise.start(now);
+      noise.stop(now + duration);
+    } catch {}
+  }
+
+  /**
+   * Suspense Tension Drone (~2.6s sub-bass tension pad + final countdown pulse)
+   */
+  public playSuspenseDrone(opts?: { bypassAdminMute?: boolean; duck?: boolean }) {
+    if (opts?.duck !== false) {
+      this.duckBackgroundAudio(2700, 0.22);
+    }
+    const ctx = this.getAudioContext(Boolean(opts?.bypassAdminMute));
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      const dest = this.getDestination(ctx);
+      const duration = 2.6;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(190, now);
+      filter.frequency.exponentialRampToValueAtTime(720, now + duration * 0.85);
+      filter.Q.value = 3.2;
+
+      const master = ctx.createGain();
+      master.gain.setValueAtTime(0.01, now);
+      master.gain.linearRampToValueAtTime(0.35, now + 0.35);
+      master.gain.setValueAtTime(0.38, now + duration - 0.5);
+      master.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+      filter.connect(master);
+      master.connect(dest);
+
+      // Detuned dark drone pair
+      [55, 55.7, 110].forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        osc.type = idx === 2 ? 'triangle' : 'sawtooth';
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.linearRampToValueAtTime(freq * 1.04, now + duration);
+        osc.connect(filter);
+        osc.start(now);
+        osc.stop(now + duration);
+      });
+
+      // Heartbeat pulse hits every 0.5s
+      [0, 0.5, 1.0, 1.5, 2.0].forEach((offset) => {
+        const pulse = ctx.createOscillator();
+        const pulseGain = ctx.createGain();
+        pulse.type = 'sine';
+        pulse.frequency.setValueAtTime(92, now + offset);
+        pulse.frequency.exponentialRampToValueAtTime(38, now + offset + 0.16);
+        pulseGain.gain.setValueAtTime(0.32, now + offset);
+        pulseGain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.18);
+        pulse.connect(pulseGain);
+        pulseGain.connect(dest);
+        pulse.start(now + offset);
+        pulse.stop(now + offset + 0.18);
+      });
+    } catch {}
+  }
+
+  /**
+   * Cinematic Victory Fanfare (~2.5s ceremonial brass & chime fanfare for Top 3 Podium)
+   */
+  public playVictoryFanfare(opts?: { bypassAdminMute?: boolean; duck?: boolean }) {
+    if (opts?.duck !== false) {
+      this.duckBackgroundAudio(2600, 0.2);
+    }
+    const ctx = this.getAudioContext(Boolean(opts?.bypassAdminMute));
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      const dest = this.getDestination(ctx);
+
+      const melody: Array<{ freq: number; offset: number; dur: number; vol: number }> = [
+        { freq: 523.25, offset: 0.0, dur: 0.22, vol: 0.26 },   // C5
+        { freq: 659.25, offset: 0.14, dur: 0.22, vol: 0.26 },  // E5
+        { freq: 783.99, offset: 0.28, dur: 0.22, vol: 0.28 },  // G5
+        { freq: 1046.5, offset: 0.44, dur: 0.45, vol: 0.34 },  // C6
+        { freq: 783.99, offset: 0.72, dur: 0.2, vol: 0.24 },   // G5
+        { freq: 1046.5, offset: 0.92, dur: 1.45, vol: 0.36 },  // C6 hold
+      ];
+
+      melody.forEach((n) => {
+        const osc = ctx.createOscillator();
+        const shimmer = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        const start = now + n.offset;
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(n.freq, start);
+
+        shimmer.type = 'sine';
+        shimmer.frequency.setValueAtTime(n.freq * 2, start);
+
+        gain.gain.setValueAtTime(0.01, start);
+        gain.gain.linearRampToValueAtTime(n.vol, start + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + n.dur);
+
+        osc.connect(gain);
+        shimmer.connect(gain);
+        gain.connect(dest);
+
+        osc.start(start);
+        shimmer.start(start);
+        osc.stop(start + n.dur);
+        shimmer.stop(start + n.dur);
+      });
+    } catch {}
+  }
+
+  /**
+   * Unified Director Soundboard trigger with optional local audition & automatic audio ducking
+   */
+  public playDirectorPad(
+    cue: DirectorSoundCue,
+    opts?: { auditionLocally?: boolean; duck?: boolean }
+  ) {
+    const bypass = Boolean(opts?.auditionLocally);
+    const duck = opts?.duck !== false;
+    switch (cue) {
+      case 'APPLAUSE':
+        this.playApplause({ bypassAdminMute: bypass, duck });
+        break;
+      case 'SUSPENSE':
+        this.playSuspenseDrone({ bypassAdminMute: bypass, duck });
+        break;
+      case 'VICTORY':
+        this.playVictoryFanfare({ bypassAdminMute: bypass, duck });
+        break;
+      case 'TING': {
+        if (duck) this.duckBackgroundAudio(800, 0.35);
+        const ctx = this.getAudioContext(bypass);
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(1318.5, now);
+          osc.frequency.exponentialRampToValueAtTime(880, now + 0.18);
+          gain.gain.setValueAtTime(0.01, now);
+          gain.gain.linearRampToValueAtTime(0.28, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.connect(gain);
+          gain.connect(this.getDestination(ctx));
+          osc.start(now);
+          osc.stop(now + 0.26);
+        } catch {}
+        break;
+      }
+      case 'BUZZER': {
+        if (duck) this.duckBackgroundAudio(900, 0.3);
+        const ctx = this.getAudioContext(bypass);
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.exponentialRampToValueAtTime(98, now + 0.42);
+          gain.gain.setValueAtTime(0.35, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          osc.connect(gain);
+          gain.connect(this.getDestination(ctx));
+          osc.start(now);
+          osc.stop(now + 0.46);
+        } catch {}
+        break;
+      }
+    }
   }
 }
 

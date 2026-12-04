@@ -26,6 +26,7 @@ import { applyBatterySaverClasses, getBatterySaverMode, setBatterySaverMode } fr
 import { useLanguage } from './hooks/useLanguage';
 import { lazyWithRetry } from './utils/lazyWithRetry';
 import { ViewErrorBoundary } from './components/ViewErrorBoundary';
+import type { PolicyTab } from './components/PolicyPage';
 import {
   getStoredAdminAuth,
   getStoredAdminUser,
@@ -63,9 +64,9 @@ const SebAntiCheatGuard = lazyWithRetry(
   () => import('./components/SebAntiCheatGuard').then(m => ({ default: m.SebAntiCheatGuard })),
   'SebAntiCheatGuard'
 );
-const ChatAssistantWidget = lazyWithRetry(
-  () => import('./components/ChatAssistantWidget').then(m => ({ default: m.ChatAssistantWidget })),
-  'ChatAssistantWidget'
+const AudienceChatWidget = lazyWithRetry(
+  () => import('./components/AudienceChatWidget').then(m => ({ default: m.AudienceChatWidget })),
+  'AudienceChatWidget'
 );
 
 const AudienceView = lazyWithRetry(
@@ -426,7 +427,7 @@ export default function App() {
     }
   }, [localLanguage]);
 
-  const handleNavigateToPolicy = useCallback((targetTab?: 'PRIVACY' | 'TERMS_AI' | 'SUBJECT_RIGHTS') => {
+  const handleNavigateToPolicy = useCallback((targetTab?: PolicyTab) => {
     soundFx.playClick();
     vibrateTap();
     if (currentView !== 'policy') {
@@ -442,6 +443,10 @@ export default function App() {
         }
         window.history.pushState({ prevView: currentView }, '', url.toString());
       }
+    } else if (targetTab && typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      url.searchParams.set('tab', targetTab.toLowerCase());
+      window.history.replaceState({}, '', url.toString());
     }
     setCurrentView('policy');
   }, [currentView]);
@@ -909,7 +914,7 @@ export default function App() {
     }
   }, [user]);
   const handleOpenLandingPolicy = useCallback(() => handleNavigateToPolicy(), [handleNavigateToPolicy]);
-  const handleOpenPolicyTab = useCallback((tab?: 'PRIVACY' | 'TERMS_AI' | 'SUBJECT_RIGHTS') => {
+  const handleOpenPolicyTab = useCallback((tab?: PolicyTab) => {
     handleNavigateToPolicy(tab);
   }, [handleNavigateToPolicy]);
 
@@ -1557,8 +1562,8 @@ export default function App() {
           <FloatingDebugPanel gameState={gameState} />
         )}
 
-        {currentView !== 'projector' && currentView !== 'policy' && (
-          <ChatAssistantWidget
+        {currentView !== 'projector' && currentView !== 'policy' && currentView !== 'admin' && (
+          <AudienceChatWidget
             gameState={gameState}
             user={user}
             currentView={currentView}

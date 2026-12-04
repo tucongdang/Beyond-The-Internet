@@ -9,7 +9,6 @@ import {
   Shield,
   ShieldAlert,
   CheckCircle2,
-  X,
   AlertTriangle,
   Sparkles,
   Info,
@@ -28,6 +27,8 @@ import { GameState, EventScheduleConfig, EventStageStatus, TournamentMatchStage 
 import { syncService } from '../services/syncService';
 import { soundFx } from '../services/audioEffects';
 import { vibrateTap, vibrateSuccess } from '../utils/hapticUtils';
+import { ResponsiveModal } from './ui/ResponsiveModal';
+import { ConfirmDialog } from './ui/ConfirmDialog';
 
 export interface TournamentPresetOption {
   id: TournamentMatchStage;
@@ -191,8 +192,6 @@ export const AdminEventScheduleModal: React.FC<AdminEventScheduleModalProps> = (
       if (currentSchedule.concluding_message) setConcludingMessage(currentSchedule.concluding_message);
     }
   }, [isOpen, currentSchedule]);
-
-  if (!isOpen) return null;
 
   const showToast = (msg: string) => {
     if (triggerToast) {
@@ -376,73 +375,70 @@ export const AdminEventScheduleModal: React.FC<AdminEventScheduleModalProps> = (
   };
 
   return (
-    <div
-      className="fixed inset-0 z-[120] bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 animate-in fade-in duration-200"
-      onClick={onClose}
-    >
-      <div
-        className="w-full max-w-2xl bg-[#0f172a] border border-sky-500/40 rounded-[6px] shadow-2xl overflow-hidden flex flex-col max-h-[92vh]"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header */}
-        <div className="p-4 sm:p-5 border-b border-white/10 bg-gradient-to-r from-sky-950/60 via-slate-900 to-indigo-950/60 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-[4px] bg-sky-500/20 border border-sky-400/40 text-sky-300 flex items-center justify-center shadow-md">
-              <Calendar className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-base sm:text-lg font-black text-white tracking-tight">
-                  LỊCH TRÌNH & CẤU HÌNH TRẬN ĐẤU
-                </h2>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-[2px] bg-sky-500/20 text-sky-200 border border-sky-400/30 font-bold uppercase">
-                  ANTI-LEAK GATE
-                </span>
-              </div>
-              <p className="text-xs text-slate-400">
-                Thiết lập vòng đấu (Bán kết / Chung kết / Thử nghiệm), ngày giờ và điều phối trận
-              </p>
-            </div>
+    <>
+      <ResponsiveModal
+        isOpen={isOpen}
+        onClose={onClose}
+        maxWidth="2xl"
+        zIndexClass="z-[120]"
+        icon={<Calendar className="w-5 h-5 text-sky-300" />}
+        title={(
+          <span className="flex items-center gap-2 flex-wrap">
+            <span>LỊCH TRÌNH & CẤU HÌNH TRẬN ĐẤU</span>
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded-[2px] bg-sky-500/20 text-sky-200 border border-sky-400/30 font-bold uppercase">
+              ANTI-LEAK GATE
+            </span>
+          </span>
+        )}
+        subtitle="Thiết lập vòng đấu (Bán kết / Chung kết / Thử nghiệm), ngày giờ và điều phối trận"
+        bodyClassName="p-4 sm:p-6 space-y-5 text-xs sm:text-sm text-white/85"
+        footer={(
+          <div className="flex items-center justify-between gap-3 w-full">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2 rounded-[3px] bg-white/10 hover:bg-white/15 text-white/80 hover:text-white text-xs font-mono transition cursor-pointer"
+            >
+              Đóng
+            </button>
+
+            <button
+              type="button"
+              onClick={handleSaveConfig}
+              className="px-5 py-2 rounded-[3px] bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold text-xs font-mono shadow-md flex items-center gap-1.5 cursor-pointer transition active:scale-95"
+            >
+              <Save className="w-4 h-4" />
+              <span>Lưu Cấu Hình Trận Đấu & Lịch Trình</span>
+            </button>
           </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1.5 rounded-[3px] hover:bg-white/10 text-slate-400 hover:text-white transition cursor-pointer"
-            title="Đóng modal"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        {/* Body Content */}
-        <div className="p-4 sm:p-6 overflow-y-auto space-y-5 custom-scrollbar text-xs sm:text-sm text-slate-200">
-
+        )}
+      >
+        <div className="space-y-5">
           {/* Master Operational Control Bar (Start & End Buttons) */}
-          <div className="p-4 rounded-[4px] bg-gradient-to-r from-slate-900 via-indigo-950/40 to-slate-900 border border-white/15 shadow-xl space-y-3">
+          <div className="p-4 rounded-[3px] fluent-acrylic-subpanel border border-white/15 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2.5">
-              <div className="flex items-center gap-2">
-                <Radio className="w-4 h-4 text-sky-400 animate-pulse" />
-                <span className="font-mono font-bold text-xs uppercase tracking-wider text-slate-300">
+              <div className="flex items-center gap-2 flex-wrap">
+                <Radio className="w-4 h-4 text-sky-400" />
+                <span className="font-mono font-bold text-xs uppercase tracking-wider text-white/75">
                   Trạng Thái Hiện Tại:
                 </span>
                 {status === 'SCHEDULED' ? (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-[2px] text-xs font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40">
                     <Clock className="w-3 h-3" /> CHỜ KHAI MẠC (LOCKED)
                   </span>
                 ) : status === 'IN_PROGRESS' ? (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 animate-pulse">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[2px] text-xs font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+                    <span className="w-1.5 h-1.5 rounded-[2px] bg-emerald-400" />
                     ĐANG DIỄN RA (LIVE)
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-purple-500/20 text-purple-300 border border-purple-400/40">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-[2px] text-xs font-mono font-bold bg-purple-500/20 text-purple-300 border border-purple-400/40">
                     <Flag className="w-3 h-3" /> ĐÃ KẾT THÚC (BẾ MẠC)
                   </span>
                 )}
               </div>
 
-              <div className="text-[11px] font-mono text-slate-400">
+              <div className="text-[11px] font-mono text-white/55 tabular-nums">
                 Khán giả trực tuyến: <strong className="text-emerald-400">{activeAudienceCount}</strong>
               </div>
             </div>
@@ -520,13 +516,13 @@ export const AdminEventScheduleModal: React.FC<AdminEventScheduleModalProps> = (
           </div>
 
           {/* Section: Tournament Match Selection Presets */}
-          <div className="p-4 rounded-[4px] bg-slate-900 border border-white/10 space-y-3.5">
+          <div className="p-4 rounded-[3px] fluent-acrylic-subpanel border border-white/10 space-y-3.5">
             <div className="flex items-center justify-between border-b border-white/10 pb-2">
               <div className="flex items-center gap-2 font-mono font-bold text-xs uppercase tracking-wider text-amber-300">
                 <Trophy className="w-4 h-4 text-amber-400" />
                 <span>Vòng Đấu & Trận Đấu Giải (Tournament Match Presets)</span>
               </div>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white/5 text-slate-400 border border-white/10">
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded-[2px] bg-white/5 text-white/55 border border-white/10">
                 1-Click Quick Select
               </span>
             </div>
@@ -540,23 +536,23 @@ export const AdminEventScheduleModal: React.FC<AdminEventScheduleModalProps> = (
                     key={preset.id}
                     type="button"
                     onClick={() => applyMatchPreset(preset)}
-                    className={`p-2.5 rounded-[4px] text-left border transition-all duration-200 cursor-pointer flex flex-col justify-between gap-1.5 ${
+                    className={`p-2.5 rounded-[3px] text-left border transition-colors cursor-pointer flex flex-col justify-between gap-1.5 ${
                       isSelected
-                        ? 'bg-slate-800/90 border-amber-400 shadow-md ring-1 ring-amber-400/50 scale-[1.02]'
-                        : 'bg-slate-950/60 border-white/10 hover:bg-slate-800/40'
+                        ? 'bg-white/10 border-amber-400 ring-1 ring-amber-400/40'
+                        : 'bg-[#0D0420]/70 border-white/10 hover:bg-white/5'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-1">
                       <span className="text-base">{preset.icon}</span>
-                      <span className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded ${preset.badgeBg}`}>
+                      <span className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-[2px] ${preset.badgeBg}`}>
                         {preset.badge}
                       </span>
                     </div>
                     <div>
-                      <div className={`font-bold text-xs ${isSelected ? 'text-white' : 'text-slate-200'}`}>
+                      <div className={`font-bold text-xs ${isSelected ? 'text-white' : 'text-white/85'}`}>
                         {preset.label}
                       </div>
-                      <div className="text-[10px] text-slate-400 line-clamp-1">
+                      <div className="text-[10px] text-white/50 line-clamp-1">
                         {preset.subtitle}
                       </div>
                     </div>
@@ -566,9 +562,9 @@ export const AdminEventScheduleModal: React.FC<AdminEventScheduleModalProps> = (
             </div>
 
             {/* Match Customization Details */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t border-white/5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-white/10">
               <div className="space-y-1">
-                <label className="text-[11px] font-mono text-slate-300 block font-bold">
+                <label className="text-[11px] font-mono text-white/75 block font-bold">
                   Tên trận đấu hiển thị:
                 </label>
                 <input
@@ -576,12 +572,12 @@ export const AdminEventScheduleModal: React.FC<AdminEventScheduleModalProps> = (
                   value={matchName}
                   onChange={(e) => setMatchName(e.target.value)}
                   placeholder="Ví dụ: Trận Bán Kết 1 (Semi-Final 1)"
-                  className="w-full bg-slate-950 border border-white/15 focus:border-amber-400 text-white text-xs px-3 py-2 rounded-[3px] outline-none"
+                  className="fluent-input w-full text-xs px-3 py-2 rounded-[3px] text-white"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="text-[11px] font-mono text-slate-300 block font-bold">
+                <label className="text-[11px] font-mono text-white/75 block font-bold">
                   Phụ đề / Bảng đấu:
                 </label>
                 <input
@@ -589,21 +585,21 @@ export const AdminEventScheduleModal: React.FC<AdminEventScheduleModalProps> = (
                   value={matchSubtitle}
                   onChange={(e) => setMatchSubtitle(e.target.value)}
                   placeholder="Ví dụ: Bảng A - Tranh vé vào Chung Kết"
-                  className="w-full bg-slate-950 border border-white/15 focus:border-amber-400 text-white text-xs px-3 py-2 rounded-[3px] outline-none"
+                  className="fluent-input w-full text-xs px-3 py-2 rounded-[3px] text-white"
                 />
               </div>
             </div>
           </div>
 
           {/* Master Toggle: Enable Anti-Leak Waiting Room Gate */}
-          <div className="p-4 rounded-[4px] bg-slate-900 border border-white/10 space-y-2">
+          <div className="p-4 rounded-[3px] fluent-acrylic-subpanel border border-white/10 space-y-2">
             <div className="flex items-center justify-between gap-3">
               <div className="space-y-0.5">
                 <div className="flex items-center gap-2 font-bold text-white text-xs sm:text-sm">
                   <Shield className="w-4 h-4 text-sky-400" />
                   <span>Bật Phòng Chờ Khai Mạc (Bảo vệ nội dung đề thi trước giờ G)</span>
                 </div>
-                <p className="text-xs text-slate-400 leading-relaxed">
+                <p className="text-xs text-white/55 leading-relaxed">
                   Khi bật: Khán giả quét QR hoặc đăng ký sớm sẽ được giữ ở Phòng Chờ Khai Mạc có đồng hồ đếm ngược. Toàn bộ câu hỏi, đáp án được mã hóa bảo mật tuyệt đối cho đến khi Ban Tổ Chức bấm &ldquo;Bắt đầu&rdquo;.
                 </p>
               </div>
@@ -611,18 +607,20 @@ export const AdminEventScheduleModal: React.FC<AdminEventScheduleModalProps> = (
               {/* Toggle Switch */}
               <button
                 type="button"
+                role="switch"
+                aria-checked={enabled}
                 onClick={() => {
                   soundFx.playClick();
                   vibrateTap();
                   setEnabled(!enabled);
                 }}
-                className={`w-12 h-6 rounded-full transition-colors relative cursor-pointer shrink-0 ${
-                  enabled ? 'bg-sky-500' : 'bg-slate-700'
+                className={`w-12 h-6 rounded-[3px] transition-colors relative cursor-pointer shrink-0 border ${
+                  enabled ? 'bg-sky-500 border-sky-400' : 'bg-[#0D0420] border-white/20'
                 }`}
               >
                 <div
-                  className={`w-5 h-5 rounded-full bg-white transition-transform absolute top-0.5 ${
-                    enabled ? 'left-6.5' : 'left-0.5'
+                  className={`w-4 h-4 rounded-[2px] bg-white transition-transform absolute top-[3px] ${
+                    enabled ? 'translate-x-6.5' : 'translate-x-1'
                   }`}
                 />
               </button>
@@ -630,13 +628,13 @@ export const AdminEventScheduleModal: React.FC<AdminEventScheduleModalProps> = (
           </div>
 
           {/* Section: Date & Time Picker */}
-          <div className="p-4 rounded-[4px] bg-slate-900 border border-white/10 space-y-3">
+          <div className="p-4 rounded-[3px] fluent-acrylic-subpanel border border-white/10 space-y-3">
             <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-2">
-              <div className="flex items-center gap-2 font-mono font-bold text-xs uppercase tracking-wider text-slate-300">
+              <div className="flex items-center gap-2 font-mono font-bold text-xs uppercase tracking-wider text-white/75">
                 <Clock className="w-4 h-4 text-amber-400" />
                 <span>Ngày & Giờ Tổ Chức Sự Kiện</span>
               </div>
-              <span className="text-[11px] text-slate-400 font-mono">Múi giờ: GMT+7 (Hà Nội)</span>
+              <span className="text-[11px] text-white/50 font-mono">Múi giờ: GMT+7 (Hà Nội)</span>
             </div>
 
             <div className="space-y-2">
@@ -644,37 +642,37 @@ export const AdminEventScheduleModal: React.FC<AdminEventScheduleModalProps> = (
                 type="datetime-local"
                 value={scheduledStartTime}
                 onChange={(e) => setScheduledStartTime(e.target.value)}
-                className="w-full bg-slate-950 border border-white/15 focus:border-sky-400 text-white font-mono text-sm px-3.5 py-2.5 rounded-[3px] outline-none transition"
+                className="fluent-input w-full text-white font-mono text-sm px-3.5 py-2.5 rounded-[3px]"
               />
 
               {/* Quick Preset Buttons */}
               <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                <span className="text-[11px] font-mono text-slate-400 mr-1">Chọn nhanh:</span>
+                <span className="text-[11px] font-mono text-white/50 mr-1">Chọn nhanh:</span>
                 <button
                   type="button"
                   onClick={() => applyPreset(15 * 60 * 1000)}
-                  className="px-2 py-1 rounded-[2px] bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white border border-white/10 text-xs font-mono transition cursor-pointer"
+                  className="px-2 py-1 rounded-[2px] bg-white/5 hover:bg-white/10 text-white/75 hover:text-white border border-white/10 text-xs font-mono transition cursor-pointer"
                 >
                   +15 phút nữa
                 </button>
                 <button
                   type="button"
                   onClick={() => applyPreset(60 * 60 * 1000)}
-                  className="px-2 py-1 rounded-[2px] bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white border border-white/10 text-xs font-mono transition cursor-pointer"
+                  className="px-2 py-1 rounded-[2px] bg-white/5 hover:bg-white/10 text-white/75 hover:text-white border border-white/10 text-xs font-mono transition cursor-pointer"
                 >
                   +1 giờ nữa
                 </button>
                 <button
                   type="button"
                   onClick={() => applyFixedTimeToday(19, 30)}
-                  className="px-2 py-1 rounded-[2px] bg-white/5 hover:bg-white/10 text-amber-300 hover:text-amber-200 border border-amber-400/20 text-xs font-mono transition cursor-pointer"
+                  className="px-2 py-1 rounded-[2px] bg-white/5 hover:bg-white/10 text-amber-300 hover:text-amber-200 border border-amber-400/20 text-xs font-mono transition cursor-pointer tabular-nums"
                 >
                   19:30 Tối nay
                 </button>
                 <button
                   type="button"
                   onClick={() => applyFixedTimeToday(20, 0)}
-                  className="px-2 py-1 rounded-[2px] bg-white/5 hover:bg-white/10 text-sky-300 hover:text-sky-200 border border-sky-400/20 text-xs font-mono transition cursor-pointer"
+                  className="px-2 py-1 rounded-[2px] bg-white/5 hover:bg-white/10 text-sky-300 hover:text-sky-200 border border-sky-400/20 text-xs font-mono transition cursor-pointer tabular-nums"
                 >
                   20:00 Tối nay
                 </button>
@@ -682,12 +680,12 @@ export const AdminEventScheduleModal: React.FC<AdminEventScheduleModalProps> = (
             </div>
 
             {/* Auto Start Option */}
-            <div className="flex items-center justify-between gap-3 pt-2 border-t border-white/5">
+            <div className="flex items-center justify-between gap-3 pt-2 border-t border-white/10">
               <div>
-                <span className="text-xs font-bold text-slate-200 block">
+                <span className="text-xs font-bold text-white/85 block">
                   Tự động chuyển vào sàn đấu khi tới giờ
                 </span>
-                <span className="text-[11px] text-slate-400 block">
+                <span className="text-[11px] text-white/50 block">
                   Khuyên dùng: Tắt tùy chọn này để Ban Tổ Chức chủ động bấm &ldquo;Bắt đầu&rdquo; sau khi MC khai mạc xong.
                 </span>
               </div>
@@ -695,21 +693,21 @@ export const AdminEventScheduleModal: React.FC<AdminEventScheduleModalProps> = (
                 type="checkbox"
                 checked={autoStartOnTime}
                 onChange={(e) => setAutoStartOnTime(e.target.checked)}
-                className="w-4 h-4 rounded accent-sky-500 cursor-pointer"
+                className="w-4 h-4 rounded-[2px] accent-[#F7CAC9] cursor-pointer"
               />
             </div>
           </div>
 
           {/* Section: Event Information (Title, Location, Briefing) */}
-          <div className="p-4 rounded-[4px] bg-slate-900 border border-white/10 space-y-3">
-            <div className="flex items-center gap-2 font-mono font-bold text-xs uppercase tracking-wider text-slate-300 border-b border-white/10 pb-2">
+          <div className="p-4 rounded-[3px] fluent-acrylic-subpanel border border-white/10 space-y-3">
+            <div className="flex items-center gap-2 font-mono font-bold text-xs uppercase tracking-wider text-white/75 border-b border-white/10 pb-2">
               <Info className="w-4 h-4 text-purple-400" />
               <span>Thông Tin & Thông Điệp Sự Kiện</span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1">
-                <label className="text-[11px] font-mono text-slate-300 block font-bold">
+                <label className="text-[11px] font-mono text-white/75 block font-bold">
                   Tiêu đề sự kiện lớn:
                 </label>
                 <input
@@ -717,12 +715,12 @@ export const AdminEventScheduleModal: React.FC<AdminEventScheduleModalProps> = (
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="Ví dụ: Beyond The Internet 2027"
-                  className="w-full bg-slate-950 border border-white/15 focus:border-sky-400 text-white text-xs px-3 py-2 rounded-[3px] outline-none"
+                  className="fluent-input w-full text-white text-xs px-3 py-2 rounded-[3px]"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="text-[11px] font-mono text-slate-300 block font-bold">
+                <label className="text-[11px] font-mono text-white/75 block font-bold">
                   Địa điểm tổ chức:
                 </label>
                 <input
@@ -730,114 +728,63 @@ export const AdminEventScheduleModal: React.FC<AdminEventScheduleModalProps> = (
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
                   placeholder="Ví dụ: Hội trường A / Sân khấu chính"
-                  className="w-full bg-slate-950 border border-white/15 focus:border-sky-400 text-white text-xs px-3 py-2 rounded-[3px] outline-none"
+                  className="fluent-input w-full text-white text-xs px-3 py-2 rounded-[3px]"
                 />
               </div>
             </div>
 
             <div className="space-y-1">
-              <label className="text-[11px] font-mono text-slate-300 block font-bold">
+              <label className="text-[11px] font-mono text-white/75 block font-bold">
                 Lời dặn gửi khán giả (Hiển thị trong Phòng Chờ Khai Mạc):
               </label>
               <textarea
                 value={briefingNote}
                 onChange={(e) => setBriefingNote(e.target.value)}
                 rows={2}
-                className="w-full bg-slate-950 border border-white/15 focus:border-sky-400 text-white text-xs p-2.5 rounded-[3px] outline-none resize-none leading-relaxed"
+                className="fluent-textarea w-full text-white text-xs p-2.5 rounded-[3px] resize-none leading-relaxed"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="text-[11px] font-mono text-slate-300 block font-bold">
+              <label className="text-[11px] font-mono text-white/75 block font-bold">
                 Thông điệp bế mạc (Hiển thị khi Kết Thúc Sự Kiện):
               </label>
               <textarea
                 value={concludingMessage}
                 onChange={(e) => setConcludingMessage(e.target.value)}
                 rows={2}
-                className="w-full bg-slate-950 border border-white/15 focus:border-sky-400 text-white text-xs p-2.5 rounded-[3px] outline-none resize-none leading-relaxed"
+                className="fluent-textarea w-full text-white text-xs p-2.5 rounded-[3px] resize-none leading-relaxed"
               />
             </div>
           </div>
-
         </div>
+      </ResponsiveModal>
 
-        {/* Footer Actions */}
-        <div className="p-4 sm:p-5 border-t border-white/10 bg-slate-950/80 flex items-center justify-between gap-3">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2 rounded-[3px] bg-white/10 hover:bg-white/15 text-slate-300 hover:text-white text-xs font-mono transition cursor-pointer"
-          >
-            Đóng
-          </button>
-
-          <button
-            type="button"
-            onClick={handleSaveConfig}
-            className="px-5 py-2 rounded-[3px] bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold text-xs font-mono shadow-md flex items-center gap-1.5 cursor-pointer transition active:scale-95"
-          >
-            <Save className="w-4 h-4" />
-            <span>Lưu Cấu Hình Trận Đấu & Lịch Trình</span>
-          </button>
-        </div>
-
-        {/* Confirm Action Sub-Dialog */}
-        {confirmAction && (
-          <div className="fixed inset-0 z-[150] bg-black/85 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-150">
-            <div className="max-w-md w-full bg-[#13072b] border border-amber-400/40 rounded-[6px] p-5 sm:p-6 shadow-2xl text-white space-y-4">
-              <div className="flex items-center gap-3">
-                <div className={`w-10 h-10 rounded-[4px] flex items-center justify-center shrink-0 ${
-                  confirmAction.type === 'START' ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-400/40' :
-                  confirmAction.type === 'END' ? 'bg-rose-500/20 text-rose-400 border border-rose-400/40' :
-                  'bg-amber-500/20 text-amber-400 border border-amber-400/40'
-                }`}>
-                  {confirmAction.type === 'START' ? <Play className="w-5 h-5 fill-current" /> :
-                   confirmAction.type === 'END' ? <Flag className="w-5 h-5" /> :
-                   <RotateCcw className="w-5 h-5" />}
-                </div>
-                <div>
-                  <h3 className="font-bold text-sm sm:text-base text-white">{confirmAction.title}</h3>
-                  <p className="text-xs text-slate-400">Xác nhận thao tác vận hành sự kiện</p>
-                </div>
-              </div>
-
-              <p className="text-xs sm:text-sm text-slate-200 leading-relaxed bg-black/30 p-3 rounded-[4px] border border-white/10">
-                {confirmAction.message}
-              </p>
-
-              <div className="flex items-center justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setConfirmAction(null)}
-                  className="px-3.5 py-1.5 rounded-[3px] bg-white/10 hover:bg-white/15 text-xs font-mono text-slate-300 transition cursor-pointer"
-                >
-                  Hủy Bỏ
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (confirmAction.type === 'START') {
-                      handleConfirmStartEvent();
-                    } else if (confirmAction.type === 'END') {
-                      handleConfirmEndEvent();
-                    } else if (confirmAction.type === 'RESET') {
-                      handleConfirmResetScheduled();
-                    }
-                  }}
-                  className={`px-4 py-1.5 rounded-[3px] font-bold text-xs font-mono shadow-md transition cursor-pointer ${
-                    confirmAction.type === 'START' ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950' :
-                    confirmAction.type === 'END' ? 'bg-rose-600 hover:bg-rose-500 text-white' :
-                    'bg-amber-500 hover:bg-amber-400 text-slate-950'
-                  }`}
-                >
-                  Đồng Ý Thực Hiện
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
+      <ConfirmDialog
+        isOpen={Boolean(confirmAction)}
+        onClose={() => setConfirmAction(null)}
+        onConfirm={() => {
+          if (!confirmAction) return;
+          if (confirmAction.type === 'START') {
+            handleConfirmStartEvent();
+          } else if (confirmAction.type === 'END') {
+            handleConfirmEndEvent();
+          } else if (confirmAction.type === 'RESET') {
+            handleConfirmResetScheduled();
+          }
+        }}
+        title={confirmAction?.title || ''}
+        description={confirmAction?.message}
+        tone={confirmAction?.type === 'END' ? 'danger' : confirmAction?.type === 'RESET' ? 'warning' : 'neutral'}
+        confirmLabel="Đồng Ý Thực Hiện"
+        cancelLabel="Hủy Bỏ"
+        zIndexClass="z-[150]"
+        icon={
+          confirmAction?.type === 'START' ? <Play className="w-5 h-5 fill-current text-emerald-400" /> :
+          confirmAction?.type === 'END' ? <Flag className="w-5 h-5 text-rose-400" /> :
+          <RotateCcw className="w-5 h-5 text-amber-400" />
+        }
+      />
+    </>
   );
 };

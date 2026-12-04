@@ -75,10 +75,24 @@ import { AudienceQAModal } from '../src/components/AudienceQAModal.tsx';
 import { ProfileModal } from '../src/components/ProfileModal.tsx';
 import { CountdownTimer } from '../src/components/CountdownTimer.tsx';
 import { ProjectorRevealStage } from '../src/components/projector/ProjectorRevealStage.tsx';
+import { Top3Podium } from '../src/components/projector/Top3Podium.tsx';
+import { GrandFinaleProjectorOverlay } from '../src/components/GrandFinaleProjectorOverlay.tsx';
+import { PostMatchCardModal } from '../src/components/PostMatchCardModal.tsx';
+import { DirectorSoundboard } from '../src/components/admin/DirectorSoundboard.tsx';
+import { SoundFxAdmin } from '../src/components/SoundFxAdmin.tsx';
+import { LiveStakingOddsBar } from '../src/components/LiveStakingOddsBar.tsx';
+import { ConfidenceStaking } from '../src/components/ConfidenceStaking.tsx';
+import { AudiencePredictionWidget } from '../src/components/AudiencePredictionWidget.tsx';
 import { PolicyPage } from '../src/components/PolicyPage.tsx';
+import { ProjectorQuestionStage } from '../src/components/projector/ProjectorQuestionStage.tsx';
+import { ProjectorVcnvStage } from '../src/components/projector/ProjectorVcnvStage.tsx';
+import { ProjectorWaitingRoom } from '../src/components/ProjectorWaitingRoom.tsx';
+import { LuckyDrawProjector } from '../src/components/LuckyDrawProjector.tsx';
+import { AudienceVcnvView } from '../src/components/audience/AudienceVcnvView.tsx';
 import { getUnifiedStageStatus, getUnifiedConnectionStatus } from '../src/utils/statusPresentation.ts';
 import { t } from '../src/utils/i18n.ts';
 import { syncService } from '../src/services/syncService.ts';
+import { soundFx } from '../src/services/audioEffects.ts';
 import type { GameState, LatencyHistoryPoint, LeaderboardSummaryDoc, UserInfo, UserResponse } from '../src/types.ts';
 
 after(() => {
@@ -1613,6 +1627,583 @@ describe('React Component Static Markup and Interaction Flows', () => {
     assert.ok(revealStageMarkup.includes('85%'));
     assert.ok(revealStageMarkup.includes('transition-all duration-700 ease-out'));
     assert.ok(revealStageMarkup.includes('border-r-2 border-emerald-400'));
+  });
+
+  it('Top3Podium and GrandFinaleProjectorOverlay render 3-step Olympic Victory Podium with Gold/Silver/Bronze tokens', () => {
+    const podiumMarkup = renderToStaticMarkup(
+      React.createElement(Top3Podium, {
+        topScorers: [
+          {
+            uid: 'u1',
+            name: 'Trần Gia Bảo',
+            mssv: '23120001',
+            rank: 1,
+            totalScore: 2450,
+            correctAnswersCount: 12,
+            totalAnswered: 14,
+            accuracyRate: 86,
+            avgLatency: 2.15,
+            totalLatency: 30.1,
+            lastActiveTimestamp: 1700000000000,
+            roundScores: { round1: 600, round2: 650, round3: 600, round4: 600 },
+          },
+          {
+            uid: 'u2',
+            name: 'Lê Ngọc Mai',
+            mssv: '23120002',
+            rank: 2,
+            totalScore: 2100,
+            correctAnswersCount: 11,
+            totalAnswered: 14,
+            accuracyRate: 79,
+            avgLatency: 2.85,
+            totalLatency: 39.9,
+            lastActiveTimestamp: 1700000000000,
+            roundScores: { round1: 500, round2: 550, round3: 550, round4: 500 },
+          },
+          {
+            uid: 'u3',
+            name: 'Phạm Hoàng Nam',
+            mssv: '23120003',
+            rank: 3,
+            totalScore: 1850,
+            correctAnswersCount: 10,
+            totalAnswered: 14,
+            accuracyRate: 71,
+            avgLatency: 3.12,
+            totalLatency: 43.7,
+            lastActiveTimestamp: 1700000000000,
+            roundScores: { round1: 450, round2: 500, round3: 450, round4: 450 },
+          },
+        ],
+        localLanguage: 'vi',
+      })
+    );
+
+    assert.ok(podiumMarkup.includes('id="projector-top3-podium"'));
+    assert.ok(podiumMarkup.includes('data-podium-rank="1"'));
+    assert.ok(podiumMarkup.includes('data-podium-rank="2"'));
+    assert.ok(podiumMarkup.includes('data-podium-rank="3"'));
+    assert.ok(podiumMarkup.includes('#F59E0B'));
+    assert.ok(podiumMarkup.includes('#E2E8F0'));
+    assert.ok(podiumMarkup.includes('#D97706'));
+    assert.ok(podiumMarkup.includes('backdrop-blur-2xl'));
+    assert.ok(podiumMarkup.includes('ring-amber-400/50'));
+    assert.ok(podiumMarkup.includes('tabular-nums'));
+    assert.ok(podiumMarkup.includes('23120001'));
+    assert.ok(podiumMarkup.includes('2,450'));
+
+    const emptyPodium = renderToStaticMarkup(
+      React.createElement(Top3Podium, { topScorers: [], localLanguage: 'vi' })
+    );
+    assert.ok(emptyPodium.includes('Chưa có dữ liệu xếp hạng bục vinh danh'));
+
+    const finaleMarkup = renderToStaticMarkup(
+      React.createElement(GrandFinaleProjectorOverlay, {
+        grandFinale: {
+          active: true,
+          timestamp: 1700000000000,
+          winner: {
+            uid: 'u1',
+            name: 'Trần Gia Bảo',
+            mssv: '23120001',
+            teamName: 'Đội Alpha',
+            rank: 1,
+            totalScore: 2450,
+            correctAnswersCount: 12,
+            totalAnswered: 14,
+            accuracyRate: 86,
+            avgLatency: 2.15,
+          },
+          runnersUp: [
+            {
+              uid: 'u2',
+              name: 'Lê Ngọc Mai',
+              mssv: '23120002',
+              teamName: 'Đội Beta',
+              rank: 2,
+              totalScore: 2100,
+              correctAnswersCount: 11,
+              totalAnswered: 14,
+              accuracyRate: 79,
+              avgLatency: 2.85,
+            },
+            {
+              uid: 'u3',
+              name: 'Phạm Hoàng Nam',
+              mssv: '23120003',
+              teamName: 'Đội Gamma',
+              rank: 3,
+              totalScore: 1850,
+              correctAnswersCount: 10,
+              totalAnswered: 14,
+              accuracyRate: 71,
+              avgLatency: 3.12,
+            },
+          ],
+        },
+        showControls: true,
+        onClose: () => {},
+      })
+    );
+
+    assert.ok(finaleMarkup.includes('id="grand-finale-projector-overlay"'));
+    assert.ok(finaleMarkup.includes('data-finale-rank="1"'));
+    assert.ok(finaleMarkup.includes('data-finale-rank="2"'));
+    assert.ok(finaleMarkup.includes('data-finale-rank="3"'));
+    assert.ok(finaleMarkup.includes('Trần Gia Bảo'));
+    assert.ok(finaleMarkup.includes('Lê Ngọc Mai'));
+    assert.ok(finaleMarkup.includes('Phạm Hoàng Nam'));
+    assert.ok(finaleMarkup.includes('Thả Pháo Hoa'));
+    assert.ok(finaleMarkup.includes('backdrop-blur-2xl'));
+    assert.ok(finaleMarkup.includes('ring-amber-400/50'));
+    assert.ok(finaleMarkup.includes('min-h-[44px]'));
+  });
+
+  it('EventConcludedView and PostMatchCardModal expose crisp >=44px e-certificate actions', () => {
+    const concludedMarkup = renderToStaticMarkup(
+      React.createElement(EventConcludedView, {
+        gameState: SAMPLE_GAME_STATE,
+        user: SAMPLE_USER,
+        userScore: 1950,
+        userRank: 2,
+        correctCount: 9,
+        totalAnswered: 10,
+        onOpenLeaderboard: () => {},
+        onOpenAchievementCard: () => {},
+      })
+    );
+
+    assert.ok(concludedMarkup.includes('id="btn-concluded-achievement-card"'));
+    assert.ok(concludedMarkup.includes('Tải Bằng Khen Điện Tử (PNG)'));
+    assert.ok(concludedMarkup.includes('min-h-[44px]'));
+
+    const cardModalMarkup = renderToStaticMarkup(
+      React.createElement(PostMatchCardModal, {
+        isOpen: true,
+        onClose: () => {},
+        user: SAMPLE_USER,
+        totalScore: 1950,
+        rank: 2,
+        totalContestants: 150,
+        accuracyRate: 90,
+        maxStreak: 6,
+        isSurvivor: true,
+      })
+    );
+
+    assert.ok(cardModalMarkup.includes('role="dialog"'));
+    assert.ok(cardModalMarkup.includes('id="btn-download-achievement-png"'));
+    assert.ok(cardModalMarkup.includes('Tải Bằng Khen Điện Tử (PNG)'));
+    assert.ok(cardModalMarkup.includes('bg-[#100526]'));
+    assert.ok(cardModalMarkup.includes('min-h-[44px]'));
+  });
+
+  it('DirectorSoundboard, SoundFxAdmin, and soundFx Audio Ducking support 5 SFX pads and non-blocking ducking', () => {
+    const hudMarkup = renderToStaticMarkup(
+      React.createElement(DirectorSoundboard, {
+        gameState: SAMPLE_GAME_STATE,
+        triggerToast: () => {},
+      })
+    );
+
+    assert.ok(hudMarkup.includes('id="director-soundboard-hud"'));
+    assert.ok(hudMarkup.includes('id="btn-soundboard-pad-applause"'));
+    assert.ok(hudMarkup.includes('id="btn-soundboard-pad-suspense"'));
+    assert.ok(hudMarkup.includes('id="btn-soundboard-pad-ting"'));
+    assert.ok(hudMarkup.includes('id="btn-soundboard-pad-buzzer"'));
+    assert.ok(hudMarkup.includes('id="btn-soundboard-pad-victory"'));
+    assert.ok(hudMarkup.includes('[Alt+1]'));
+    assert.ok(hudMarkup.includes('[Alt+5]'));
+    assert.ok(hudMarkup.includes('id="btn-soundboard-toggle-audition"'));
+    assert.ok(hudMarkup.includes('id="btn-soundboard-toggle-ducking"'));
+    assert.ok(hudMarkup.includes('id="btn-soundboard-ceremony-toggle"'));
+
+    const soundAdminMarkup = renderToStaticMarkup(React.createElement(SoundFxAdmin));
+    assert.ok(soundAdminMarkup.includes('id="btn-soundfx-applause"'));
+    assert.ok(soundAdminMarkup.includes('id="btn-soundfx-suspense"'));
+    assert.ok(soundAdminMarkup.includes('id="btn-soundfx-victory"'));
+    assert.ok(soundAdminMarkup.includes('Audio Ducking'));
+
+    const prevDucking = soundFx.isDuckingEnabled();
+    soundFx.setDuckingEnabled(true);
+    assert.equal(soundFx.isDuckingEnabled(), true);
+
+    let lastDuckState = { enabled: true, isDucking: false };
+    const unsubDuck = soundFx.subscribeDucking((st) => {
+      lastDuckState = st;
+    });
+    assert.equal(lastDuckState.enabled, true);
+
+    soundFx.duckBackgroundAudio(80, 0.25);
+    assert.equal(soundFx.isCurrentlyDucking(), true);
+    assert.equal(lastDuckState.isDucking, true);
+
+    // Safe SSR invocation with zero browser AudioContext crashes
+    assert.doesNotThrow(() => {
+      soundFx.playApplause({ bypassAdminMute: true });
+      soundFx.playSuspenseDrone({ bypassAdminMute: true });
+      soundFx.playVictoryFanfare({ bypassAdminMute: true });
+      soundFx.playDirectorPad('TING', { auditionLocally: true, duck: true });
+    });
+
+    soundFx.setDuckingEnabled(false);
+    assert.equal(soundFx.isDuckingEnabled(), false);
+    assert.equal(soundFx.isCurrentlyDucking(), false);
+    unsubDuck();
+    soundFx.setDuckingEnabled(prevDucking);
+  });
+
+  it('LiveStakingOddsBar, ConfidenceStaking, and AudiencePredictionWidget render proportional 4-podium odds and thumb-zone hitboxes', () => {
+    const oddsBarMarkup = renderToStaticMarkup(
+      React.createElement(LiveStakingOddsBar, {
+        isVi: true,
+        items: [
+          { id: 'c1', label: 'Thí sinh 1', shortLabel: 'TS1', color: '#38bdf8', percentage: 40, isSelected: true },
+          { id: 'c2', label: 'Thí sinh 2', shortLabel: 'TS2', color: '#f43f5e', percentage: 25, isSelected: false },
+          { id: 'c3', label: 'Thí sinh 3', shortLabel: 'TS3', color: '#10b981', percentage: 20, isSelected: false },
+          { id: 'c4', label: 'Thí sinh 4', shortLabel: 'TS4', color: '#f59e0b', percentage: 15, isSelected: false },
+        ],
+      })
+    );
+
+    assert.ok(oddsBarMarkup.includes('id="live-staking-odds-bar"'));
+    assert.ok(oddsBarMarkup.includes('data-odds-segment="c1"'));
+    assert.ok(oddsBarMarkup.includes('data-odds-segment="c4"'));
+    assert.ok(oddsBarMarkup.includes('40%'));
+    assert.ok(oddsBarMarkup.includes('tabular-nums'));
+
+    const stakingMarkup = renderToStaticMarkup(
+      React.createElement(ConfidenceStaking, {
+        gameState: {
+          ...SAMPLE_GAME_STATE,
+          status: 'ACTIVE',
+          teams: [
+            { id: 'team_alpha', name: 'Thí sinh Alpha', color: '#38bdf8' },
+            { id: 'team_beta', name: 'Thí sinh Beta', color: '#f43f5e' },
+            { id: 'team_gamma', name: 'Thí sinh Gamma', color: '#10b981' },
+            { id: 'team_delta', name: 'Thí sinh Delta', color: '#f59e0b' },
+          ],
+        },
+        user: SAMPLE_USER,
+      })
+    );
+
+    assert.ok(stakingMarkup.includes('id="live-staking-odds-bar"'));
+    assert.ok(stakingMarkup.includes('id="btn-unified-staking-mode-switch"'));
+    assert.ok(stakingMarkup.includes('min-h-[64px]'));
+
+    const widgetMarkup = renderToStaticMarkup(
+      React.createElement(AudiencePredictionWidget, {
+        gameState: {
+          ...SAMPLE_GAME_STATE,
+          status: 'ACTIVE',
+        },
+        user: SAMPLE_USER,
+      })
+    );
+
+    assert.ok(widgetMarkup.includes('id="live-staking-odds-bar"'));
+    assert.ok(widgetMarkup.includes('id="btn-widget-confirm-prediction"'));
+    assert.ok(widgetMarkup.includes('min-h-[64px]'));
+    assert.ok(widgetMarkup.includes('min-h-[48px]'));
+  });
+
+  it('Projector stage components apply Fluent UI v2 Mica/Acrylic surfaces (2px-4px radius) and tabular-nums without static ping dots', () => {
+    const sampleSurvival = {
+      survivorsCount: 35,
+      totalContestants: 40,
+      isUserAlive: true,
+      survivalRate: 88,
+    };
+
+    const qStandby = renderToStaticMarkup(
+      React.createElement(ProjectorQuestionStage, {
+        gameState: { ...SAMPLE_GAME_STATE, status: 'STANDBY' },
+        voteStats: { total: 0, counts: {} },
+        survivalStats: sampleSurvival,
+        totalTimeLimit: 15,
+        timerComponent: React.createElement('div', null, '15s'),
+        speedTrackComponent: null,
+      })
+    );
+    assert.ok(qStandby.includes('id="projector-stage-standby"'));
+    assert.ok(qStandby.includes('fluent-acrylic-panel'));
+    assert.ok(qStandby.includes('rounded-[4px]'));
+    assert.ok(!qStandby.includes('animate-pulse'));
+
+    const qActiveMc = renderToStaticMarkup(
+      React.createElement(ProjectorQuestionStage, {
+        gameState: { ...SAMPLE_GAME_STATE, status: 'ACTIVE', round_type: 'MULTIPLE_CHOICE' },
+        voteStats: { total: 40, counts: { A: 24, B: 10, C: 4, D: 2 } },
+        survivalStats: sampleSurvival,
+        totalTimeLimit: 15,
+        timerComponent: React.createElement('div', null, '12s'),
+        speedTrackComponent: null,
+      })
+    );
+    assert.ok(qActiveMc.includes('id="projector-question-stage"'));
+    assert.ok(qActiveMc.includes('fluent-acrylic-panel'));
+    assert.ok(qActiveMc.includes('fluent-acrylic-subpanel'));
+    assert.ok(qActiveMc.includes('rounded-[2px]'));
+    assert.ok(qActiveMc.includes('tabular-nums'));
+
+    const qShort = renderToStaticMarkup(
+      React.createElement(ProjectorQuestionStage, {
+        gameState: { ...SAMPLE_GAME_STATE, status: 'ACTIVE', round_type: 'SHORT_ANSWER', options: {} },
+        voteStats: { total: 12, counts: {} },
+        survivalStats: sampleSurvival,
+        totalTimeLimit: 20,
+        timerComponent: React.createElement('div', null, '18s'),
+        speedTrackComponent: null,
+      })
+    );
+    assert.ok(qShort.includes('fluent-acrylic-panel'));
+    assert.ok(qShort.includes('tabular-nums'));
+
+    const vcnvStandby = renderToStaticMarkup(
+      React.createElement(ProjectorVcnvStage, {
+        gameState: { ...SAMPLE_GAME_STATE, round_type: 'VCNV', vcnv_status: 'IDLE' as any },
+        voteStatsTotal: 0,
+        showHeatmap: false,
+        shortStats: null,
+        riskSubmissionsCount: 0,
+        getHeatColor: () => ({ bg: '', glow: '', badge: '' }),
+        renderHorizontalClueRows: () => null,
+      })
+    );
+    assert.ok(vcnvStandby.includes('id="projector-vcnv-standby"'));
+    assert.ok(vcnvStandby.includes('fluent-acrylic-panel'));
+    assert.ok(vcnvStandby.includes('rounded-[4px]'));
+    assert.ok(!vcnvStandby.includes('animate-ping'));
+
+    const vcnvActiveRisk = renderToStaticMarkup(
+      React.createElement(ProjectorVcnvStage, {
+        gameState: {
+          ...SAMPLE_GAME_STATE,
+          round_type: 'VCNV',
+          vcnv_status: 'OPEN',
+          vcnv_risk_status: 'COUNTDOWN_10S',
+          vcnv_keyword: 'DEEPFAKE',
+        },
+        voteStatsTotal: 25,
+        showHeatmap: true,
+        shortStats: { total: 25, list: [{ raw: 'DEEPFAKE', count: 18 }] },
+        riskSubmissionsCount: 9,
+        getHeatColor: () => ({ bg: 'bg-cyan-500/20', glow: '', badge: 'text-cyan-300' }),
+        renderHorizontalClueRows: () => React.createElement('div', null, 'Clues'),
+      })
+    );
+    assert.ok(vcnvActiveRisk.includes('id="projector-vcnv-stage"'));
+    assert.ok(vcnvActiveRisk.includes('fluent-acrylic-panel'));
+    assert.ok(vcnvActiveRisk.includes('fluent-acrylic-subpanel'));
+    assert.ok(!vcnvActiveRisk.includes('animate-ping'));
+
+    const waitingMarkup = renderToStaticMarkup(
+      React.createElement(ProjectorWaitingRoom, {
+        gameState: SAMPLE_GAME_STATE,
+        activeCount: 180,
+      })
+    );
+    assert.ok(waitingMarkup.includes('id="projector-waiting-room"'));
+    assert.ok(waitingMarkup.includes('fluent-mica-canvas'));
+    assert.ok(waitingMarkup.includes('fluent-acrylic-subpanel'));
+    assert.ok(waitingMarkup.includes('tabular-nums'));
+
+    const luckyMarkup = renderToStaticMarkup(
+      React.createElement(LuckyDrawProjector, {
+        gameState: {
+          ...SAMPLE_GAME_STATE,
+          active_module: 'LUCKY_DRAW',
+          lucky_draw: {
+            status: 'IDLE',
+            winner: null,
+            filter_label: 'Toàn bộ khán giả',
+            eligible_count: 150,
+          },
+        },
+        isVirtual: true,
+      })
+    );
+    assert.ok(luckyMarkup.includes('id="projector-lucky-draw-stage"'));
+    assert.ok(luckyMarkup.includes('fluent-acrylic-panel'));
+    assert.ok(luckyMarkup.includes('rounded-[4px]'));
+    assert.ok(luckyMarkup.includes('tabular-nums'));
+  });
+
+  it('Audience views & VCNV enforce Fluent Acrylic (3-4px), >=48px/64px thumb-zone hitboxes, and zero static pulse dots', () => {
+    const vcnvAudienceMarkup = renderToStaticMarkup(
+      React.createElement(AudienceVcnvView, {
+        gameState: { ...SAMPLE_GAME_STATE, round_type: 'VCNV', vcnv_status: 'OPEN' },
+        user: SAMPLE_USER,
+        localLanguage: 'vi',
+        showQuestionSkeleton: false,
+        isPendingSync: false,
+        riskAnswerText: '',
+        onChangeRiskAnswerText: () => {},
+        riskCnvText: '',
+        onChangeRiskCnvText: () => {},
+        hasSubmittedRisk: false,
+        isEditingRisk: false,
+        onSetIsEditingRisk: () => {},
+        onSubmitRiskAnswer: () => {},
+        vcnvPrediction: '',
+        onChangeVcnvPrediction: () => {},
+        isEditingVcnv: false,
+        onSetIsEditingVcnv: () => {},
+        onSubmitVcnv: () => {},
+        confidenceMultiplier: 1,
+        onChangeConfidenceMultiplier: () => {},
+        userPerformance: { streak: 0, totalScore: 0, correctCount: 0, totalAnswered: 0 },
+        selectedChoice: '',
+        hasVotedThisQuestion: false,
+        isTimeExpired: false,
+        lastKeyPressed: '',
+        isShareModalOpen: false,
+        onOpenShareModal: () => {},
+        onCloseShareModal: () => {},
+        onOpenProfile: () => {},
+      })
+    );
+
+    assert.ok(vcnvAudienceMarkup.includes('fluent-acrylic-panel'));
+    assert.ok(vcnvAudienceMarkup.includes('fluent-acrylic-subpanel'));
+    assert.ok(vcnvAudienceMarkup.includes('min-h-[48px]'));
+    assert.ok(vcnvAudienceMarkup.includes('rounded-[3px]'));
+    assert.ok(!vcnvAudienceMarkup.includes('animate-pulse'));
+
+    const mcGameState: GameState = {
+      ...SAMPLE_GAME_STATE,
+      status: 'ACTIVE',
+      round_type: 'MULTIPLE_CHOICE',
+      server_start_time: Date.now(),
+    };
+
+    const activeMcMarkup = renderToStaticMarkup(
+      React.createElement(AudienceActiveView, {
+        user: SAMPLE_USER,
+        localLanguage: 'vi',
+        onChangeLanguage: () => {},
+        isCjkQuestion: false,
+        isKoreanQuestion: false,
+        isCjkText: () => false,
+        getLangFlag: () => '🇻🇳',
+        isLongQuestion: false,
+        showQuestionSkeleton: false,
+        submitToast: false,
+        autoSubmitToast: false,
+        showMiniTip: false,
+        onDismissMiniTip: () => {},
+        seqToast: null,
+        onDismissSeqToast: () => {},
+        showTabSwitchWarning: false,
+        tabSwitchCount: 0,
+        onDismissTabSwitchWarning: () => {},
+        offlineNotice: null,
+        onDismissOfflineNotice: () => {},
+        hasVotedThisQuestion: false,
+        isPendingSync: false,
+        selectedChoice: 'A',
+        isTimeExpired: false,
+        streakBadgeElement: null,
+        isLanguageMenuOpen: false,
+        setIsLanguageMenuOpen: () => {},
+        isTranslating: false,
+        onRequestTranslate: () => {},
+        isSpeakingQuestion: false,
+        onToggleSpeakQuestion: () => {},
+        autoSpeakAnswer: false,
+        onToggleAutoSpeakAnswer: () => {},
+        audienceMediaRef: { current: null },
+        confidenceMultiplier: 1,
+        onConfidenceMultiplierChange: () => {},
+        isSingleSubmitRound: false,
+        isVeDichRound: false,
+        isDoubleDownActive: false,
+        onActivateDoubleDown: () => {},
+        isSyncingMultiplier: false,
+        tfChoices: {},
+        onToggleTf: () => {},
+        onSubmitTf: () => {},
+        seqItems: ['A', 'B', 'C'],
+        draggedIdx: null,
+        onDragStart: () => {},
+        onDragOver: () => {},
+        onDrop: () => {},
+        onMoveSeqItemUp: () => {},
+        onMoveSeqItemDown: () => {},
+        onSequencingSubmit: () => {},
+        shortAnswerText: '',
+        onChangeShortAnswerText: () => {},
+        shortAnswerTranslation: { text: '', lang: '' },
+        onClearShortAnswerTranslation: () => {},
+        isTranslatingShortAnswer: false,
+        onTranslateShortAnswer: () => {},
+        onShortAnswerSubmit: () => {},
+        isConfirmingShortAnswer: false,
+        onConfirmShortAnswerSubmit: () => {},
+        onCancelShortAnswerSubmit: () => {},
+        onOptionSelect: () => {},
+        pollStats: { total: 10, percentages: { A: 50, B: 30, C: 20 } },
+        userPerformance: null,
+        lastKeyPressed: '',
+        isShareModalOpen: false,
+        onOpenShareModal: () => {},
+        onCloseShareModal: () => {},
+        onOpenProfile: () => {},
+        gameState: mcGameState,
+        activeQuestionText: mcGameState.question_text,
+        activeOptions: mcGameState.options,
+      })
+    );
+
+    assert.ok(activeMcMarkup.includes('fluent-acrylic-subpanel'));
+    assert.ok(activeMcMarkup.includes('min-h-[64px]'));
+    assert.ok(activeMcMarkup.includes('rounded-[4px]'));
+  });
+
+  it('AdminStatsTab renders high-density 40px SPSS table rows with Fluent Acrylic surfaces and right-aligned tabular Latency column', () => {
+    const sampleSpssRow = {
+      Timestamp: '2027-05-01T10:00:00Z',
+      UID: '031199887766',
+      FullName: 'Nguyễn Minh Quân',
+      MSSV: 'B23DCCN101',
+      Round: 'Vòng 1: Khởi động chung',
+      Question_ID: 'KD_01',
+      User_Choice: 'A',
+      Correct_Choice: 'A',
+      Is_Correct: '1',
+      Response_Time_Seconds: 1.42,
+    };
+
+    const populatedStatsMarkup = renderToStaticMarkup(
+      React.createElement(AdminStatsTab, {
+        statsSubTab: 'SPSS',
+        setStatsSubTab: () => {},
+        allResponses: {},
+        gameState: SAMPLE_GAME_STATE,
+        questionBank: [],
+        activeCount: 45,
+        spssRows: [sampleSpssRow],
+        filteredSpssRows: [sampleSpssRow],
+        searchTerm: '',
+        setSearchTerm: () => {},
+        isDataExported: true,
+        onExportSessionCSV: () => {},
+        onExportLeaderboardCSV: () => {},
+        onExportCurrentQuestionCSV: () => {},
+        onExportFullJSONDump: () => {},
+        onInitiateReset: () => {},
+      })
+    );
+
+    assert.ok(populatedStatsMarkup.includes('id="btn-export-spss-csv"'));
+    assert.ok(populatedStatsMarkup.includes('fluent-acrylic-panel'));
+    assert.ok(populatedStatsMarkup.includes('fluent-acrylic-subpanel'));
+    assert.ok(populatedStatsMarkup.includes('h-[40px]'));
+    assert.ok(populatedStatsMarkup.includes('text-right'));
+    assert.ok(populatedStatsMarkup.includes('1.42s'));
+    assert.ok(populatedStatsMarkup.includes('tabular-nums'));
   });
 });
 

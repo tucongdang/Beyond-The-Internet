@@ -1544,15 +1544,15 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
     <div
       className={`${
         isInline
-          ? 'p-4 sm:p-5 md:p-6 max-w-lg md:max-w-4xl lg:max-w-5xl w-full relative overflow-hidden rounded-[2px] bg-[#160832] border border-white/15 border-t-2 border-t-[#F7CAC9]/70 text-[#F5EFF9]'
-          : 'fluent-dialog relative rounded-[2px] p-4 sm:p-5 md:p-6 w-full max-w-lg md:max-w-4xl lg:max-w-5xl bg-[#160832] flex flex-col text-[#F5EFF9] max-h-[94dvh] overflow-hidden border border-white/15 border-t-2 border-t-[#F7CAC9]/70'
+          ? 'p-4 sm:p-5 md:p-6 max-w-lg md:max-w-4xl lg:max-w-5xl w-full relative overflow-hidden fluent-acrylic-panel rounded-[4px] bg-[#160832] border-t-2 border-t-[#F7CAC9]/75 text-[#F5EFF9]'
+          : 'fluent-dialog relative rounded-[4px] p-4 sm:p-5 md:p-6 w-full max-w-lg md:max-w-4xl lg:max-w-5xl bg-[#160832] flex flex-col text-[#F5EFF9] max-h-[94dvh] overflow-hidden border-t-2 border-t-[#F7CAC9]/75'
       }`}
       onClick={(e) => e.stopPropagation()}
     >
       {/* Top Full-Width Header Bar */}
       <div className="flex items-center justify-between pb-3 sm:pb-3.5 border-b border-white/10 relative z-10 gap-3">
         <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
-          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-[2px] bg-[#F7CAC9]/15 border border-[#F7CAC9]/35 flex items-center justify-center text-[#F7CAC9] shrink-0">
+          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-[3px] bg-[#F7CAC9]/15 border border-[#F7CAC9]/35 flex items-center justify-center text-[#F7CAC9] shrink-0">
             <Users className="w-5 h-5" />
           </div>
           <div className="min-w-0">
@@ -1581,7 +1581,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                 if (onExit) onExit();
                 else if (onClose) onClose();
               }}
-              className="min-h-[44px] px-3 py-2 rounded-[2px] bg-white/5 hover:bg-white/10 text-white/85 hover:text-white transition cursor-pointer flex items-center gap-1.5 text-xs font-mono border border-white/15"
+              className="min-h-[44px] px-3 py-2 rounded-[3px] fluent-acrylic-subpanel hover:bg-white/10 text-white/85 hover:text-white transition cursor-pointer flex items-center gap-1.5 text-xs font-mono"
               title={localLanguage !== 'vi' ? 'Back to Home' : 'Quay lại Trang chủ'}
               aria-label={localLanguage !== 'vi' ? 'Back to Home' : 'Quay lại Trang chủ'}
             >
@@ -1598,7 +1598,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
         {/* Left Column: Scope Notice & Hairline-Divided Highlights */}
         <div className="md:col-span-5 flex flex-col justify-between space-y-3 md:border-r md:border-white/10 md:pr-5 lg:pr-7">
           <div className="space-y-3">
-            <div className="p-2.5 sm:p-3 rounded-[2px] bg-[#100526] border border-sky-400/25 text-[11px] text-sky-200/90 leading-relaxed font-sans flex items-start gap-2">
+            <div className="p-2.5 sm:p-3 rounded-[3px] fluent-acrylic-subpanel border-sky-400/25 text-[11px] text-sky-200/90 leading-relaxed font-sans flex items-start gap-2">
               <ShieldCheck className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
               <span>
                 {localLanguage !== 'vi'
@@ -1653,7 +1653,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
 
           <div className="hidden md:flex items-center justify-between pt-2.5 border-t border-white/10 text-[10px] font-mono text-white/50">
             <span className="flex items-center gap-1.5 text-emerald-300">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+              <span className="w-1.5 h-1.5 rounded-[2px] bg-emerald-400" />
               <span>{localLanguage !== 'vi' ? 'Connected to Live Stage' : 'Sẵn sàng kết nối sân khấu'}</span>
             </span>
             <span>{localLanguage !== 'vi' ? 'Student Privacy Protected' : 'Bảo mật thông tin sinh viên'}</span>
@@ -1664,7 +1664,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
         <div className="md:col-span-7 flex flex-col justify-between space-y-3 sm:space-y-4 min-h-0">
           <div>
             {/* Streamlined 3-Tab Primary Segmented Control */}
-            <div className="grid grid-cols-3 gap-1 p-1 bg-[#100526] border border-white/15 rounded-[2px] text-xs font-mono font-bold mb-2 select-none">
+            <div className="grid grid-cols-3 gap-1 p-1 fluent-acrylic-subpanel rounded-[3px] text-xs font-mono font-bold mb-2 select-none">
               <button
                 type="button"
                 onClick={() => handleTabChange('LOGIN')}
@@ -1802,7 +1802,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                     placeholder={localLanguage !== 'vi' ? 'Enter MSSV (e.g. 22123456) or nickname...' : 'Nhập MSSV (VD: 22123456) hoặc nickname...'}
                     value={loginIdentifier}
                     onChange={(e) => setLoginIdentifier(e.target.value)}
-                    className="w-full bg-[#0D0420]/60 border border-white/10 hover:border-white/20 focus:border-sky-400 font-mono text-xs text-white px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-[2px] outline-none transition uppercase placeholder:normal-case placeholder:font-normal placeholder:text-white/30 placeholder:text-xs"
+                    className="w-full fluent-input font-mono text-xs px-2.5 sm:px-3 py-2 rounded-[3px] min-h-[42px] uppercase placeholder:normal-case placeholder:font-normal placeholder:text-xs"
                     autoFocus
                   />
                 </div>
@@ -1827,7 +1827,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                     placeholder="••••••••"
                     value={loginPassword}
                     onChange={(e) => setLoginPassword(e.target.value)}
-                    className="w-full bg-[#0D0420]/60 border border-white/10 hover:border-white/20 focus:border-sky-400 font-mono text-xs text-white px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-[2px] outline-none transition placeholder:font-normal placeholder:text-white/30 placeholder:text-xs"
+                    className="w-full fluent-input font-mono text-xs px-2.5 sm:px-3 py-2 rounded-[3px] min-h-[42px] placeholder:font-normal placeholder:text-xs"
                   />
                 </div>
 
@@ -1882,10 +1882,10 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full min-h-[44px] bg-sky-600 hover:bg-sky-500 disabled:opacity-50 text-white font-bold py-2.5 px-3 rounded-[2px] uppercase text-xs tracking-wider transition flex items-center justify-center gap-2 cursor-pointer font-mono"
+                  className="w-full min-h-[44px] bg-sky-600 hover:bg-sky-500 disabled:opacity-50 text-white font-bold py-2.5 px-3 rounded-[3px] uppercase text-xs tracking-wider transition flex items-center justify-center gap-2 cursor-pointer font-mono"
                 >
                   {loading ? (
-                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <RefreshCw className="w-4 h-4 animate-spin stroke-[2.25]" />
                   ) : (
                     <>
                       <LogIn className="w-4 h-4" />
@@ -1908,7 +1908,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                 type="button"
                 onClick={handleGoogleSignIn}
                 disabled={loading}
-                className="w-full min-h-[44px] bg-white/5 hover:bg-white/10 text-white font-bold py-2 px-3 rounded-[2px] border border-white/15 text-xs transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 font-mono"
+                className="w-full min-h-[44px] fluent-acrylic-subpanel hover:bg-white/10 text-white font-bold py-2 px-3 rounded-[3px] text-xs transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 font-mono"
               >
                 <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" viewBox="0 0 24 24">
                   <path fill="#EA4335" d="M12 5c1.54 0 2.9.56 3.96 1.48l2.96-2.96C17.06 1.83 14.7 1 12 1 7.42 1 3.55 3.58 1.63 7.34l3.52 2.73C6.07 7.02 8.79 5 12 5z"/>
@@ -1957,7 +1957,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                         placeholder="sinhvien@example.com"
                         value={forgotEmail}
                         onChange={(e) => setForgotEmail(e.target.value)}
-                        className="w-full bg-[#0D0420]/60 border border-white/10 hover:border-white/20 focus:border-sky-400 font-mono text-xs text-white pl-8 pr-3 py-1.5 sm:py-2 rounded-[2px] outline-none transition placeholder:normal-case placeholder:font-normal placeholder:text-white/30 placeholder:text-xs"
+                        className="w-full fluent-input font-mono text-xs pl-8 pr-3 py-2 rounded-[3px] min-h-[42px] placeholder:normal-case placeholder:font-normal placeholder:text-xs"
                         autoFocus
                       />
                       <Mail className="w-3.5 h-3.5 text-white/40 absolute left-2.5 top-1/2 -translate-y-1/2" />
@@ -1981,10 +1981,10 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full bg-sky-600 hover:bg-sky-500 disabled:opacity-50 text-white font-bold py-2 sm:py-2.5 px-3 rounded-[2px] uppercase text-xs tracking-wider transition shadow-md shadow-sky-950/40 flex items-center justify-center gap-2 cursor-pointer active:scale-98 font-mono"
+                    className="w-full min-h-[44px] bg-sky-600 hover:bg-sky-500 disabled:opacity-50 text-white font-bold py-2.5 px-3 rounded-[3px] uppercase text-xs tracking-wider transition flex items-center justify-center gap-2 cursor-pointer font-mono"
                   >
                     {loading ? (
-                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      <RefreshCw className="w-4 h-4 animate-spin stroke-[2.25]" />
                     ) : (
                       <>
                         <Send className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -1997,8 +1997,8 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               ) : (
                 <div className="space-y-3 sm:space-y-3.5 animate-fadeIn">
                   {/* Visual Header Confirmation */}
-                  <div className="p-3 sm:p-3.5 bg-[#100526] border border-sky-500/30 rounded-[2px] text-center space-y-2">
-                    <div className="w-10 h-10 mx-auto rounded-[2px] bg-sky-500/15 border border-sky-400/35 flex items-center justify-center text-sky-300">
+                  <div className="p-3 sm:p-3.5 fluent-acrylic-subpanel border-sky-500/30 rounded-[3px] text-center space-y-2">
+                    <div className="w-10 h-10 mx-auto rounded-[3px] bg-sky-500/15 border border-sky-400/35 flex items-center justify-center text-sky-300">
                       <Mail className="w-5 h-5" />
                     </div>
                     <div>
@@ -2012,7 +2012,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                       </p>
                     </div>
 
-                    <div className="p-1.5 sm:p-2 bg-black/50 border border-sky-500/30 rounded-[2px] flex items-center justify-center gap-2 max-w-sm mx-auto">
+                    <div className="p-1.5 sm:p-2 bg-[#0D0420]/70 border border-sky-500/30 rounded-[3px] flex items-center justify-center gap-2 max-w-sm mx-auto">
                       <Mail className="w-3.5 h-3.5 text-sky-400 shrink-0" />
                       <span className="text-xs font-mono font-bold text-sky-200 truncate">
                         {forgotEmail}
@@ -2021,7 +2021,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                   </div>
 
                   {/* 3 Step Instructions */}
-                  <div className="p-2.5 sm:p-3 bg-white/5 border border-white/10 rounded-[2px] space-y-1.5 text-[11px] sm:text-xs">
+                  <div className="p-2.5 sm:p-3 fluent-acrylic-subpanel rounded-[3px] space-y-1.5 text-[11px] sm:text-xs">
                     <span className="font-mono font-bold text-sky-300 flex items-center gap-1.5">
                       <ExternalLink className="w-3.5 h-3.5" />
                       <span>{localLanguage !== 'vi' ? '3 quick steps to get back in:' : '3 bước siêu nhanh để lấy lại mật khẩu:'}</span>
@@ -2050,10 +2050,10 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                     type="button"
                     onClick={handleForgotResend}
                     disabled={loading || forgotCooldown > 0}
-                    className="w-full bg-white/10 hover:bg-white/15 disabled:opacity-40 text-white/90 font-mono text-xs py-2 px-3 rounded-[2px] transition flex items-center justify-center gap-2 border border-white/10 cursor-pointer"
+                    className="w-full min-h-[42px] bg-white/[0.06] hover:bg-white/12 disabled:opacity-40 text-white/90 font-mono text-xs py-2 px-3 rounded-[3px] transition flex items-center justify-center gap-2 border border-white/15 cursor-pointer tabular-nums"
                   >
                     {loading ? (
-                      <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      <RefreshCw className="w-3.5 h-3.5 animate-spin stroke-[2.25]" />
                     ) : (
                       <>
                         <Send className="w-3.5 h-3.5 text-sky-400" />
@@ -2111,7 +2111,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                     setRegName(e.target.value);
                     if (errors.name) setErrors({ ...errors, name: undefined });
                   }}
-                  className="w-full bg-[#0D0420]/60 border border-white/10 hover:border-white/20 focus:border-sky-400 font-mono text-xs text-white px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-[2px] outline-none transition placeholder:font-normal placeholder:text-white/30 placeholder:text-xs"
+                  className="w-full fluent-input font-mono text-xs px-2.5 sm:px-3 py-2 rounded-[3px] min-h-[42px] placeholder:font-normal placeholder:text-xs"
                 />
                 {errors.name && <p className="text-[10px] sm:text-[11px] text-rose-400 mt-1">{errors.name}</p>}
               </div>
@@ -2133,7 +2133,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                       setRegEmail(e.target.value);
                       if (errors.email) setErrors({ ...errors, email: undefined });
                     }}
-                    className="w-full bg-[#0D0420]/60 border border-white/10 hover:border-white/20 focus:border-sky-400 font-mono text-xs text-white pl-8 pr-2.5 sm:pr-3 py-1.5 sm:py-2 rounded-[2px] outline-none transition placeholder:font-normal placeholder:text-white/30 placeholder:text-xs"
+                    className="w-full fluent-input font-mono text-xs pl-8 pr-2.5 sm:pr-3 py-2 rounded-[3px] min-h-[42px] placeholder:font-normal placeholder:text-xs"
                   />
                   <Mail className="w-3.5 h-3.5 text-white/40 absolute left-2.5 top-1/2 -translate-y-1/2" />
                 </div>
@@ -2158,7 +2158,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                       setRegMssv(e.target.value.toUpperCase());
                       if (errors.mssv) setErrors({ ...errors, mssv: undefined });
                     }}
-                    className="w-full bg-[#0D0420]/60 border border-white/10 hover:border-white/20 focus:border-sky-400 font-mono text-xs text-white px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-[2px] outline-none transition uppercase font-bold placeholder:normal-case placeholder:font-normal placeholder:text-white/30 placeholder:text-xs"
+                    className="w-full fluent-input font-mono text-xs px-2.5 sm:px-3 py-2 rounded-[3px] min-h-[42px] uppercase font-bold tabular-nums placeholder:normal-case placeholder:font-normal placeholder:text-xs"
                   />
                   {errors.mssv && <p className="text-[10px] sm:text-[11px] text-rose-400 mt-1">{errors.mssv}</p>}
                 </div>
@@ -2172,7 +2172,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                     placeholder={regMssv ? regMssv.toLowerCase() : 'nickname'}
                     value={regUsername}
                     onChange={(e) => setRegUsername(e.target.value.toLowerCase())}
-                    className="w-full bg-[#0D0420]/60 border border-white/10 hover:border-white/20 focus:border-sky-400 font-mono text-xs text-white px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-[2px] outline-none transition placeholder:font-normal placeholder:text-white/30 placeholder:text-xs"
+                    className="w-full fluent-input font-mono text-xs px-2.5 sm:px-3 py-2 rounded-[3px] min-h-[42px] placeholder:font-normal placeholder:text-xs"
                   />
                 </div>
               </div>
@@ -2188,7 +2188,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                       setRegGender(e.target.value);
                       if (errors.gender) setErrors({ ...errors, gender: undefined });
                     }}
-                    className="w-full bg-[#0D0420] border border-white/10 hover:border-white/20 focus:border-sky-400 font-mono text-xs text-white px-2 py-1.5 sm:py-2 rounded-[2px] outline-none transition cursor-pointer"
+                    className="w-full fluent-select font-mono text-xs px-2.5 py-2 rounded-[3px] min-h-[42px] cursor-pointer"
                   >
                     <option value="1">{localLanguage !== 'vi' ? 'Male' : 'Nam'}</option>
                     <option value="2">{localLanguage !== 'vi' ? 'Female' : 'Nữ'}</option>
@@ -2210,7 +2210,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                       setRegBirthYear(e.target.value.replace(/\D/g, ''));
                       if (errors.birthYear) setErrors({ ...errors, birthYear: undefined });
                     }}
-                    className="w-full bg-[#0D0420]/60 border border-white/10 hover:border-white/20 focus:border-sky-400 font-mono text-xs text-white px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-[2px] outline-none transition placeholder:font-normal placeholder:text-white/30 placeholder:text-xs"
+                    className="w-full fluent-input font-mono text-xs px-2.5 sm:px-3 py-2 rounded-[3px] min-h-[42px] tabular-nums placeholder:font-normal placeholder:text-xs"
                   />
                   {errors.birthYear && <p className="text-[10px] sm:text-[11px] text-rose-400 mt-1">{errors.birthYear}</p>}
                 </div>
@@ -2241,7 +2241,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                         setRegPassword(e.target.value);
                         if (errors.password) setErrors({ ...errors, password: undefined });
                       }}
-                      className="w-full bg-[#0D0420]/60 border border-white/10 hover:border-white/20 focus:border-sky-400 font-mono text-xs text-white pl-2.5 sm:pl-3 pr-9 py-2 rounded-[2px] outline-none transition placeholder:font-normal placeholder:text-white/30 placeholder:text-xs"
+                      className="w-full fluent-input font-mono text-xs pl-2.5 sm:pl-3 pr-9 py-2 rounded-[3px] min-h-[42px] placeholder:font-normal placeholder:text-xs"
                     />
                     <button
                       type="button"
@@ -2280,7 +2280,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                         setRegConfirmPassword(e.target.value);
                         if (errors.confirmPassword) setErrors({ ...errors, confirmPassword: undefined });
                       }}
-                      className="w-full bg-[#0D0420]/60 border border-white/10 hover:border-white/20 focus:border-sky-400 font-mono text-xs text-white pl-2.5 sm:pl-3 pr-9 py-2 rounded-[2px] outline-none transition placeholder:font-normal placeholder:text-white/30 placeholder:text-xs"
+                      className="w-full fluent-input font-mono text-xs pl-2.5 sm:pl-3 pr-9 py-2 rounded-[3px] min-h-[42px] placeholder:font-normal placeholder:text-xs"
                     />
                     <button
                       type="button"
@@ -2297,7 +2297,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               </div>
 
               {/* 12-Digit Anonymized UID Display & Generator */}
-              <div className="p-2 sm:p-2.5 bg-white/5 border border-white/10 rounded-[2px]">
+              <div className="p-2.5 fluent-acrylic-subpanel rounded-[3px]">
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-[10px] sm:text-[11px] font-mono font-bold text-white/80 flex items-center gap-1 sm:gap-1.5 truncate">
                     <Fingerprint className="w-3.5 h-3.5 text-sky-400 shrink-0" />
@@ -2327,7 +2327,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                   type="text"
                   readOnly
                   value={regAnonymizedUid || '•••• •••• ••••'}
-                  className="w-full bg-[#0D0420]/80 border border-white/10 text-center font-mono tracking-widest text-sky-300 font-bold text-xs py-1.5 rounded-[2px] select-all cursor-text outline-none"
+                  className="w-full fluent-input text-center font-mono tracking-widest text-sky-300 font-bold text-xs py-1.5 rounded-[3px] select-all cursor-text tabular-nums"
                 />
                 <p className="text-[9px] sm:text-[10px] text-white/50 mt-1 leading-normal">
                   {localLanguage !== 'vi'
@@ -2391,10 +2391,10 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               </div>
 
               {/* PDPD Consent Checkbox & Legal Transparency Card */}
-              <div className={`p-3 sm:p-3.5 rounded-[2px] border transition-colors text-left ${
+              <div className={`p-3 sm:p-3.5 rounded-[3px] border transition-colors text-left ${
                 errors.consent || errors.age
                   ? 'bg-rose-950/40 border-rose-500'
-                  : 'bg-[#100526] border-white/15'
+                  : 'fluent-acrylic-subpanel border-white/15'
               }`}>
                 <div className="flex items-center justify-between pb-2 mb-2 border-b border-white/10">
                   <div className="flex items-center gap-1.5 text-sky-300 font-mono text-[11px] font-bold">
@@ -2510,7 +2510,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                   }`}
                 >
                   {loading ? (
-                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <RefreshCw className="w-4 h-4 animate-spin stroke-[2.25]" />
                   ) : (
                     <>
                       <UserPlus className="w-4 h-4" />
@@ -2529,8 +2529,8 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
           {activeTab === 'EMAIL_VERIFY' && (
             <div className="space-y-3 sm:space-y-3.5 text-left animate-fadeIn">
               {/* Visual Header Banner */}
-              <div className="p-3 sm:p-3.5 bg-[#100526] border border-sky-500/30 rounded-[2px] text-center space-y-2">
-                <div className="w-10 h-10 mx-auto rounded-[2px] bg-sky-500/15 border border-sky-400/35 flex items-center justify-center text-sky-300">
+              <div className="p-3 sm:p-3.5 fluent-acrylic-subpanel border-sky-500/30 rounded-[3px] text-center space-y-2">
+                <div className="w-10 h-10 mx-auto rounded-[3px] bg-sky-500/15 border border-sky-400/35 flex items-center justify-center text-sky-300">
                   <Mail className="w-5 h-5" />
                 </div>
                 <div>
@@ -2545,7 +2545,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                 </div>
 
                 {/* Target Email Box */}
-                <div className="p-1.5 sm:p-2 bg-black/50 border border-sky-500/30 rounded-[2px] flex items-center justify-between gap-2 max-w-sm mx-auto">
+                <div className="p-1.5 sm:p-2 bg-[#0D0420]/70 border border-sky-500/30 rounded-[3px] flex items-center justify-between gap-2 max-w-sm mx-auto">
                   <div className="flex items-center gap-1.5 truncate">
                     <Mail className="w-3.5 h-3.5 text-sky-400 shrink-0" />
                     <span className="text-xs font-mono font-bold text-sky-200 truncate">
@@ -2571,7 +2571,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               </div>
 
               {/* Step-by-Step Instructions */}
-              <div className="p-2.5 sm:p-3 bg-white/5 border border-white/10 rounded-[2px] space-y-1.5 text-[11px] sm:text-xs">
+              <div className="p-2.5 sm:p-3 fluent-acrylic-subpanel rounded-[3px] space-y-1.5 text-[11px] sm:text-xs">
                 <span className="font-mono font-bold text-sky-300 flex items-center gap-1.5">
                   <ExternalLink className="w-3.5 h-3.5" />
                   <span>{localLanguage !== 'vi' ? 'How to activate in seconds:' : 'Cách kích hoạt siêu nhanh:'}</span>
@@ -2615,7 +2615,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                       className="px-2.5 py-1.5 bg-amber-600/80 hover:bg-amber-600 disabled:opacity-50 text-white font-mono text-[10px] font-bold rounded-[2px] transition cursor-pointer flex items-center gap-1.5 shadow-sm"
                     >
                       {isSendingResetEmail ? (
-                        <div className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                        <RefreshCw className="w-3 h-3 animate-spin stroke-[2.25]" />
                       ) : (
                         <>
                           <Send className="w-3 h-3" />
@@ -2668,7 +2668,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                   className="w-full bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-bold py-2 sm:py-2.5 px-3 rounded-[2px] uppercase text-xs tracking-wider transition shadow-md shadow-emerald-950/40 flex items-center justify-center gap-2 cursor-pointer active:scale-98 font-mono"
                 >
                   {isCheckingVerification ? (
-                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <RefreshCw className="w-4 h-4 animate-spin stroke-[2.25]" />
                   ) : (
                     <>
                       <CheckCircle2 className="w-4 h-4 text-emerald-200" />
@@ -2686,7 +2686,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                   className="w-full bg-white/10 hover:bg-white/15 disabled:opacity-40 text-white/90 font-mono text-xs py-2 px-3 rounded-[2px] transition flex items-center justify-center gap-2 border border-white/10 cursor-pointer"
                 >
                   {isResendingEmail ? (
-                    <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin stroke-[2.25]" />
                   ) : (
                     <>
                       <Send className="w-3.5 h-3.5 text-sky-400" />
@@ -2751,15 +2751,15 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                       placeholder={localLanguage !== 'vi' ? 'Type your MSSV, Nickname, or 12-digit code...' : 'Gõ MSSV, Nickname hoặc Mã 12 số của bạn...'}
                       value={checkQuery}
                       onChange={(e) => setCheckQuery(e.target.value)}
-                      className="flex-1 min-w-0 bg-[#0D0420]/60 border border-white/10 hover:border-white/20 focus:border-sky-400 font-mono text-xs text-white px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-[2px] outline-none uppercase transition placeholder:normal-case placeholder:font-normal placeholder:text-white/30 placeholder:text-xs"
+                      className="flex-1 min-w-0 fluent-input font-mono text-xs px-2.5 sm:px-3 py-2 rounded-[3px] min-h-[42px] uppercase tabular-nums placeholder:normal-case placeholder:font-normal placeholder:text-xs"
                     />
                     <button
                       type="submit"
                       disabled={isChecking}
-                      className="px-3 sm:px-4 py-1.5 sm:py-2 bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs rounded-[2px] uppercase tracking-wider flex items-center gap-1.5 transition cursor-pointer font-mono shrink-0"
+                      className="px-3 sm:px-4 min-h-[42px] py-2 bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs rounded-[3px] uppercase tracking-wider flex items-center gap-1.5 transition cursor-pointer font-mono shrink-0"
                     >
                       {isChecking ? (
-                        <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                        <RefreshCw className="w-3.5 h-3.5 animate-spin stroke-[2.25]" />
                       ) : (
                         <>
                           <Search className="w-3.5 h-3.5" />
@@ -2774,7 +2774,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               {checkResult && (
                 <div className="animate-fadeIn mt-2 sm:mt-3">
                   {checkResult.notFound ? (
-                    <div className="p-2.5 sm:p-3 bg-rose-950/40 border border-rose-500/30 rounded-[2px] text-xs text-rose-300">
+                    <div className="p-2.5 sm:p-3 bg-rose-950/40 border border-rose-500/30 rounded-[3px] text-xs text-rose-300">
                       <div className="flex items-center gap-2 font-bold mb-1 font-mono">
                         <AlertCircle className="w-4 h-4 text-rose-400" />
                         <span>{localLanguage !== 'vi' ? 'Not Found Yet!' : 'Chưa tìm thấy thông tin của bạn rồi!'}</span>
@@ -2797,7 +2797,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                       </button>
                     </div>
                   ) : (
-                    <div className="p-2.5 sm:p-3.5 bg-emerald-950/30 border border-emerald-500/30 rounded-[2px] space-y-2 text-xs">
+                    <div className="p-2.5 sm:p-3.5 fluent-acrylic-subpanel border-emerald-500/30 rounded-[3px] space-y-2 text-xs">
                       <div className="flex items-center justify-between border-b border-white/10 pb-1.5">
                         <div className="flex items-center gap-1.5 font-bold text-emerald-300 font-mono text-xs">
                           <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-400 shrink-0" />
@@ -2808,7 +2808,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                         </span>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-1.5 sm:gap-2 text-[10px] sm:text-[11px] font-mono">
+                      <div className="grid grid-cols-2 gap-1.5 sm:gap-2 text-[10px] sm:text-[11px] font-mono tabular-nums">
                         <div>
                           <span className="text-white/50 block">{localLanguage !== 'vi' ? 'Full Name:' : 'Họ và tên:'}</span>
                           <span className="font-bold text-white truncate block">{checkResult.name}</span>
@@ -2835,7 +2835,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                           setLoginIdentifier(checkResult.mssv);
                           setActiveTab('LOGIN');
                         }}
-                        className="w-full mt-2 py-1.5 sm:py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-[2px] flex items-center justify-center gap-1.5 transition cursor-pointer font-mono"
+                        className="w-full min-h-[42px] mt-2 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-[3px] flex items-center justify-center gap-1.5 transition cursor-pointer font-mono"
                       >
                         <LogIn className="w-3.5 h-3.5" />
                         <span>{localLanguage !== 'vi' ? 'Sign In With This Account' : 'Vào Thi Với Tài Khoản Này Ngay'}</span>
@@ -2852,7 +2852,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
           {/* ========================================================= */}
           {activeTab === 'QUICK_ACCESS' && (
             <form onSubmit={handleQuickAccessSubmit} className="space-y-2.5 sm:space-y-3.5 text-left">
-              <div className="p-2 sm:p-2.5 bg-sky-950/30 border border-sky-500/30 rounded-[2px] text-[10px] sm:text-xs text-sky-200">
+              <div className="p-2.5 fluent-acrylic-subpanel border-sky-500/30 rounded-[3px] text-[10px] sm:text-xs text-sky-200">
                 <p className="leading-relaxed font-sans">
                   {localLanguage !== 'vi'
                     ? 'Saved your 12-digit code? Enter your MSSV and 12-digit code below to jump straight into the stage without a password!'
@@ -2870,7 +2870,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                   placeholder="VD: 22123456"
                   value={quickMssv}
                   onChange={(e) => setQuickMssv(e.target.value.toUpperCase())}
-                  className="w-full bg-[#0D0420]/60 border border-white/10 hover:border-white/20 focus:border-sky-400 font-mono text-xs text-white px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-[2px] outline-none transition uppercase placeholder:normal-case placeholder:font-normal placeholder:text-white/30 placeholder:text-xs"
+                  className="w-full fluent-input font-mono text-xs px-2.5 sm:px-3 py-2 rounded-[3px] min-h-[42px] uppercase tabular-nums placeholder:normal-case placeholder:font-normal placeholder:text-xs"
                 />
               </div>
 
@@ -2884,7 +2884,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                   placeholder="200412345678"
                   value={quickUid}
                   onChange={(e) => setQuickUid(e.target.value.toUpperCase())}
-                  className="w-full bg-[#0D0420]/60 border border-white/10 hover:border-white/20 focus:border-sky-400 font-mono text-xs text-sky-300 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-[2px] outline-none transition uppercase tracking-widest font-bold placeholder:normal-case placeholder:font-normal placeholder:text-white/30 placeholder:text-xs"
+                  className="w-full fluent-input font-mono text-xs text-sky-300 px-2.5 sm:px-3 py-2 rounded-[3px] min-h-[42px] uppercase tracking-widest font-bold tabular-nums placeholder:normal-case placeholder:font-normal placeholder:text-xs"
                 />
               </div>
 
@@ -2911,10 +2911,10 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full min-h-[44px] bg-sky-600 hover:bg-sky-500 disabled:opacity-50 text-white font-bold py-2.5 px-3 rounded-[2px] uppercase text-xs tracking-wider transition flex items-center justify-center gap-2 cursor-pointer font-mono"
+                className="w-full min-h-[44px] bg-sky-600 hover:bg-sky-500 disabled:opacity-50 text-white font-bold py-2.5 px-3 rounded-[3px] uppercase text-xs tracking-wider transition flex items-center justify-center gap-2 cursor-pointer font-mono"
               >
                 {loading ? (
-                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  <RefreshCw className="w-4 h-4 animate-spin stroke-[2.25]" />
                 ) : (
                   <>
                     <Fingerprint className="w-4 h-4" />
@@ -2932,17 +2932,17 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
           {activeTab === 'GOOGLE_VERIFY' && googleAuthData && (
             <form onSubmit={handleGoogleVerifySubmit} className="space-y-2.5 sm:space-y-3.5 text-left animate-fadeIn">
               {/* Google Account Summary Card */}
-              <div className="p-2 sm:p-2.5 bg-gradient-to-r from-sky-950/60 to-[#190839] border border-sky-500/40 rounded-[2px] flex items-center justify-between">
+              <div className="p-2.5 fluent-acrylic-subpanel border-sky-500/35 rounded-[3px] flex items-center justify-between">
                 <div className="flex items-center gap-2 sm:gap-3 min-w-0">
                   {googleAuthData.photoURL ? (
                     <img
                       src={googleAuthData.photoURL}
                       alt={googleAuthData.displayName}
-                      className="w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-sky-400/50 object-cover shrink-0"
+                      className="w-8 h-8 sm:w-9 sm:h-9 rounded-[3px] border border-sky-400/50 object-cover shrink-0"
                       referrerPolicy="no-referrer"
                     />
                   ) : (
-                    <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-sky-600/30 border border-sky-400/50 flex items-center justify-center text-sky-300 font-bold text-xs shrink-0">
+                    <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-[3px] bg-sky-600/30 border border-sky-400/50 flex items-center justify-center text-sky-300 font-bold text-xs shrink-0">
                       {googleAuthData.displayName ? googleAuthData.displayName[0].toUpperCase() : 'G'}
                     </div>
                   )}
@@ -2972,7 +2972,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               </div>
 
               {/* Informative Guidance */}
-              <div className="p-2 sm:p-2.5 bg-white/5 border border-white/10 rounded-[2px] text-[10px] sm:text-[11px] text-white/70 leading-relaxed flex items-start gap-1.5 font-sans">
+              <div className="p-2.5 fluent-acrylic-subpanel rounded-[3px] text-[10px] sm:text-[11px] text-white/75 leading-relaxed flex items-start gap-1.5 font-sans">
                 <ShieldCheck className="w-3.5 h-3.5 text-sky-400 shrink-0 mt-0.5" />
                 <span>
                   {localLanguage !== 'vi'
@@ -2991,7 +2991,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                   required
                   value={gVerName}
                   onChange={(e) => setGVerName(e.target.value)}
-                  className="w-full bg-[#0D0420]/60 border border-white/10 hover:border-white/20 focus:border-sky-400 font-mono text-xs text-white px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-[2px] outline-none transition placeholder:font-normal placeholder:text-white/30 placeholder:text-xs"
+                  className="w-full fluent-input font-mono text-xs px-2.5 sm:px-3 py-2 rounded-[3px] min-h-[42px] placeholder:font-normal placeholder:text-xs"
                 />
               </div>
 
@@ -3005,7 +3005,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                   placeholder="VD: 22123456"
                   value={gVerMssv}
                   onChange={(e) => setGVerMssv(e.target.value.toUpperCase())}
-                  className="w-full bg-[#0D0420]/60 border border-white/10 hover:border-white/20 focus:border-sky-400 font-mono text-xs text-white px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-[2px] outline-none transition uppercase font-bold tracking-wider placeholder:normal-case placeholder:font-normal placeholder:text-white/30 placeholder:text-xs"
+                  className="w-full fluent-input font-mono text-xs px-2.5 sm:px-3 py-2 rounded-[3px] min-h-[42px] uppercase font-bold tracking-wider tabular-nums placeholder:normal-case placeholder:font-normal placeholder:text-xs"
                 />
               </div>
 
@@ -3018,7 +3018,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                   <select
                     value={gVerGender}
                     onChange={(e) => setGVerGender(e.target.value)}
-                    className="w-full bg-[#0D0420] border border-white/10 hover:border-white/20 focus:border-sky-400 font-mono text-xs text-white px-2 py-1.5 sm:py-2 rounded-[2px] outline-none transition cursor-pointer"
+                    className="w-full fluent-select font-mono text-xs px-2.5 py-2 rounded-[3px] min-h-[42px] cursor-pointer"
                   >
                     <option value="1">{localLanguage !== 'vi' ? 'Male' : 'Nam'}</option>
                     <option value="2">{localLanguage !== 'vi' ? 'Female' : 'Nữ'}</option>
@@ -3037,13 +3037,13 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                     max={2015}
                     value={gVerBirthYear}
                     onChange={(e) => setGVerBirthYear(e.target.value)}
-                    className="w-full bg-[#0D0420]/60 border border-white/10 hover:border-white/20 focus:border-sky-400 font-mono text-xs text-white px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-[2px] outline-none transition placeholder:font-normal placeholder:text-white/30 placeholder:text-xs font-mono"
+                    className="w-full fluent-input font-mono text-xs px-2.5 sm:px-3 py-2 rounded-[3px] min-h-[42px] tabular-nums placeholder:font-normal placeholder:text-xs"
                   />
                 </div>
               </div>
 
               {/* 12-Digit Anonymized UID Display & Generator */}
-              <div className="p-2 sm:p-2.5 bg-white/5 border border-white/10 rounded-[2px]">
+              <div className="p-2.5 fluent-acrylic-subpanel rounded-[3px]">
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-[10px] sm:text-[11px] font-mono font-bold text-white/80 flex items-center gap-1 sm:gap-1.5 truncate">
                     <Fingerprint className="w-3.5 h-3.5 text-sky-400 shrink-0" />
@@ -3073,7 +3073,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                   type="text"
                   readOnly
                   value={gVerAnonymizedUid || (gVerName && gVerMssv ? generate12DigitUID(gVerName, gVerMssv, gVerGender, gVerBirthYear) : '•••• •••• ••••')}
-                  className="w-full bg-[#0D0420]/80 border border-white/10 text-center font-mono tracking-widest text-sky-300 font-bold text-xs py-1.5 rounded-[2px] select-all cursor-text outline-none"
+                  className="w-full fluent-input text-center font-mono tracking-widest text-sky-300 font-bold text-xs py-1.5 rounded-[3px] select-all cursor-text tabular-nums"
                 />
                 <p className="text-[9px] sm:text-[10px] text-white/50 mt-1 leading-normal">
                   {localLanguage !== 'vi'
@@ -3094,10 +3094,10 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                         key={tTeam.id}
                         type="button"
                         onClick={() => setGVerTeamId(tTeam.id)}
-                        className={`p-1.5 sm:p-2 rounded-[2px] border text-xs font-bold transition flex items-center justify-center cursor-pointer truncate ${
+                        className={`p-2 rounded-[3px] border text-xs font-bold transition flex items-center justify-center cursor-pointer truncate ${
                           gVerTeamId === tTeam.id
-                            ? 'bg-sky-500 text-white border-sky-400 shadow-sm'
-                            : 'border-white/15 bg-white/5 text-white/70 hover:bg-white/10'
+                            ? 'bg-sky-500 text-white border-sky-400'
+                            : 'fluent-acrylic-subpanel text-white/70 hover:text-white'
                         }`}
                       >
                         <span className="truncate">{tTeam.name}</span>
@@ -3110,10 +3110,10 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full bg-sky-600 hover:bg-sky-500 disabled:opacity-50 text-white font-bold py-2 sm:py-2.5 px-3 rounded-[2px] uppercase text-xs tracking-wider transition shadow-md shadow-sky-950/40 flex items-center justify-center gap-2 cursor-pointer active:scale-98 font-mono"
+                className="w-full min-h-[44px] bg-sky-600 hover:bg-sky-500 disabled:opacity-50 text-white font-bold py-2.5 px-3 rounded-[3px] uppercase text-xs tracking-wider transition flex items-center justify-center gap-2 cursor-pointer font-mono"
               >
                 {loading ? (
-                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  <RefreshCw className="w-4 h-4 animate-spin stroke-[2.25]" />
                 ) : (
                   <>
                     <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />

@@ -86,9 +86,9 @@ export const ClientLandingPage: React.FC<ClientLandingPageProps> = ({ gameState,
 
         {/* High Priority Live Broadcast Banner */}
         {hasLiveAnnouncement && (
-          <div className="w-full mb-6 p-4 sm:p-5 rounded-[2px] bg-[#160832] border border-sky-400/40 animate-fadeIn text-left">
+          <div className="w-full mb-6 p-4 sm:p-5 rounded-[4px] fluent-acrylic-panel backdrop-blur-[24px] saturate-150 border border-sky-400/40 animate-fadeIn text-left">
             <div className="flex items-center gap-2 mb-2 text-xs font-mono font-bold text-sky-300 uppercase tracking-wider">
-              <Megaphone className="w-3.5 h-3.5 shrink-0" />
+              <Megaphone className="w-3.5 h-3.5 shrink-0 stroke-[2.25]" />
               <span>{!isVi ? 'Live Message from the Stage' : 'Nhắn Nhanh Từ Sân Khấu'}</span>
             </div>
             <p className="text-sm sm:text-base font-bold text-white leading-relaxed">
@@ -99,7 +99,7 @@ export const ClientLandingPage: React.FC<ClientLandingPageProps> = ({ gameState,
 
         {/* Real-time Connection Indicator (Clean unboxed metadata) */}
         <div className="inline-flex items-center gap-2 text-[11px] font-mono font-semibold uppercase tracking-wider text-emerald-400 select-none">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+          <span className="w-1.5 h-1.5 rounded-[2px] bg-emerald-400" />
           <span>
             {!isVi ? 'Connected · Ready for the MC’s cue' : 'Đường truyền ổn định · Sẵn sàng bắt nhịp cùng MC'}
           </span>

@@ -311,7 +311,7 @@ export const AdminContestantsModal: React.FC<AdminContestantsModalProps> = ({
                     type="button"
                     onClick={() => handleUpdateColor(idx, col)}
                     style={{ backgroundColor: col }}
-                    className={`w-5 h-5 rounded-full transition cursor-pointer border ${
+                    className={`w-5 h-5 rounded-[2px] transition cursor-pointer border ${
                       contestant.color.toLowerCase() === col.toLowerCase()
                         ? 'border-white scale-110 shadow-md shadow-white/20'
                         : 'border-transparent opacity-60 hover:opacity-100'

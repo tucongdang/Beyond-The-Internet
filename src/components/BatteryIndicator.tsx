@@ -322,12 +322,12 @@ export const BatteryIndicator: React.FC<BatteryIndicatorProps> = ({
             <BatteryIcon className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${visuals.iconColor}`} />
             {isBatterySaver ? (
               <span className="absolute -top-1 -right-1 flex h-2 w-2">
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
+                <span className="relative inline-flex rounded-[2px] h-2 w-2 bg-emerald-400" />
               </span>
             ) : isCharging ? (
               <span className="absolute -top-1 -right-1 flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 bg-emerald-400" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-[2px] opacity-75 bg-emerald-400" />
+                <span className="relative inline-flex rounded-[2px] h-2 w-2 bg-emerald-500" />
               </span>
             ) : null}
           </div>

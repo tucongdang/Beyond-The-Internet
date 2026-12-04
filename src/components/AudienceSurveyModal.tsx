@@ -258,20 +258,20 @@ export const AudienceSurveyModal: React.FC<AudienceSurveyModalProps> = React.mem
             setIsMinimized(false);
             setIsOpen(true);
           }}
-          className={`flex items-center gap-2.5 px-4 py-2.5 rounded-[4px] shadow-2xl border transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer backdrop-blur-md ${
+          className={`flex items-center gap-2.5 px-4 py-2.5 rounded-[4px] shadow-2xl border transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer backdrop-blur-[24px] ${
             isCompleted
-              ? 'bg-emerald-950/95 text-emerald-200 border-emerald-400/50 shadow-emerald-950/50'
-              : 'bg-slate-950/95 text-[#F7CAC9] border-[#F7CAC9]/50 shadow-pink-950/50 hover:border-[#F7CAC9]'
+              ? 'bg-emerald-950/90 text-emerald-200 border-emerald-400/50 shadow-emerald-950/50'
+              : 'bg-[#160832]/90 text-[#F7CAC9] border-[#F7CAC9]/50 shadow-pink-950/50 hover:border-[#F7CAC9]'
           }`}
         >
           <div className="relative flex items-center justify-center">
             {isCompleted ? (
-              <Ticket className="w-4 h-4 text-emerald-400" />
+              <Ticket className="w-4 h-4 text-emerald-400 stroke-[2.25]" />
             ) : (
-              <Gift className="w-4 h-4 text-[#F7CAC9] animate-bounce" />
+              <Gift className="w-4 h-4 text-[#F7CAC9] animate-bounce stroke-[2.25]" />
             )}
             {!isCompleted && (
-              <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-pink-500 animate-ping" />
+              <span className="absolute -top-1 -right-1 w-2 h-2 rounded-[2px] bg-pink-500 animate-ping" />
             )}
           </div>
           <div className="text-left">
@@ -300,7 +300,7 @@ export const AudienceSurveyModal: React.FC<AudienceSurveyModalProps> = React.mem
               window.dispatchEvent(new Event('storage'));
             }
           }}
-          className="p-1.5 rounded-full bg-slate-900/90 text-slate-400 hover:text-white hover:bg-slate-800 border border-white/20 transition cursor-pointer shadow-lg"
+          className="p-1.5 rounded-[2px] bg-slate-900/90 backdrop-blur-[24px] text-slate-400 hover:text-white hover:bg-slate-800 border border-white/20 transition cursor-pointer shadow-lg"
           title="Tắt biểu tượng khảo sát"
         >
           <X className="w-3.5 h-3.5" />
@@ -316,13 +316,13 @@ export const AudienceSurveyModal: React.FC<AudienceSurveyModalProps> = React.mem
 
   return (
     <div 
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-[14px] animate-in fade-in duration-300"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-[24px] animate-in fade-in duration-300"
       role="dialog"
       aria-modal="true"
       onClick={() => setIsMinimized(true)}
     >
       <div 
-        className={`w-full rounded-[6px] overflow-hidden flex flex-col shadow-2xl border transition-all duration-300 ${
+        className={`w-full rounded-[4px] overflow-hidden flex flex-col shadow-2xl border transition-all duration-300 ${
           isFullscreen
             ? 'fixed inset-2 sm:inset-4 w-auto h-auto max-w-none max-h-none'
             : showEmbedded
@@ -331,7 +331,7 @@ export const AudienceSurveyModal: React.FC<AudienceSurveyModalProps> = React.mem
         } ${
           isHighContrast
             ? 'bg-black text-white border-white/50'
-            : 'bg-slate-950/95 text-slate-100 border-[#F7CAC9]/40 backdrop-blur-2xl shadow-2xl shadow-purple-950/60'
+            : 'bg-[#0D0420]/95 text-slate-100 border-[#F7CAC9]/40 backdrop-blur-[24px] shadow-2xl shadow-purple-950/60'
         }`}
         onClick={(e) => e.stopPropagation()}
       >
@@ -500,7 +500,7 @@ export const AudienceSurveyModal: React.FC<AudienceSurveyModalProps> = React.mem
                 </div>
 
                 {/* THE OFFICIAL TICKET VOUCHER */}
-                <div className="rounded-[6px] bg-slate-900/90 border border-[#F7CAC9]/50 p-4 sm:p-5 relative shadow-xl overflow-hidden">
+                <div className="rounded-[4px] bg-slate-900/90 border border-[#F7CAC9]/50 p-4 sm:p-5 relative shadow-xl overflow-hidden">
                   {/* Voucher Header */}
                   <div className="flex items-center justify-between border-b border-dashed border-slate-700 pb-3">
                     <div className="flex items-center gap-2">

@@ -113,7 +113,7 @@ export const EventWaitingRoom: React.FC<EventWaitingRoomProps> = React.memo(({
   const briefingNote = schedule?.briefing_note || 'Chào mừng bạn đến với Beyond The Internet 2027! Hãy ổn định chỗ ngồi, kiểm tra nhanh âm thanh và sẵn sàng bùng nổ cùng các vòng thi nhé.';
 
   return (
-    <div id="event-waiting-room" className="min-h-[calc(100dvh-5rem)] p-3 sm:p-5 md:p-8 flex flex-col items-center justify-center relative">
+    <div id="event-waiting-room" className="min-h-[calc(100dvh-5rem)] fluent-mica-canvas p-3 sm:p-5 md:p-8 flex flex-col items-center justify-center relative">
       {(!isTimeReached && schedule?.status === 'SCHEDULED') && (
         <RotatingSplitBackground durationSeconds={10} darkColor="#190839" lightColor="#F7CAC9" opacity={0.08} isFixed={true} />
       )}
@@ -121,7 +121,7 @@ export const EventWaitingRoom: React.FC<EventWaitingRoomProps> = React.memo(({
       <div className="max-w-3xl w-full space-y-4 sm:space-y-5 relative z-10">
 
         {/* Top Header Card */}
-        <div className="rounded-[2px] p-5 sm:p-7 border border-white/10 bg-[#160832]">
+        <div className="fluent-acrylic-panel rounded-[4px] p-5 sm:p-7">
           <div className="flex flex-col items-center text-center">
             <div className="mb-4">
               <BrandLogo variant="square" size="lg" />
@@ -148,7 +148,7 @@ export const EventWaitingRoom: React.FC<EventWaitingRoomProps> = React.memo(({
               </h1>
             )}
 
-            <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-5 text-xs sm:text-sm text-[#B6A6D8] font-medium mb-4">
+            <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-5 text-xs sm:text-sm text-[#B6A6D8] font-medium mb-4 tabular-nums">
               <span className="flex items-center gap-1.5 text-sky-300">
                 <Calendar className="w-4 h-4 text-sky-400 shrink-0" />
                 <span>{formattedScheduledDate.timeStr} · {formattedScheduledDate.dateStr}</span>
@@ -168,14 +168,14 @@ export const EventWaitingRoom: React.FC<EventWaitingRoomProps> = React.memo(({
         </div>
 
         {/* Countdown Timer Centerpiece */}
-        <div className="rounded-[2px] p-5 sm:p-6 border border-[#F7CAC9]/25 bg-[#160832] text-center">
+        <div className="fluent-acrylic-panel rounded-[4px] p-5 sm:p-6 border-[#F7CAC9]/25 text-center">
           <div className="flex items-center justify-center gap-2 text-[11px] font-mono uppercase tracking-widest text-amber-300 font-bold mb-4">
             <Clock className="w-4 h-4 text-amber-300 shrink-0" />
             <span>ĐỒNG HỒ ĐẾM NGƯỢC ĐẾN GIỜ KHAI MẠC</span>
           </div>
 
           {!isTimeReached ? (
-            <div className="grid grid-cols-4 divide-x divide-white/10 border border-white/10 rounded-[2px] bg-[#100526] max-w-lg mx-auto mb-4">
+            <div className="grid grid-cols-4 divide-x divide-white/10 fluent-acrylic-subpanel rounded-[3px] max-w-lg mx-auto mb-4">
               <div className="py-3 px-2 sm:py-4 sm:px-3 flex flex-col items-center">
                 <span className="text-2xl sm:text-4xl font-black font-mono text-white tracking-tight tabular-nums">
                   {String(countdown.days).padStart(2, '0')}
@@ -202,7 +202,7 @@ export const EventWaitingRoom: React.FC<EventWaitingRoomProps> = React.memo(({
               </div>
             </div>
           ) : (
-            <div className="p-4 rounded-[2px] bg-amber-500/10 border border-amber-400/35 text-amber-200 mb-4 max-w-lg mx-auto">
+            <div className="p-4 rounded-[3px] bg-amber-500/10 border border-amber-400/35 text-amber-200 mb-4 max-w-lg mx-auto">
               <div className="font-black text-base sm:text-lg mb-1">ĐÃ ĐẾN GIỜ KHAI MẠC!</div>
               <p className="text-xs text-amber-100/80">
                 Chương trình đang chuẩn bị mở màn. Ban Tổ Chức sẽ kích hoạt hiệu lệnh &ldquo;Bắt đầu&rdquo; ngay ít phút nữa!
@@ -221,7 +221,7 @@ export const EventWaitingRoom: React.FC<EventWaitingRoomProps> = React.memo(({
         {/* Two-Column Bento: Profile & Device Readiness */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Card 1: Profile */}
-          <div className="rounded-[2px] p-4 sm:p-5 border border-white/10 bg-[#160832] space-y-3 flex flex-col justify-between">
+          <div className="fluent-acrylic-panel rounded-[4px] p-4 sm:p-5 space-y-3 flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-2.5 mb-3">
                 <div className="flex items-center gap-2 text-xs font-bold font-mono text-[#F5EFF9] uppercase tracking-wider">
@@ -275,7 +275,7 @@ export const EventWaitingRoom: React.FC<EventWaitingRoomProps> = React.memo(({
                       vibrateTap();
                       onOpenRegister();
                     }}
-                    className="w-full min-h-[44px] py-2.5 px-4 rounded-[2px] bg-[#F7CAC9] hover:bg-white text-[#190839] font-extrabold text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer transition"
+                    className="w-full min-h-[44px] py-2.5 px-4 rounded-[3px] bg-[#F7CAC9] hover:bg-white text-[#190839] font-extrabold text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer transition"
                   >
                     <UserPlus className="w-4 h-4" />
                     <span>Ghi Danh Tham Gia Ngay</span>
@@ -292,7 +292,7 @@ export const EventWaitingRoom: React.FC<EventWaitingRoomProps> = React.memo(({
                   vibrateTap();
                   onOpenProfile();
                 }}
-                className="w-full min-h-[44px] py-2 px-3 rounded-[2px] bg-white/5 hover:bg-white/10 text-[#E2D9F3] hover:text-white border border-white/10 text-xs font-medium flex items-center justify-center gap-1.5 transition cursor-pointer"
+                className="w-full min-h-[44px] py-2 px-3 rounded-[3px] fluent-acrylic-subpanel hover:bg-white/10 text-[#E2D9F3] hover:text-white text-xs font-medium flex items-center justify-center gap-1.5 transition cursor-pointer"
               >
                 <span>Chỉnh sửa hồ sơ cá nhân</span>
                 <ChevronRight className="w-3.5 h-3.5" />
@@ -301,7 +301,7 @@ export const EventWaitingRoom: React.FC<EventWaitingRoomProps> = React.memo(({
           </div>
 
           {/* Card 2: Device Readiness */}
-          <div className="rounded-[2px] p-4 sm:p-5 border border-white/10 bg-[#160832] space-y-3 flex flex-col justify-between">
+          <div className="fluent-acrylic-panel rounded-[4px] p-4 sm:p-5 space-y-3 flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-2.5 mb-3">
                 <div className="flex items-center gap-2 text-xs font-bold font-mono text-[#F5EFF9] uppercase tracking-wider">
@@ -309,7 +309,7 @@ export const EventWaitingRoom: React.FC<EventWaitingRoomProps> = React.memo(({
                   <span>Kiểm Tra Nhanh</span>
                 </div>
                 <span className="text-[11px] font-mono text-emerald-400 inline-flex items-center gap-1.5 font-bold">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                  <span className="w-1.5 h-1.5 rounded-[2px] bg-emerald-400" />
                   ĐÃ KẾT NỐI
                 </span>
               </div>
@@ -333,10 +333,10 @@ export const EventWaitingRoom: React.FC<EventWaitingRoomProps> = React.memo(({
                   <button
                     type="button"
                     onClick={handleTestAudio}
-                    className={`min-h-[44px] px-3 py-1.5 rounded-[2px] font-mono text-[11px] font-bold transition flex items-center gap-1.5 cursor-pointer ${
+                    className={`min-h-[44px] px-3 py-1.5 rounded-[3px] font-mono text-[11px] font-bold transition flex items-center gap-1.5 cursor-pointer ${
                       testedAudio
                         ? 'bg-emerald-600 text-white'
-                        : 'bg-white/5 hover:bg-white/10 text-amber-300 border border-amber-400/30'
+                        : 'fluent-acrylic-subpanel hover:bg-white/10 text-amber-300 border-amber-400/35'
                     }`}
                   >
                     {testedAudio ? (
@@ -362,10 +362,10 @@ export const EventWaitingRoom: React.FC<EventWaitingRoomProps> = React.memo(({
                         vibrateTap();
                         onToggleWakeLock();
                       }}
-                      className={`min-h-[44px] px-3 py-1.5 rounded-[2px] font-mono text-[11px] font-bold transition cursor-pointer ${
+                      className={`min-h-[44px] px-3 py-1.5 rounded-[3px] font-mono text-[11px] font-bold transition cursor-pointer ${
                         isWakeLockLocked
                           ? 'bg-amber-500 text-slate-950'
-                          : 'bg-white/5 text-white/75 hover:text-white border border-white/15'
+                          : 'fluent-acrylic-subpanel text-white/80 hover:text-white'
                       }`}
                     >
                       {isWakeLockLocked ? 'Đang Bật' : 'Bật Giữ Sáng'}
@@ -382,7 +382,7 @@ export const EventWaitingRoom: React.FC<EventWaitingRoomProps> = React.memo(({
         </div>
 
         {/* Organizer Briefing */}
-        <div className="rounded-[2px] p-4 sm:p-5 border border-white/10 bg-[#160832] space-y-2.5">
+        <div className="fluent-acrylic-panel rounded-[4px] p-4 sm:p-5 space-y-2.5">
           <div className="flex items-center gap-2 text-xs font-bold font-mono text-[#F7CAC9] uppercase tracking-wider">
             <Info className="w-4 h-4 shrink-0" />
             <span>Lời Nhắn Từ Ban Tổ Chức</span>
@@ -390,22 +390,22 @@ export const EventWaitingRoom: React.FC<EventWaitingRoomProps> = React.memo(({
           <p className="text-xs sm:text-sm text-[#E2D9F3] leading-relaxed font-normal">
             &ldquo;{briefingNote}&rdquo;
           </p>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2.5 border-t border-white/10 text-[11px] text-[#B6A6D8]">
-            <div className="flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0" />
-              <span>1. Khởi động</span>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2.5 border-t border-white/10 text-[11px] text-[#B6A6D8] tabular-nums">
+            <div className="fluent-acrylic-subpanel rounded-[3px] px-2.5 py-1.5 flex items-center gap-2">
+              <span className="font-mono font-bold text-sky-400 shrink-0">01</span>
+              <span className="truncate">Khởi động</span>
             </div>
-            <div className="flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" />
-              <span>2. Vượt chướng ngại vật</span>
+            <div className="fluent-acrylic-subpanel rounded-[3px] px-2.5 py-1.5 flex items-center gap-2">
+              <span className="font-mono font-bold text-amber-400 shrink-0">02</span>
+              <span className="truncate">Vượt chướng ngại vật</span>
             </div>
-            <div className="flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-rose-400 shrink-0" />
-              <span>3. Tăng tốc bứt phá</span>
+            <div className="fluent-acrylic-subpanel rounded-[3px] px-2.5 py-1.5 flex items-center gap-2">
+              <span className="font-mono font-bold text-rose-400 shrink-0">03</span>
+              <span className="truncate">Tăng tốc bứt phá</span>
             </div>
-            <div className="flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
-              <span>4. Về đích</span>
+            <div className="fluent-acrylic-subpanel rounded-[3px] px-2.5 py-1.5 flex items-center gap-2">
+              <span className="font-mono font-bold text-emerald-400 shrink-0">04</span>
+              <span className="truncate">Về đích</span>
             </div>
           </div>
         </div>

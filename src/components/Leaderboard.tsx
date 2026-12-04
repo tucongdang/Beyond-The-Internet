@@ -427,11 +427,11 @@ export const Leaderboard: React.FC<LeaderboardProps> = React.memo(({
   };
 
   return (
-    <div className="w-full max-w-[98vw] xl:max-w-[97vw] mx-auto text-[#F5EFF9] animate-fadeIn select-none flex-1 min-h-[500px] md:min-h-0 flex flex-col justify-between h-full bg-[#160832] rounded-[2px] overflow-hidden border border-white/10">
+    <div className="w-full max-w-[98vw] xl:max-w-[97vw] mx-auto text-[#F5EFF9] animate-fadeIn select-none flex-1 min-h-[500px] md:min-h-0 flex flex-col justify-between h-full fluent-acrylic-panel rounded-[4px] overflow-hidden border border-white/15">
       {/* Integrated Leaderboard Header Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 p-3 sm:p-4 border-b border-white/10 bg-[#100526] shrink-0">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-3 sm:p-4 border-b border-white/10 fluent-acrylic-subpanel shrink-0">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-[2px] bg-[#F7CAC9] flex items-center justify-center text-[#190839] font-black shrink-0">
+          <div className="w-10 h-10 rounded-[3px] bg-[#F7CAC9] flex items-center justify-center text-[#190839] font-black shrink-0">
             <Trophy className="w-5 h-5" />
           </div>
           <div>
@@ -439,8 +439,8 @@ export const Leaderboard: React.FC<LeaderboardProps> = React.memo(({
               <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#F7CAC9] font-bold">
                 {localLanguage !== 'vi' ? 'LEADERBOARD MATRIX · BTI 2027' : 'BẢNG XẾP HẠNG TRỰC TIẾP · BTI 2027'}
               </span>
-              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[2px] bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[10px] font-mono font-bold">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+              <span className="text-white/25" aria-hidden="true">·</span>
+              <span className="text-emerald-300 text-[10px] font-mono font-bold uppercase tracking-wider">
                 {localLanguage !== 'vi' ? 'LIVE SYNC' : 'ĐỒNG BỘ TRỰC TIẾP'}
               </span>
             </div>
@@ -578,7 +578,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = React.memo(({
       </div>
 
       {/* Integrated Round Filter Tabs Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 p-2.5 sm:px-4 border-b border-white/10 bg-[#100526] shrink-0 sticky top-0 z-10">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-2.5 sm:px-4 border-b border-white/10 fluent-acrylic-subpanel !rounded-none shrink-0 sticky top-0 z-10">
         <div className="flex flex-wrap items-center gap-1.5 text-xs font-mono">
           <span className="text-[#B6A6D8] px-1.5 flex items-center gap-1">
             <Filter className="w-3 h-3" /> {localLanguage !== 'vi' ? 'Round:' : 'Vòng thi:'}
@@ -596,7 +596,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = React.memo(({
                 : (localLanguage !== 'vi' ? 'Round 4: Finish' : 'Vòng 4: Về Đích')}
             </span>
           ) : (
-            <div className="flex flex-wrap items-center gap-1 bg-[#160832] border border-white/10 p-1 rounded-[2px]">
+            <div className="flex flex-wrap items-center gap-1 fluent-acrylic-subpanel border border-white/10 p-1 rounded-[3px]">
               {[
                 { id: 'ALL', label: localLanguage !== 'vi' ? 'All (Total)' : 'Toàn Cuộc (Tổng Hợp)' },
                 { id: 'R1', label: localLanguage !== 'vi' ? 'Round 1: Start' : 'Vòng 1: Khởi Động' },
@@ -636,7 +636,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = React.memo(({
       {/* Empty State when no response data exists yet */}
       {allRankedUsers.length === 0 ? (
         <div className="p-8 sm:p-12 text-center space-y-4 my-auto">
-          <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-[2px] bg-white/10 border border-amber-500/30 text-amber-400 flex items-center justify-center mx-auto">
+          <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-[3px] bg-white/10 border border-amber-500/30 text-amber-400 flex items-center justify-center mx-auto">
             <Trophy className="w-6 h-6 sm:w-7 sm:h-7 opacity-60" />
           </div>
           <h3 className="text-base sm:text-lg font-bold text-white font-mono">{localLanguage !== 'vi' ? 'No response data yet' : 'Chưa có dữ liệu phản hồi nào'}</h3>
@@ -648,11 +648,11 @@ export const Leaderboard: React.FC<LeaderboardProps> = React.memo(({
         </div>
       ) : viewMode === 'PODIUM' ? (
         /* PODIUM SHOWCASE VIEW (ADAPTIVE 1, 2, OR 3+ PODIUM + 4 & 5 TILES) */
-        <div className="space-y-3 sm:space-y-4 lg:space-y-5 flex-1 min-h-0 flex flex-col justify-start md:justify-center my-auto w-full">
+        <div className="space-y-4 lg:space-y-5 flex-1 min-h-0 flex flex-col justify-start pt-2 pb-4 w-full">
           {top5Scorers.length === 1 && rank1 ? (
             /* Single Champion Grand Spotlight View */
-            <div className="w-full max-w-5xl xl:max-w-6xl mx-auto my-auto py-1">
-              <div className="border-2 border-amber-400/70 rounded-[2px] p-5 sm:p-6 lg:p-8 relative overflow-hidden flex flex-col justify-between min-h-0 bg-[#100526]">
+            <div className="w-full max-w-5xl xl:max-w-6xl mx-auto py-1">
+              <div className="fluent-acrylic-panel border-2 border-amber-400/70 rounded-[4px] p-5 sm:p-6 lg:p-8 relative overflow-hidden flex flex-col justify-between min-h-0">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center my-auto w-full relative z-10">
                   {/* Left Column: Contestant Identity & Champion Badges */}
                   <div className="lg:col-span-7 space-y-3 sm:space-y-4">
@@ -689,12 +689,6 @@ export const Leaderboard: React.FC<LeaderboardProps> = React.memo(({
                         <h3 className="text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-black text-white tracking-tight font-mono leading-tight">
                           {rank1.name}
                         </h3>
-                        {rankChangesMap.get(rank1.uid) && (
-                          <RankMovementIndicator
-                            delta={rankChangesMap.get(rank1.uid)?.delta}
-                            prevRank={rankChangesMap.get(rank1.uid)?.prevRank}
-                          />
-                        )}
                         {trendsMap.get(rank1.uid) && (
                           <TrendIndicator
                             trendInfo={trendsMap.get(rank1.uid)}
@@ -724,7 +718,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = React.memo(({
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-2 divide-x divide-white/10 rounded-[2px] border border-white/10 bg-[#160832] text-xs sm:text-sm font-mono w-full tabular-nums">
+                    <div className="grid grid-cols-2 divide-x divide-white/10 rounded-[3px] border border-white/10 fluent-acrylic-subpanel text-xs sm:text-sm font-mono w-full tabular-nums">
                       <div className="p-2.5 sm:p-3 text-left">
                         <span className="text-[10px] sm:text-[11px] text-[#B6A6D8] block font-bold mb-1">
                           {localLanguage !== 'vi' ? 'Accuracy' : 'Độ Chính Xác'}
@@ -748,9 +742,9 @@ export const Leaderboard: React.FC<LeaderboardProps> = React.memo(({
             </div>
           ) : top5Scorers.length === 2 && rank1 && rank2 ? (
             /* 2-Contestant Balanced Spotlight */
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-6 max-w-5xl xl:max-w-6xl mx-auto items-stretch my-auto pt-1 w-full">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-6 max-w-5xl xl:max-w-6xl mx-auto items-stretch pt-2 w-full">
               {/* Rank 1 - Champion */}
-              <div className="order-1 border-2 border-amber-400/70 rounded-[2px] p-4 sm:p-5 lg:p-6 relative overflow-hidden flex flex-col justify-between min-h-[280px] sm:min-h-[320px] lg:min-h-[360px] bg-[#100526]">
+              <div className="order-1 fluent-acrylic-panel border-2 border-amber-400/70 rounded-[4px] p-4 sm:p-5 lg:p-6 relative overflow-hidden flex flex-col justify-between min-h-[280px] sm:min-h-[320px] lg:min-h-[360px]">
                 <div>
                   <div className="flex items-center justify-between mb-3.5">
                     <div className="flex items-center gap-2.5">
@@ -781,7 +775,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = React.memo(({
                       {rank1.totalScore} <span className="text-xs sm:text-sm text-amber-200/60 font-normal">pts</span>
                     </span>
                   </div>
-                  <div className="grid grid-cols-2 divide-x divide-white/10 rounded-[2px] border border-white/10 bg-[#160832] text-xs font-mono tabular-nums">
+                  <div className="grid grid-cols-2 divide-x divide-white/10 rounded-[3px] border border-white/10 fluent-acrylic-subpanel text-xs font-mono tabular-nums">
                     <div className="p-2.5">
                       <span className="text-[10px] text-[#B6A6D8] block font-bold mb-0.5">{localLanguage !== 'vi' ? 'Accuracy' : 'Độ Chính Xác'}</span>
                       <span className="text-emerald-400 font-bold text-sm">
@@ -797,14 +791,14 @@ export const Leaderboard: React.FC<LeaderboardProps> = React.memo(({
               </div>
 
               {/* Rank 2 - Runner-Up */}
-              <div className="order-2 border border-slate-300/40 rounded-[2px] p-4 sm:p-5 lg:p-6 relative overflow-hidden flex flex-col justify-between min-h-[280px] sm:min-h-[320px] lg:min-h-[360px] bg-[#100526]">
+              <div className="order-2 fluent-acrylic-panel border border-slate-300/40 rounded-[4px] p-4 sm:p-5 lg:p-6 relative overflow-hidden flex flex-col justify-between min-h-[280px] sm:min-h-[320px] lg:min-h-[360px]">
                 <div>
                   <div className="flex items-center justify-between mb-3.5">
                     <div className="flex items-center gap-2.5">
                       <span className="w-10 h-10 rounded-[2px] bg-slate-300 text-[#190839] font-black font-mono text-xl flex items-center justify-center tabular-nums">
                         #2
                       </span>
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[2px] bg-[#160832] border border-white/15 text-slate-200 uppercase tracking-wider text-xs font-bold">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[2px] fluent-acrylic-subpanel border border-white/15 text-slate-200 uppercase tracking-wider text-xs font-bold">
                         <Medal className="w-3.5 h-3.5 text-slate-300" /> {localLanguage !== 'vi' ? 'Runner-Up 1' : 'Á Quân 1'}
                       </span>
                     </div>
@@ -825,7 +819,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = React.memo(({
                       {rank2.totalScore} <span className="text-xs text-white/40 font-normal">pts</span>
                     </span>
                   </div>
-                  <div className="grid grid-cols-2 divide-x divide-white/10 rounded-[2px] border border-white/10 bg-[#160832] text-xs font-mono tabular-nums">
+                  <div className="grid grid-cols-2 divide-x divide-white/10 rounded-[3px] border border-white/10 fluent-acrylic-subpanel text-xs font-mono tabular-nums">
                     <div className="p-2.5">
                       <span className="text-[10px] text-[#B6A6D8] block mb-0.5">{localLanguage !== 'vi' ? 'Correct/Total' : 'Đúng / Tham gia'}</span>
                       <span className="text-emerald-400 font-bold text-sm">
@@ -841,18 +835,18 @@ export const Leaderboard: React.FC<LeaderboardProps> = React.memo(({
               </div>
             </div>
           ) : (
-            /* 3-Column Olympic Podium (Expansive Widescreen) */
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4 lg:gap-5 items-end my-auto pt-1 w-full max-w-7xl mx-auto">
+            /* 3-Column Olympic Podium (Expansive Widescreen, Safe Top Clearance) */
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4 lg:gap-5 items-end pt-2 pb-1 w-full max-w-7xl mx-auto">
               {/* Rank 2 - Silver (Left Pedestal) */}
               {rank2 ? (
-                <div className="order-2 md:order-1 border border-slate-300/40 rounded-[2px] p-4 sm:p-5 lg:p-6 relative overflow-hidden flex flex-col justify-between min-h-[250px] sm:min-h-[290px] lg:min-h-[330px] bg-[#100526]">
+                <div className="order-2 md:order-1 fluent-acrylic-panel border border-slate-300/40 rounded-[4px] p-4 sm:p-5 lg:p-6 relative overflow-hidden flex flex-col justify-between min-h-[250px] sm:min-h-[290px] lg:min-h-[325px]">
                   <div>
-                    <div className="flex items-center justify-between mb-3">
+                    <div className="flex items-center justify-between mb-3 gap-2">
                       <div className="flex items-center gap-2">
                         <span className="w-9 h-9 rounded-[2px] bg-slate-300 text-[#190839] font-black font-mono text-lg flex items-center justify-center tabular-nums">
                           #2
                         </span>
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] bg-[#160832] border border-white/15 text-slate-200 uppercase tracking-wider text-[11px] font-bold">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] fluent-acrylic-subpanel border border-white/15 text-slate-200 uppercase tracking-wider text-[11px] font-bold">
                           <Medal className="w-3 h-3 text-slate-300" /> {localLanguage !== 'vi' ? 'Runner-Up 1' : 'Á Quân 1'}
                         </span>
                       </div>
@@ -868,13 +862,6 @@ export const Leaderboard: React.FC<LeaderboardProps> = React.memo(({
                       <h3 className="text-lg lg:text-xl font-black text-white truncate font-mono">
                         {rank2.name}
                       </h3>
-                      {rankChangesMap.get(rank2.uid) && (
-                        <RankMovementIndicator
-                          delta={rankChangesMap.get(rank2.uid)?.delta}
-                          prevRank={rankChangesMap.get(rank2.uid)?.prevRank}
-                          compact
-                        />
-                      )}
                       {trendsMap.get(rank2.uid) && (
                         <TrendIndicator
                           trendInfo={trendsMap.get(rank2.uid)}
@@ -897,7 +884,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = React.memo(({
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-2 divide-x divide-white/10 rounded-[2px] border border-white/10 bg-[#160832] text-xs font-mono tabular-nums">
+                    <div className="grid grid-cols-2 divide-x divide-white/10 rounded-[3px] border border-white/10 fluent-acrylic-subpanel text-xs font-mono tabular-nums">
                       <div className="p-2">
                         <span className="text-[10px] text-[#B6A6D8] block mb-0.5">{localLanguage !== 'vi' ? 'Correct/Total' : 'Đúng / Tham gia'}</span>
                         <span className="text-emerald-400 font-bold text-xs sm:text-sm">
@@ -913,11 +900,11 @@ export const Leaderboard: React.FC<LeaderboardProps> = React.memo(({
                 </div>
               ) : null}
 
-              {/* Rank 1 - Gold Champion (Center Highest Pedestal) */}
+              {/* Rank 1 - Gold Champion (Center Highest Pedestal via True Height Hierarchy) */}
               {rank1 ? (
-                <div className="order-1 md:order-2 border-2 border-amber-400/70 rounded-[2px] p-5 sm:p-6 lg:p-7 relative overflow-hidden flex flex-col justify-between min-h-[300px] sm:min-h-[340px] lg:min-h-[380px] md:-translate-y-2 bg-[#100526]">
+                <div className="order-1 md:order-2 fluent-acrylic-panel border-2 border-amber-400/75 rounded-[4px] p-5 sm:p-6 lg:p-7 relative overflow-hidden flex flex-col justify-between min-h-[300px] sm:min-h-[340px] lg:min-h-[385px]">
                   <div>
-                    <div className="flex items-center justify-between mb-3">
+                    <div className="flex items-center justify-between mb-3 gap-2">
                       <div className="flex items-center gap-2">
                         <span className="w-11 h-11 rounded-[2px] bg-amber-400 text-[#190839] font-black font-mono text-xl flex items-center justify-center tabular-nums">
                           #1
@@ -944,13 +931,6 @@ export const Leaderboard: React.FC<LeaderboardProps> = React.memo(({
                       <h3 className="text-xl sm:text-2xl lg:text-3xl font-black text-white tracking-tight truncate font-mono">
                         {rank1.name}
                       </h3>
-                      {rankChangesMap.get(rank1.uid) && (
-                        <RankMovementIndicator
-                          delta={rankChangesMap.get(rank1.uid)?.delta}
-                          prevRank={rankChangesMap.get(rank1.uid)?.prevRank}
-                          compact
-                        />
-                      )}
                       {trendsMap.get(rank1.uid) && (
                         <TrendIndicator
                           trendInfo={trendsMap.get(rank1.uid)}
@@ -973,7 +953,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = React.memo(({
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-2 divide-x divide-white/10 rounded-[2px] border border-white/10 bg-[#160832] text-xs font-mono tabular-nums">
+                    <div className="grid grid-cols-2 divide-x divide-white/10 rounded-[3px] border border-white/10 fluent-acrylic-subpanel text-xs font-mono tabular-nums">
                       <div className="p-2">
                         <span className="text-[10px] text-[#B6A6D8] block mb-0.5">{localLanguage !== 'vi' ? 'Accuracy' : 'Độ Chính Xác'}</span>
                         <span className="text-emerald-400 font-bold text-xs sm:text-sm">
@@ -991,11 +971,11 @@ export const Leaderboard: React.FC<LeaderboardProps> = React.memo(({
 
               {/* Rank 3 - Bronze (Right Pedestal) */}
               {rank3 ? (
-                <div className="order-3 border border-amber-600/45 rounded-[2px] p-4 sm:p-5 lg:p-6 relative overflow-hidden flex flex-col justify-between min-h-[240px] sm:min-h-[280px] lg:min-h-[310px] bg-[#100526]">
+                <div className="order-3 fluent-acrylic-panel border border-amber-600/45 rounded-[4px] p-4 sm:p-5 lg:p-6 relative overflow-hidden flex flex-col justify-between min-h-[240px] sm:min-h-[275px] lg:min-h-[295px]">
                   <div>
-                    <div className="flex items-center justify-between mb-3">
+                    <div className="flex items-center justify-between mb-3 gap-2">
                       <div className="flex items-center gap-2">
-                        <span className="w-9 h-9 rounded-[2px] bg-[#160832] text-amber-400 font-black font-mono text-lg flex items-center justify-center border border-amber-600/40 tabular-nums">
+                        <span className="w-9 h-9 rounded-[2px] fluent-acrylic-subpanel text-amber-400 font-black font-mono text-lg flex items-center justify-center border border-amber-600/40 tabular-nums">
                           #3
                         </span>
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] bg-amber-500/10 border border-amber-500/30 text-amber-300 uppercase tracking-wider text-[11px] font-bold">
@@ -1014,13 +994,6 @@ export const Leaderboard: React.FC<LeaderboardProps> = React.memo(({
                       <h3 className="text-lg lg:text-xl font-black text-white truncate font-mono">
                         {rank3.name}
                       </h3>
-                      {rankChangesMap.get(rank3.uid) && (
-                        <RankMovementIndicator
-                          delta={rankChangesMap.get(rank3.uid)?.delta}
-                          prevRank={rankChangesMap.get(rank3.uid)?.prevRank}
-                          compact
-                        />
-                      )}
                       {trendsMap.get(rank3.uid) && (
                         <TrendIndicator
                           trendInfo={trendsMap.get(rank3.uid)}
@@ -1043,7 +1016,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = React.memo(({
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-2 divide-x divide-white/10 rounded-[2px] border border-white/10 bg-[#160832] text-xs font-mono tabular-nums">
+                    <div className="grid grid-cols-2 divide-x divide-white/10 rounded-[3px] border border-white/10 fluent-acrylic-subpanel text-xs font-mono tabular-nums">
                       <div className="p-2">
                         <span className="text-[10px] text-[#B6A6D8] block mb-0.5">{localLanguage !== 'vi' ? 'Correct/Total' : 'Đúng / Tham gia'}</span>
                         <span className="text-emerald-400 font-bold text-xs sm:text-sm">
@@ -1063,10 +1036,10 @@ export const Leaderboard: React.FC<LeaderboardProps> = React.memo(({
 
           {/* Rank 4 & Rank 5 Bento Cards */}
           {(rank4 || rank5) && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2 sm:gap-3 max-w-5xl mx-auto w-full pt-0.5">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3 max-w-5xl mx-auto w-full pt-0.5">
               {/* Rank 4 */}
               {rank4 && (
-                <div className="px-3.5 py-2.5 bg-[#100526] border border-white/10 rounded-[2px] flex items-center justify-between transition hover:border-white/25">
+                <div className="px-3.5 py-2.5 fluent-acrylic-subpanel border border-white/10 rounded-[3px] flex items-center justify-between transition hover:border-white/25">
                   <div className="flex items-center gap-2.5">
                     <span className="w-8 h-8 rounded-[2px] bg-[#160832] border border-[#E39A96]/40 text-[#F7CAC9] font-mono font-black text-xs flex items-center justify-center shrink-0 tabular-nums">
                       #4
@@ -1102,7 +1075,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = React.memo(({
 
               {/* Rank 5 */}
               {rank5 && (
-                <div className="px-3.5 py-2.5 bg-[#100526] border border-white/10 rounded-[2px] flex items-center justify-between transition hover:border-white/25">
+                <div className="px-3.5 py-2.5 fluent-acrylic-subpanel border border-white/10 rounded-[3px] flex items-center justify-between transition hover:border-white/25">
                   <div className="flex items-center gap-2.5">
                     <span className="w-8 h-8 rounded-[2px] bg-emerald-950/40 border border-emerald-500/40 text-emerald-300 font-mono font-black text-xs flex items-center justify-center shrink-0 tabular-nums">
                       #5
@@ -1140,9 +1113,9 @@ export const Leaderboard: React.FC<LeaderboardProps> = React.memo(({
         </div>
       ) : (
         /* FULL DETAILED TABLE LIST VIEW WITH AUTO-SCROLL */
-        <div className="rounded-[2px] overflow-hidden border border-white/10 flex-1 min-h-0 flex flex-col justify-between bg-[#100526]">
+        <div className="rounded-[3px] overflow-hidden border border-white/10 flex-1 min-h-0 flex flex-col justify-between fluent-acrylic-subpanel">
           {/* Auto-scroll status & control toolbar */}
-          <div className="bg-[#160832] border-b border-white/10 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs font-mono shrink-0">
+          <div className="fluent-acrylic-subpanel border-b border-white/10 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs font-mono shrink-0">
             <div className="flex items-center gap-2 flex-wrap">
               <button
                 type="button"
@@ -1408,7 +1381,7 @@ export const Leaderboard: React.FC<LeaderboardProps> = React.memo(({
       </div>
 
       {/* Integrated Footer Stage Note */}
-      <div className="flex flex-wrap items-center justify-between text-[10px] sm:text-[11px] font-mono text-[#B6A6D8] px-4 py-2 border-t border-white/10 bg-[#100526] shrink-0">
+      <div className="flex flex-wrap items-center justify-between text-[10px] sm:text-[11px] font-mono text-[#B6A6D8] px-4 py-2 border-t border-white/10 fluent-acrylic-subpanel !rounded-none shrink-0">
         <span>{localLanguage !== 'vi' ? 'BTI 2027 STANDARD LEADERBOARD' : 'BẢNG ĐIỂM TỔNG HỢP THEO TIÊU CHUẨN BTI 2027'}</span>
         <span>{localLanguage !== 'vi' ? 'RANKING CRITERIA: TOTAL POINTS ➔ CORRECT ANSWERS ➔ SPEED' : 'TIÊU CHÍ XẾP HẠNG: TỔNG ĐIỂM ➔ SỐ CÂU ĐÚNG ➔ TỐC ĐỘ GỬI ĐÁP ÁN'}</span>
       </div>

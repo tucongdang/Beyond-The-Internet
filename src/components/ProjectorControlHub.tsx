@@ -161,7 +161,7 @@ export const ProjectorControlHub: React.FC<ProjectorControlHubProps> = React.mem
   }, [isCheerExpanded, triggerHudToast]);
 
   return (
-    <div className={`fluent-box rounded-[2px] p-3 sm:p-4 border border-purple-500/30 shadow-xl space-y-3.5 ${className}`}>
+    <div className={`fluent-acrylic-panel backdrop-blur-[24px] saturate-150 rounded-[4px] p-3 sm:p-4 border border-purple-500/30 shadow-xl space-y-3.5 ${className}`}>
       {/* Header Row: Title, Stage Live Badge, Dim Button */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-2.5 border-b border-white/10">
         <div className="flex items-center gap-2.5">
@@ -204,7 +204,7 @@ export const ProjectorControlHub: React.FC<ProjectorControlHubProps> = React.mem
           {/* Active Mode Pill when Collapsed */}
           {isCollapsed && (
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] bg-purple-500/20 text-purple-200 border border-purple-500/30 text-[10px] font-mono">
-              <span className="w-1.5 h-1.5 rounded-full bg-purple-400" />
+              <span className="w-1.5 h-1.5 rounded-[2px] bg-purple-400" />
               <span>Chế độ: {
                 activeMode === 'DEFAULT' ? 'Thẻ Câu Hỏi' :
                 activeMode === 'BAR_CHART' ? 'Biểu Đồ Cột' :
@@ -275,7 +275,7 @@ export const ProjectorControlHub: React.FC<ProjectorControlHubProps> = React.mem
       {activeMode !== 'DEFAULT' && (
         <div className="p-2.5 rounded-[2px] bg-amber-950/40 border border-amber-400/50 text-amber-200 font-mono text-xs flex flex-wrap items-center justify-between gap-2 shadow-inner">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
+            <span className="w-2 h-2 rounded-[2px] bg-amber-400 animate-ping" />
             <span>
               <strong>LƯU Ý:</strong> Màn chiếu đang cố định ở chế độ{' '}
               <strong className="text-amber-300 underline">
@@ -561,12 +561,49 @@ export const ProjectorControlHub: React.FC<ProjectorControlHubProps> = React.mem
           <button
             type="button"
             onClick={onOpenGrandFinale}
-            className="px-2.5 py-1 rounded-[2px] font-mono text-[10px] font-bold bg-amber-950/40 text-amber-300 hover:bg-amber-900/50 border border-amber-500/30 transition flex items-center gap-1.5 cursor-pointer"
+            className="min-h-[36px] px-2.5 py-1 rounded-[2px] font-mono text-[10px] font-bold bg-amber-950/40 text-amber-300 hover:bg-amber-900/50 border border-amber-500/30 transition flex items-center gap-1.5 cursor-pointer"
           >
             <Crown className="w-3 h-3 text-amber-400" />
             <span>Lễ Đăng Quang (Grand Finale)</span>
           </button>
         )}
+
+        {/* Quick 1-Tap Soundboard Stage Broadcast Cues */}
+        <div className="flex items-center gap-1.5 flex-wrap pl-1 border-l border-white/10">
+          <button
+            type="button"
+            onClick={() => {
+              soundFx.playDirectorPad('APPLAUSE', { auditionLocally: true, duck: true });
+              syncService.updateGameState({ projector_effect: { type: 'APPLAUSE', timestamp: Date.now() } });
+              triggerHudToast?.('SFX', 'Phát Tiếng Vỗ Tay hội trường ra Sân khấu');
+            }}
+            className="min-h-[36px] px-2.5 py-1 rounded-[2px] font-mono text-[10px] font-bold bg-emerald-950/40 hover:bg-emerald-900/50 text-emerald-300 border border-emerald-500/35 transition cursor-pointer"
+          >
+            Vỗ Tay
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              soundFx.playDirectorPad('SUSPENSE', { auditionLocally: true, duck: true });
+              syncService.updateGameState({ projector_effect: { type: 'SUSPENSE', timestamp: Date.now() } });
+              triggerHudToast?.('SFX', 'Phát Âm Thanh Hồi Hộp ra Sân khấu');
+            }}
+            className="min-h-[36px] px-2.5 py-1 rounded-[2px] font-mono text-[10px] font-bold bg-amber-950/40 hover:bg-amber-900/50 text-amber-300 border border-amber-500/35 transition cursor-pointer"
+          >
+            Hồi Hộp
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              soundFx.playDirectorPad('VICTORY', { auditionLocally: true, duck: true });
+              syncService.updateGameState({ projector_effect: { type: 'VICTORY', timestamp: Date.now() } });
+              triggerHudToast?.('SFX', 'Phát Nhạc Khải Hoàn Vinh Quang ra Sân khấu');
+            }}
+            className="min-h-[36px] px-2.5 py-1 rounded-[2px] font-mono text-[10px] font-bold bg-[#160832] hover:bg-amber-500/20 text-[#F59E0B] border border-[#F59E0B]/50 transition cursor-pointer"
+          >
+            Khải Hoàn
+          </button>
+        </div>
       </div>
         </div>
       )}

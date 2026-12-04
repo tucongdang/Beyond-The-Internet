@@ -40,11 +40,11 @@ export const EventConcludedView: React.FC<EventConcludedViewProps> = React.memo(
   const accuracy = totalAnswered > 0 ? Math.round((correctCount / totalAnswered) * 100) : 0;
 
   return (
-    <div id="event-concluded-view" className="min-h-[calc(100dvh-5rem)] p-3 sm:p-5 md:p-8 flex flex-col items-center justify-center">
+    <div id="event-concluded-view" className="min-h-[calc(100dvh-5rem)] fluent-mica-canvas p-3 sm:p-5 md:p-8 flex flex-col items-center justify-center">
       <div className="max-w-2xl w-full space-y-4 sm:space-y-5">
 
         {/* Victory & Conclusion Hero Banner */}
-        <div className="rounded-[2px] p-6 sm:p-8 border border-amber-400/35 bg-[#160832] text-center">
+        <div className="fluent-acrylic-panel rounded-[4px] p-6 sm:p-8 border-amber-400/35 text-center">
           <div className="mb-4 flex justify-center">
             <BrandLogo variant="square" size="lg" />
           </div>
@@ -69,7 +69,7 @@ export const EventConcludedView: React.FC<EventConcludedViewProps> = React.memo(
 
         {/* Personal Achievement Card */}
         {user && (
-          <div className="rounded-[2px] p-5 sm:p-6 border border-white/10 bg-[#160832] space-y-4">
+          <div className="fluent-acrylic-panel rounded-[4px] p-5 sm:p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
               <div className="flex items-center gap-2">
                 <Award className="w-4 h-4 text-[#F7CAC9]" />
@@ -77,17 +77,17 @@ export const EventConcludedView: React.FC<EventConcludedViewProps> = React.memo(
                   Tổng Kết Thành Tích Của Bạn
                 </span>
               </div>
-              <span className="text-xs font-mono text-[#B6A6D8] font-bold">
-                {user.name} ({user.mssv || 'Khán giả'})
+              <span className="text-xs font-mono text-[#B6A6D8] font-bold tabular-nums">
+                {user.name} · {user.mssv || 'Khán giả'}
               </span>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-white/10 border border-white/10 rounded-[2px] bg-[#100526]">
+            <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-white/10 fluent-acrylic-subpanel rounded-[3px]">
               <div className="p-3 sm:p-4 text-center">
                 <div className="text-2xl sm:text-3xl font-black font-mono text-amber-300 tabular-nums">
                   {userScore}
                 </div>
-                <div className="text-[10px] sm:text-xs font-mono text-white/55 uppercase mt-1 font-bold">
+                <div className="text-[10px] sm:text-xs font-mono text-white/60 uppercase mt-1 font-bold">
                   Tổng Điểm
                 </div>
               </div>
@@ -96,7 +96,7 @@ export const EventConcludedView: React.FC<EventConcludedViewProps> = React.memo(
                 <div className="text-2xl sm:text-3xl font-black font-mono text-sky-300 tabular-nums">
                   {userRank ? `#${userRank}` : '--'}
                 </div>
-                <div className="text-[10px] sm:text-xs font-mono text-white/55 uppercase mt-1 font-bold">
+                <div className="text-[10px] sm:text-xs font-mono text-white/60 uppercase mt-1 font-bold">
                   Hạng Chung Cuộc
                 </div>
               </div>
@@ -105,7 +105,7 @@ export const EventConcludedView: React.FC<EventConcludedViewProps> = React.memo(
                 <div className="text-2xl sm:text-3xl font-black font-mono text-emerald-400 tabular-nums">
                   {correctCount}/{totalAnswered}
                 </div>
-                <div className="text-[10px] sm:text-xs font-mono text-white/55 uppercase mt-1 font-bold">
+                <div className="text-[10px] sm:text-xs font-mono text-white/60 uppercase mt-1 font-bold">
                   Câu Trả Lời Đúng
                 </div>
               </div>
@@ -114,7 +114,7 @@ export const EventConcludedView: React.FC<EventConcludedViewProps> = React.memo(
                 <div className="text-2xl sm:text-3xl font-black font-mono text-[#F7CAC9] tabular-nums">
                   {accuracy}%
                 </div>
-                <div className="text-[10px] sm:text-xs font-mono text-white/55 uppercase mt-1 font-bold">
+                <div className="text-[10px] sm:text-xs font-mono text-white/60 uppercase mt-1 font-bold">
                   Độ Chính Xác
                 </div>
               </div>
@@ -132,7 +132,7 @@ export const EventConcludedView: React.FC<EventConcludedViewProps> = React.memo(
                 vibrateTap();
                 onOpenLeaderboard();
               }}
-              className="flex-1 min-h-[44px] py-3 px-4 rounded-[2px] bg-[#F7CAC9] hover:bg-white text-[#190839] font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer transition"
+              className="flex-1 min-h-[44px] py-3 px-4 rounded-[3px] bg-[#F7CAC9] hover:bg-white text-[#190839] font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer transition"
             >
               <BarChart3 className="w-4 h-4" />
               <span>Xem Bảng Xếp Hạng Chung Cuộc</span>
@@ -148,10 +148,10 @@ export const EventConcludedView: React.FC<EventConcludedViewProps> = React.memo(
                 vibrateTap();
                 onOpenAchievementCard();
               }}
-              className="flex-1 min-h-[44px] py-3 px-4 rounded-[2px] bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer transition shadow-md shadow-amber-950/40"
+              className="flex-1 min-h-[44px] py-3 px-4 rounded-[3px] bg-[#F59E0B] hover:bg-amber-400 text-[#0D0420] font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer transition whitespace-nowrap"
             >
-              <Award className="w-4 h-4 text-slate-950" />
-              <span>Tải Bằng Khen Thành Tích (PNG)</span>
+              <Award className="w-4 h-4 text-[#0D0420] shrink-0" />
+              <span>Tải Bằng Khen Điện Tử (PNG)</span>
             </button>
           )}
 
@@ -163,7 +163,7 @@ export const EventConcludedView: React.FC<EventConcludedViewProps> = React.memo(
                 vibrateTap();
                 onOpenSurvey();
               }}
-              className="flex-1 min-h-[44px] py-3 px-4 rounded-[2px] bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer transition"
+              className="flex-1 min-h-[44px] py-3 px-4 rounded-[3px] fluent-acrylic-subpanel hover:bg-white/10 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer transition"
             >
               <Gift className="w-4 h-4 text-[#F7CAC9]" />
               <span>Khảo Sát Khán Giả & Nhận Quà</span>

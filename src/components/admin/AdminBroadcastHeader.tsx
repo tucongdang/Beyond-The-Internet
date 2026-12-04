@@ -135,7 +135,7 @@ export const AdminBroadcastHeader: React.FC<AdminBroadcastHeaderProps> = React.m
 
   if (isFocusMode) {
     return (
-      <header className="px-4 py-2 flex items-center justify-between gap-2 border border-purple-500/35 bg-[#140826] rounded-[2px] animate-fadeIn">
+      <header className="fluent-acrylic-panel px-4 py-2 flex items-center justify-between gap-2 border border-purple-500/35 rounded-[4px] animate-fadeIn">
         <div className="flex items-center gap-2 text-xs font-mono text-white min-w-0 flex-wrap">
           <strong className="text-purple-300 uppercase tracking-wider whitespace-nowrap">
             FOCUS MODE
@@ -157,7 +157,7 @@ export const AdminBroadcastHeader: React.FC<AdminBroadcastHeaderProps> = React.m
           type="button"
           id="btn-admin-exit-focus"
           onClick={() => setIsFocusMode(false)}
-          className="min-h-[36px] px-3 py-1 bg-white/10 hover:bg-white/20 text-white rounded-[2px] text-xs font-mono font-bold transition cursor-pointer flex items-center gap-1.5 border border-white/15 whitespace-nowrap shrink-0"
+          className="min-h-[36px] px-3 py-1 bg-white/10 hover:bg-white/20 text-white rounded-[3px] text-xs font-mono font-bold transition cursor-pointer flex items-center gap-1.5 border border-white/15 whitespace-nowrap shrink-0"
         >
           <span>✕ Thoát Tập Trung</span>
         </button>
@@ -166,10 +166,10 @@ export const AdminBroadcastHeader: React.FC<AdminBroadcastHeaderProps> = React.m
   }
 
   return (
-    <header className="px-3 py-2 sm:px-4 sm:py-2.5 relative z-50 overflow-visible flex flex-row items-center justify-between gap-3 border border-white/15 rounded-[2px] bg-[#120624]">
+    <header className="fluent-acrylic-panel px-3 py-2 sm:px-4 sm:py-2.5 relative z-50 overflow-visible flex flex-row items-center justify-between gap-3 border border-white/15 rounded-[4px]">
       {/* Brand & Unboxed Unified Broadcast Status */}
       <div className="flex items-center gap-2.5 min-w-0">
-        <div className="w-8 h-8 rounded-[2px] bg-indigo-600/80 text-white flex items-center justify-center font-bold border border-purple-400/30 shrink-0">
+        <div className="w-8 h-8 rounded-[3px] bg-indigo-600/80 text-white flex items-center justify-center font-bold border border-purple-400/30 shrink-0">
           <Shield className="w-4 h-4 text-white" />
         </div>
         <div className="min-w-0">
@@ -179,7 +179,7 @@ export const AdminBroadcastHeader: React.FC<AdminBroadcastHeaderProps> = React.m
             </h1>
             <span className="text-white/25 hidden sm:inline" aria-hidden="true">·</span>
             <span className={`inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider whitespace-nowrap ${stageStatus.textColorClass}`}>
-              <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${stageStatus.dotColorClass}`} />
+              <span className={`w-1.5 h-1.5 rounded-[2px] shrink-0 ${stageStatus.dotColorClass}`} />
               <span>{stageStatus.label}</span>
             </span>
             <span className="text-white/25" aria-hidden="true">·</span>
@@ -200,12 +200,12 @@ export const AdminBroadcastHeader: React.FC<AdminBroadcastHeaderProps> = React.m
 
       {/* Streamlined Operator Controls & 2 Grouped Dropdowns */}
       <div className="flex items-center gap-1.5 sm:gap-2 relative shrink-0">
-        <div className="flex items-center bg-black/40 border border-white/15 rounded-[2px] text-xs font-mono shrink-0">
+        <div className="fluent-acrylic-subpanel flex items-center border border-white/15 rounded-[3px] text-xs font-mono shrink-0 overflow-hidden">
           <button
             type="button"
             id="btn-admin-quick-qr"
             onClick={() => onToggleLiveQrModal()}
-            className={`min-h-[34px] px-2.5 py-1 font-bold transition flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`min-h-[36px] px-2.5 py-1 font-bold transition flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer ${
               gameState.show_qr
                 ? 'bg-sky-600 text-white'
                 : 'text-white/75 hover:text-white hover:bg-white/5'
@@ -219,7 +219,7 @@ export const AdminBroadcastHeader: React.FC<AdminBroadcastHeaderProps> = React.m
             type="button"
             onClick={onCopyAudienceLink}
             aria-label="Sao chép link phòng thi khán giả"
-            className="min-h-[34px] px-2 border-l border-white/10 hover:text-white hover:bg-white/5 text-white/60 transition cursor-pointer shrink-0"
+            className="min-h-[36px] px-2 border-l border-white/10 hover:text-white hover:bg-white/5 text-white/60 transition cursor-pointer shrink-0"
             title="Sao chép link phòng thi khán giả"
           >
             {isCopiedJoinUrl ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
@@ -234,7 +234,7 @@ export const AdminBroadcastHeader: React.FC<AdminBroadcastHeaderProps> = React.m
             setIsFocusMode(true);
             onTriggerHudToast('FOCUS', 'Đã kích hoạt chế độ Tập Trung (Focus Mode)');
           }}
-          className="min-h-[36px] px-2.5 py-1.5 rounded-[2px] bg-white/[0.04] hover:bg-white/10 border border-white/15 text-purple-200 text-xs font-mono font-bold transition flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+          className="min-h-[36px] px-2.5 py-1.5 rounded-[3px] bg-white/[0.04] hover:bg-white/10 border border-white/15 text-purple-200 text-xs font-mono font-bold transition flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
           title="Chế độ tập trung tối đa (Ẩn menu phụ, giữ điều khiển phát sóng)"
         >
           <Target className="w-3.5 h-3.5 text-purple-300 shrink-0" />
@@ -250,7 +250,7 @@ export const AdminBroadcastHeader: React.FC<AdminBroadcastHeaderProps> = React.m
               syncService.updateGameState({ audience_light_show: null });
               onTriggerHudToast('LIGHT SHOW', 'Đã tắt nhanh Biển Ánh Sáng!');
             }}
-            className="min-h-[36px] px-2.5 py-1.5 rounded-[2px] bg-rose-600 hover:bg-rose-500 border border-rose-400 text-white text-xs font-mono font-bold transition flex items-center gap-1 cursor-pointer whitespace-nowrap"
+            className="min-h-[36px] px-2.5 py-1.5 rounded-[3px] bg-rose-600 hover:bg-rose-500 border border-rose-400 text-white text-xs font-mono font-bold transition flex items-center gap-1 cursor-pointer whitespace-nowrap"
             title="Tắt khẩn cấp Biển Ánh Sáng"
           >
             <X className="w-3.5 h-3.5" />
@@ -267,7 +267,7 @@ export const AdminBroadcastHeader: React.FC<AdminBroadcastHeaderProps> = React.m
               e.stopPropagation();
               setActiveHeaderMenu((prev) => (prev === 'STAGE' ? 'NONE' : 'STAGE'));
             }}
-            className={`header-menu-btn min-h-[36px] px-2.5 py-1.5 rounded-[2px] border text-xs font-mono font-bold transition flex items-center gap-1 cursor-pointer ${
+            className={`header-menu-btn min-h-[36px] px-2.5 py-1.5 rounded-[3px] border text-xs font-mono font-bold transition flex items-center gap-1 cursor-pointer ${
               activeHeaderMenu === 'STAGE'
                 ? 'bg-sky-500 text-slate-950 border-sky-300 font-bold'
                 : 'bg-white/5 text-sky-300 border-sky-500/30 hover:bg-sky-950/60'
@@ -281,13 +281,13 @@ export const AdminBroadcastHeader: React.FC<AdminBroadcastHeaderProps> = React.m
           {activeHeaderMenu === 'STAGE' && (
             <div
               id="header-dropdown-menu"
-              className="absolute right-0 top-full mt-1.5 w-64 bg-[#140827] border border-sky-500/40 rounded-[2px] p-1.5 shadow-2xl z-[100] text-xs space-y-1 animate-fadeIn"
+              className="fluent-acrylic-panel absolute right-0 top-full mt-1.5 w-64 border border-sky-500/40 rounded-[4px] p-1.5 shadow-2xl z-[100] text-xs space-y-1 animate-fadeIn"
             >
               <div className="px-2.5 py-1 text-[10px] font-mono text-sky-400 font-bold uppercase border-b border-white/10 flex items-center justify-between">
                 <span>Điều Khiển Màn Chiếu</span>
                 <Monitor className="w-3 h-3" />
               </div>
-              <div className="p-1.5 rounded-[2px] bg-black/40 border border-white/10 space-y-1">
+              <div className="fluent-acrylic-subpanel p-1.5 rounded-[3px] border border-white/10 space-y-1">
                 <span className="text-[9px] font-mono text-white/50 uppercase font-bold block">Chế độ chiếu sân khấu:</span>
                 <div className="grid grid-cols-2 gap-1">
                   <button
@@ -377,8 +377,8 @@ export const AdminBroadcastHeader: React.FC<AdminBroadcastHeaderProps> = React.m
                 className="w-full text-left px-2.5 py-1.5 rounded-[2px] hover:bg-white/10 flex items-center gap-2 text-white/90 cursor-pointer"
               >
                 <Megaphone className="w-3.5 h-3.5 text-cyan-400" />
-                <span className="flex-1">Chữ Chạy & Thông Báo Khẩn (Broadcast)</span>
-                {gameState.announcer_overlay?.active && <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />}
+                <span className="flex-1">Chữ Chạy &amp; Thông Báo Khẩn (Broadcast)</span>
+                {gameState.announcer_overlay?.active && <span className="w-2 h-2 rounded-[2px] bg-cyan-400" />}
               </button>
               <button
                 type="button"
@@ -400,8 +400,8 @@ export const AdminBroadcastHeader: React.FC<AdminBroadcastHeaderProps> = React.m
                 className="w-full text-left px-2.5 py-1.5 rounded-[2px] hover:bg-white/10 flex items-center gap-2 text-white/90 cursor-pointer"
               >
                 <Volume2 className="w-3.5 h-3.5 text-emerald-400" />
-                <span className="flex-1">Cài Đặt Âm Thanh & TTS</span>
-                {speechActive && <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />}
+                <span className="flex-1">Cài Đặt Âm Thanh &amp; TTS</span>
+                {speechActive && <span className="w-2 h-2 rounded-[2px] bg-emerald-400" />}
               </button>
               {speechActive && (
                 <button
@@ -676,7 +676,7 @@ export const AdminBroadcastHeader: React.FC<AdminBroadcastHeaderProps> = React.m
               e.stopPropagation();
               setActiveHeaderMenu((prev) => (prev === 'SAFETY' ? 'NONE' : 'SAFETY'));
             }}
-            className={`header-menu-btn min-h-[36px] px-2.5 py-1.5 rounded-[2px] border text-xs font-mono font-bold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+            className={`header-menu-btn min-h-[36px] px-2.5 py-1.5 rounded-[3px] border text-xs font-mono font-bold transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
               gameState.panic_mode
                 ? 'bg-rose-600 text-white border-rose-400'
                 : activeHeaderMenu === 'SAFETY'
@@ -701,7 +701,7 @@ export const AdminBroadcastHeader: React.FC<AdminBroadcastHeaderProps> = React.m
           {activeHeaderMenu === 'SAFETY' && (
             <div
               id="header-dropdown-menu"
-              className="absolute right-0 top-full mt-1.5 w-72 bg-[#140827] border border-white/20 rounded-[2px] p-1.5 shadow-2xl z-[100] text-xs space-y-1 animate-fadeIn max-h-[80vh] overflow-y-auto"
+              className="fluent-acrylic-panel absolute right-0 top-full mt-1.5 w-72 border border-white/20 rounded-[4px] p-1.5 shadow-2xl z-[100] text-xs space-y-1 animate-fadeIn max-h-[80vh] overflow-y-auto"
             >
               <div className="px-2.5 py-1 text-[10px] font-mono text-rose-300 font-bold uppercase border-b border-white/10 flex items-center justify-between">
                 <span>An Toàn & Điều Phối Sự Cố</span>

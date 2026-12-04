@@ -247,8 +247,8 @@ export const AdminMatchConfigSection: React.FC<AdminMatchConfigSectionProps> = R
                   <span>CẤU HÌNH VÒNG ĐẤU & NHÃN TRẬN</span>
                   <span className="text-slate-400 font-normal">/ MATCH CONFIG</span>
                 </h3>
-                <span className="inline-flex items-center gap-1 px-2 py-0.2 rounded-full text-[9px] font-mono font-bold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 animate-pulse">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                <span className="inline-flex items-center gap-1 px-2 py-0.2 rounded-[2px] text-[9px] font-mono font-bold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 animate-pulse">
+                  <span className="w-1.5 h-1.5 rounded-[2px] bg-emerald-400" />
                   REAL-TIME SYNC
                 </span>
               </div>

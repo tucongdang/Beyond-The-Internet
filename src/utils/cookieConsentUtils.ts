@@ -287,3 +287,54 @@ export function resetCookieConsent(): void {
     console.warn('Could not reset cookie consent:', err);
   }
 }
+
+export interface StorageUsageReport {
+  localStorageBytes: number;
+  localStorageKeys: number;
+  sessionStorageBytes: number;
+  sessionStorageKeys: number;
+  totalKB: string;
+}
+
+/**
+ * Calculates current client-side storage usage (localStorage + sessionStorage)
+ */
+export function estimateStorageUsage(): StorageUsageReport {
+  let localBytes = 0;
+  let localKeys = 0;
+  let sessionBytes = 0;
+  let sessionKeys = 0;
+
+  if (typeof window !== 'undefined') {
+    try {
+      localKeys = localStorage.length;
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i) || '';
+        const v = localStorage.getItem(k) || '';
+        localBytes += (k.length + v.length) * 2;
+      }
+    } catch {
+      // ignore
+    }
+    try {
+      sessionKeys = sessionStorage.length;
+      for (let i = 0; i < sessionStorage.length; i++) {
+        const k = sessionStorage.key(i) || '';
+        const v = sessionStorage.getItem(k) || '';
+        sessionBytes += (k.length + v.length) * 2;
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  const totalKB = ((localBytes + sessionBytes) / 1024).toFixed(2);
+  return {
+    localStorageBytes: localBytes,
+    localStorageKeys: localKeys,
+    sessionStorageBytes: sessionBytes,
+    sessionStorageKeys: sessionKeys,
+    totalKB
+  };
+}
+

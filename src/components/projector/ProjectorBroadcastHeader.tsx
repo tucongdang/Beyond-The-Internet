@@ -44,7 +44,7 @@ export const ProjectorBroadcastHeader: React.FC<ProjectorBroadcastHeaderProps> =
   return (
     <header
       id="projector-broadcast-header"
-      className={`relative z-20 w-full ${stageWidthClass} mx-auto py-2.5 px-4 sm:px-5 flex items-center justify-between gap-4 shrink-0 rounded-[4px] border border-white/10 bg-[#120628]/85 backdrop-blur-md transition-colors duration-300`}
+      className={`relative z-20 w-full ${stageWidthClass} mx-auto py-2.5 px-4 sm:px-5 flex items-center justify-between gap-4 shrink-0 fluent-acrylic-panel rounded-[4px] border border-white/12 transition-colors duration-300`}
     >
       {/* Brand & Stage Meta */}
       <div className="min-w-0 flex flex-col">

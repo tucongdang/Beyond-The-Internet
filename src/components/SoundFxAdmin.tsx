@@ -19,6 +19,8 @@ export const SoundFxAdmin: React.FC = () => {
   const [speechActive, setSpeechActive] = useState<boolean>(() => aiExplanationService.getActiveSpeechState().active);
   const [luckyDrawMusicMuted, setLuckyDrawMusicMuted] = useState<boolean>(() => Boolean(syncService.getGameState().lucky_draw_music_muted));
   const [luckyDrawMusicState, setLuckyDrawMusicState] = useState(() => soundFx.getLuckyDrawMusicState());
+  const [duckingEnabled, setDuckingEnabled] = useState<boolean>(() => soundFx.isDuckingEnabled());
+  const [isDuckingActive, setIsDuckingActive] = useState<boolean>(() => soundFx.isCurrentlyDucking());
 
   useEffect(() => {
     const updateVoices = () => {
@@ -42,6 +44,10 @@ export const SoundFxAdmin: React.FC = () => {
       setLuckyDrawMusicMuted(Boolean(gs.lucky_draw_music_muted));
     });
     const unsubLuckyDrawMusic = soundFx.subscribeLuckyDrawMusic(setLuckyDrawMusicState);
+    const unsubDucking = soundFx.subscribeDucking((st) => {
+      setDuckingEnabled(st.enabled);
+      setIsDuckingActive(st.isDucking);
+    });
     return () => {
       unsub();
       unsubSfx();
@@ -53,6 +59,7 @@ export const SoundFxAdmin: React.FC = () => {
       unsubSpeech();
       unsubGameState();
       unsubLuckyDrawMusic();
+      unsubDucking();
     };
   }, []);
 
@@ -447,6 +454,61 @@ export const SoundFxAdmin: React.FC = () => {
           <Volume2 className="w-6 h-6 text-orange-400 group-hover:scale-110 transition-transform" />
           <span className="font-bold text-sm text-orange-300 font-mono">Hồi Hộp (Drumroll)</span>
         </button>
+
+        {/* Studio Applause */}
+        <button
+          type="button"
+          id="btn-soundfx-applause"
+          onClick={() => soundFx.playDirectorPad('APPLAUSE', { auditionLocally: true, duck: duckingEnabled })}
+          className="min-h-[44px] flex flex-col items-center justify-center p-4 fluent-box-nested hover:bg-emerald-500/15 border border-emerald-500/35 rounded-[2px] transition gap-3 cursor-pointer group"
+        >
+          <Sparkles className="w-6 h-6 text-emerald-400 group-hover:scale-110 transition-transform" />
+          <span className="font-bold text-sm text-emerald-300 font-mono">Vỗ Tay Khán Phòng</span>
+        </button>
+
+        {/* Studio Suspense Drone */}
+        <button
+          type="button"
+          id="btn-soundfx-suspense"
+          onClick={() => soundFx.playDirectorPad('SUSPENSE', { auditionLocally: true, duck: duckingEnabled })}
+          className="min-h-[44px] flex flex-col items-center justify-center p-4 fluent-box-nested hover:bg-amber-500/15 border border-amber-500/35 rounded-[2px] transition gap-3 cursor-pointer group"
+        >
+          <Zap className="w-6 h-6 text-amber-400 group-hover:scale-110 transition-transform" />
+          <span className="font-bold text-sm text-amber-300 font-mono">Hồi Hộp (Suspense Drone)</span>
+        </button>
+
+        {/* Studio Victory Fanfare */}
+        <button
+          type="button"
+          id="btn-soundfx-victory"
+          onClick={() => soundFx.playDirectorPad('VICTORY', { auditionLocally: true, duck: duckingEnabled })}
+          className="min-h-[44px] flex flex-col items-center justify-center p-4 fluent-box-nested hover:bg-amber-500/20 border border-[#F59E0B]/50 rounded-[2px] transition gap-3 cursor-pointer group"
+        >
+          <Sparkles className="w-6 h-6 text-[#F59E0B] group-hover:scale-110 transition-transform" />
+          <span className="font-bold text-sm text-[#F59E0B] font-mono">Khải Hoàn Vinh Quang</span>
+        </button>
+
+        {/* Audio Ducking Switch */}
+        <div className="col-span-1 sm:col-span-2 lg:col-span-3 flex items-center justify-between gap-3 p-3 fluent-box-nested border border-white/10 rounded-[2px]">
+          <div className="text-xs font-mono">
+            <span className="font-bold text-white block">Tự động hạ âm nhạc nền (Audio Ducking)</span>
+            <span className="text-white/50 text-[11px]">
+              {isDuckingActive ? 'Đang hạ nhạc nền nhường đường hiệu ứng...' : 'Giảm nhẹ nhạc nền khi phát Soundboard'}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => soundFx.setDuckingEnabled(!duckingEnabled)}
+            aria-pressed={duckingEnabled}
+            className={`min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-[2px] font-mono text-xs font-bold border transition cursor-pointer ${
+              duckingEnabled
+                ? 'bg-amber-500/20 border-amber-400 text-amber-300'
+                : 'bg-white/5 border-white/15 text-white/50'
+            }`}
+          >
+            {duckingEnabled ? 'Ducking: BẬT' : 'Ducking: TẮT'}
+          </button>
+        </div>
 
         {/* Pacing Chimes */}
         <div className="col-span-1 sm:col-span-2 lg:col-span-3 grid grid-cols-2 md:grid-cols-4 gap-2 pt-4 border-t border-white/10 mt-2">

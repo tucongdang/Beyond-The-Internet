@@ -93,10 +93,10 @@ export const AudienceLockedView: React.FC<AudienceLockedViewProps> = React.memo(
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 items-stretch">
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 items-stretch min-h-[440px]">
         {/* LEFT Broadcast Monitor: Locked Answer Lock-In */}
-        <div className="md:col-span-6 lg:col-span-5 bg-[#160832] border border-white/15 rounded-[2px] p-5 sm:p-7 text-center flex flex-col justify-center">
-          <div className="w-14 h-14 rounded-[2px] bg-[#100526] text-amber-400 border border-amber-500/35 flex items-center justify-center mx-auto mb-4">
+        <div className="md:col-span-6 lg:col-span-5 fluent-acrylic-panel rounded-[4px] border border-white/15 p-5 sm:p-7 text-center flex flex-col justify-center">
+          <div className="w-14 h-14 rounded-[3px] fluent-acrylic-subpanel text-amber-400 border border-amber-500/35 flex items-center justify-center mx-auto mb-4">
             <Lock className="w-7 h-7" />
           </div>
 
@@ -108,7 +108,7 @@ export const AudienceLockedView: React.FC<AudienceLockedViewProps> = React.memo(
             {t('view_locked', localLanguage)}
           </h2>
 
-          <div className="my-4 p-4 rounded-[2px] bg-[#100526] border border-white/10 w-full">
+          <div className="my-4 p-4 rounded-[3px] fluent-acrylic-subpanel border border-[#F7CAC9]/35 w-full">
             {selectedChoice ? (
               <div>
                 <p className="text-xs text-[#B6A6D8] mb-1">{t('view_recorded_choice', localLanguage)}</p>
@@ -116,11 +116,9 @@ export const AudienceLockedView: React.FC<AudienceLockedViewProps> = React.memo(
                   {t('view_option', localLanguage)} [{selectedChoice}]
                 </div>
                 {showConfidenceBadge && (
-                  <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] bg-[#F7CAC9]/15 border border-[#F7CAC9]/40 text-[#FCEEEC] font-mono text-xs font-bold tabular-nums">
-                    <span>
-                      {localLanguage === 'vi' ? 'Hệ số tự tin:' : 'Confidence Multiplier:'} x
-                      {effectiveMult.toFixed(effectiveMult % 1 === 0 ? 1 : 2).replace(/(\.\d)0$/, '$1')}
-                    </span>
+                  <div className="mt-3 pt-2.5 border-t border-white/10 text-[#FCEEEC] font-mono text-xs font-bold tabular-nums">
+                    {localLanguage === 'vi' ? 'Hệ số tự tin:' : 'Confidence Multiplier:'} x
+                    {effectiveMult.toFixed(effectiveMult % 1 === 0 ? 1 : 2).replace(/(\.\d)0$/, '$1')}
                   </div>
                 )}
               </div>
@@ -137,7 +135,7 @@ export const AudienceLockedView: React.FC<AudienceLockedViewProps> = React.memo(
         </div>
 
         {/* RIGHT Broadcast Zone: Confidence Staking, Feedback & Reveal Cue */}
-        <div className="md:col-span-6 lg:col-span-7 flex flex-col justify-between gap-4 sm:gap-5 bg-[#160832] border border-white/15 rounded-[2px] p-4 sm:p-6">
+        <div className="md:col-span-6 lg:col-span-7 flex flex-col justify-between gap-4 sm:gap-5 fluent-acrylic-panel rounded-[4px] border border-white/15 p-4 sm:p-6">
           <div className="text-left">
             <ConfidenceStaking gameState={gameState} user={user} />
           </div>
@@ -162,7 +160,7 @@ export const AudienceLockedView: React.FC<AudienceLockedViewProps> = React.memo(
                 soundFx.playClick();
                 onOpenShareModal();
               }}
-              className="w-full min-h-[44px] py-2.5 px-4 rounded-[2px] bg-[#100526] hover:bg-white/10 border border-white/15 text-[#FCEEEC] font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer"
+              className="w-full min-h-[44px] py-2.5 px-4 rounded-[3px] fluent-acrylic-subpanel hover:bg-white/10 border border-white/15 text-[#FCEEEC] font-bold text-xs flex items-center justify-center gap-2 transition active:scale-[0.98] cursor-pointer"
             >
               <QrCode className="w-4 h-4 text-[#F7CAC9]" />
               <span>{t('view_share_game', localLanguage)}</span>

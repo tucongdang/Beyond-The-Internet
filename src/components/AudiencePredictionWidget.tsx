@@ -40,6 +40,7 @@ import {
   getPredictionForQuestion, 
   getPredictionWinStreak 
 } from '../utils/predictionUtils';
+import { LiveStakingOddsBar } from './LiveStakingOddsBar';
 
 interface AudiencePredictionWidgetProps {
   gameState: GameState;
@@ -202,6 +203,19 @@ export const AudiencePredictionWidget: React.FC<AudiencePredictionWidgetProps> =
             </div>
           )}
 
+          {/* Live Staking Odds Bar across 4 Stage Contestants */}
+          <LiveStakingOddsBar
+            isVi={isVi}
+            items={CONTESTANTS_LIST.map((c) => ({
+              id: `widget_pos_${c.id}`,
+              label: isVi ? c.nameVi : c.nameEn,
+              shortLabel: c.badge,
+              color: c.color,
+              percentage: (consensusPercentages as Record<number, number>)[c.id] || 25,
+              isSelected: selectedPosition === c.id,
+            }))}
+          />
+
           {/* 1. Step 1: Select Contestant on Stage */}
           <div className="space-y-2">
             <div className="flex items-center justify-between text-[11px] font-mono">
@@ -209,7 +223,7 @@ export const AudiencePredictionWidget: React.FC<AudiencePredictionWidgetProps> =
                 <UserCheck className="w-3.5 h-3.5 text-[#F7CAC9]" />
                 <span>1. {isVi ? 'Chọn Thí Sinh Trả Lời Đúng' : 'Select Winning Contestant'}</span>
               </span>
-              <span className="text-white/40">{isVi ? '4 Vị trí góc sân khấu' : '4 Stage Positions'}</span>
+              <span className="text-white/45">{isVi ? '4 Bục sân khấu' : '4 Stage Podiums'}</span>
             </div>
 
             <div className="grid grid-cols-2 gap-2">
@@ -226,10 +240,10 @@ export const AudiencePredictionWidget: React.FC<AudiencePredictionWidgetProps> =
                       vibrateSelection();
                       setSelectedPosition(contestant.id);
                     }}
-                    className={`p-3 rounded-[2px] border text-left flex flex-col justify-between gap-2 transition cursor-pointer relative overflow-hidden active:scale-98 ${
+                    className={`min-h-[64px] p-3 rounded-[2px] border text-left flex flex-col justify-between gap-2 transition cursor-pointer relative overflow-hidden active:scale-[0.98] ${
                       isSelected
-                        ? 'bg-[#F7CAC9]/20 border-[#F7CAC9] shadow-md shadow-purple-950/50'
-                        : 'bg-white/5 border-white/10 hover:bg-white/10 hover:border-white/20'
+                        ? 'bg-[#F7CAC9]/20 border-[#F7CAC9]'
+                        : 'bg-[#100526] border-white/10 hover:bg-white/10 hover:border-white/20'
                     }`}
                   >
                     {/* Top contestant label & badge */}
@@ -292,16 +306,16 @@ export const AudiencePredictionWidget: React.FC<AudiencePredictionWidgetProps> =
                       vibrateSelection();
                       setSelectedStake(level);
                     }}
-                    className={`p-2.5 rounded-[2px] border text-center flex flex-col items-center justify-center gap-1 transition cursor-pointer active:scale-95 ${
+                    className={`min-h-[48px] p-2.5 rounded-[2px] border text-center flex flex-col items-center justify-center gap-1 transition cursor-pointer active:scale-95 ${
                       isSelected
-                        ? `${config.colorClass} shadow-md`
-                        : 'bg-white/5 border-white/10 text-white/60 hover:bg-white/10'
+                        ? `${config.colorClass}`
+                        : 'bg-[#100526] border-white/10 text-white/65 hover:bg-white/10'
                     }`}
                   >
-                    <span className="font-mono font-bold text-xs">
+                    <span className="font-mono font-bold text-xs whitespace-nowrap">
                       {isVi ? config.labelVi : config.labelEn}
                     </span>
-                    <span className="text-[10px] font-mono opacity-80">
+                    <span className="text-[10px] font-mono opacity-80 tabular-nums">
                       {config.pointsCost} pts
                     </span>
                   </button>
@@ -310,19 +324,20 @@ export const AudiencePredictionWidget: React.FC<AudiencePredictionWidgetProps> =
             </div>
           </div>
 
-          {/* 3. Step 3: Confirm & Stake Button */}
+          {/* 3. Step 3: Confirm & Stake Button (Thumb Zone >= 48px) */}
           <div className="pt-2">
             <button
+              id="btn-widget-confirm-prediction"
               type="button"
               onClick={handleSubmitPrediction}
               disabled={!selectedPosition}
-              className="w-full py-3 rounded-[2px] bg-[#F7CAC9] hover:bg-white text-[#190839] font-mono font-black text-xs uppercase tracking-wider transition cursor-pointer active:scale-98 shadow-lg shadow-purple-950/60 flex items-center justify-center gap-2 border border-[#F7CAC9]"
+              className="w-full min-h-[48px] py-3 rounded-[2px] bg-[#F7CAC9] hover:bg-white text-[#190839] font-mono font-black text-xs uppercase tracking-wider transition cursor-pointer active:scale-[0.98] flex items-center justify-center gap-2 border border-[#F7CAC9]"
             >
-              <Sparkles className="w-4 h-4 text-[#190839]" />
-              <span>
+              <Sparkles className="w-4 h-4 text-[#190839] shrink-0" />
+              <span className="truncate">
                 {activePrediction 
                   ? (isVi ? 'Cập Nhật Đặt Cược Niềm Tin' : 'Update Confidence Stake') 
-                  : (isVi ? `Xác Nhận Đặt Cược Niềm Tin (${selectedContestant.nameVi})` : `Confirm Stake on ${selectedContestant.nameEn}`)}
+                  : (isVi ? `Chốt Cược Niềm Tin (${selectedContestant.nameVi})` : `Confirm Stake on ${selectedContestant.nameEn}`)}
               </span>
             </button>
           </div>

@@ -35,17 +35,14 @@ import { useOfflineSyncState } from '../utils/offlineModeUtils';
 import { BrandLogo } from './BrandLogo';
 import { getUnifiedStageStatus } from '../utils/statusPresentation';
 
-const AudioSettingsModal = lazyWithRetry(
-  () => import('./AudioSettingsModal').then((m) => ({ default: m.AudioSettingsModal })),
-  'AudioSettingsModal'
-);
-const BatterySaverModal = lazyWithRetry(
-  () => import('./BatterySaverModal').then((m) => ({ default: m.BatterySaverModal })),
-  'BatterySaverModal'
-);
-const OfflineModeModal = lazyWithRetry(
-  () => import('./OfflineModeModal').then((m) => ({ default: m.OfflineModeModal })),
-  'OfflineModeModal'
+import type { SystemPreferencesTab } from './SystemPreferencesHubModal';
+
+const SystemPreferencesHubModal = lazyWithRetry(
+  () =>
+    import('./SystemPreferencesHubModal').then((m) => ({
+      default: m.SystemPreferencesHubModal,
+    })),
+  'SystemPreferencesHubModal'
 );
 
 interface NavbarProps {
@@ -364,9 +361,9 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
   return (
     <header
       id="app-navbar"
-      className="sticky top-0 z-50 w-full fluent-navbar text-[#e5e5e5] select-none transition-all"
+      className="sticky top-0 z-50 w-full px-2 sm:px-4 pt-1.5 pb-1 select-none transition-all"
     >
-      <div className="max-w-[1400px] mx-auto px-2.5 sm:px-4 h-13 sm:h-14 flex items-center justify-between gap-2 sm:gap-3">
+      <div className="max-w-[1440px] mx-auto px-2.5 sm:px-4 h-13 sm:h-14 rounded-[4px] fluent-navbar-floating flex items-center justify-between gap-2 sm:gap-3">
         {/* Zone 1: Brand + Unboxed Unified Stage Status */}
         <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 shrink-0">
           <button
@@ -376,7 +373,7 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
               onViewChange('landing');
             }}
             aria-label={isEn ? 'Back to Beyond The Internet 2027 Home' : 'Về trang chủ Beyond The Internet 2027'}
-            className="flex items-center cursor-pointer shrink-0 rounded-[2px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F7CAC9] hover:opacity-90 transition"
+            className="flex items-center cursor-pointer shrink-0 rounded-[3px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F7CAC9] hover:opacity-95 transition"
             title={isEn ? 'BTI 2027 Home' : 'Trang chủ BTI 2027'}
           >
             <BrandLogo variant="square" size="sm" />
@@ -384,11 +381,11 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
 
           {!isLoginScreen && (
             <>
-              <span className="hidden md:inline text-white/20" aria-hidden="true">·</span>
+              <span className="hidden md:inline text-white/30" aria-hidden="true">·</span>
               <div
-                className={`hidden md:flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-wider whitespace-nowrap ${stageStatus.textColorClass}`}
+                className={`hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-[3px] bg-white/[0.05] border border-white/10 font-mono text-[11px] font-black uppercase tracking-wider whitespace-nowrap shadow-inner ${stageStatus.textColorClass}`}
               >
-                <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${stageStatus.dotColorClass}`} />
+                <span className={`w-1.5 h-1.5 rounded-[2px] shrink-0 ${stageStatus.dotColorClass}`} />
                 <span>{stageStatus.label}</span>
               </div>
 
@@ -398,15 +395,15 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
                 onClick={handleManualPing}
                 disabled={isMeasuringPing}
                 aria-label={isEn ? `Connection ${pingBadge.label}, ${activeCount} online` : `Kết nối ${pingBadge.label}, ${activeCount} trực tuyến`}
-                className="md:hidden inline-flex items-center gap-1.5 px-2 py-1 min-h-[34px] rounded-[2px] border border-white/10 bg-white/[0.04] text-[10px] font-mono cursor-pointer active:scale-95 transition whitespace-nowrap"
+                className="md:hidden inline-flex items-center gap-1.5 px-2 py-1 min-h-[34px] rounded-[3px] bg-white/[0.06] border border-white/12 text-[10px] font-mono cursor-pointer active:scale-95 transition whitespace-nowrap shadow-sm hover:bg-white/[0.10]"
               >
-                <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${pingBadge.dot}`} />
-                <span className={`font-bold tabular-nums ${pingBadge.text}`}>
+                <span className={`w-1.5 h-1.5 rounded-[2px] shrink-0 ${pingBadge.dot}`} />
+                <span className={`font-black tabular-nums ${pingBadge.text}`}>
                   {isMeasuringPing ? '...' : pingInfo.latencyMs !== null ? `${pingInfo.latencyMs}ms` : 'Off'}
                 </span>
-                <span className="text-white/25">·</span>
-                <Users className="w-3 h-3 text-emerald-400 shrink-0" />
-                <span className="font-extrabold text-emerald-400 tabular-nums">{activeCount}</span>
+                <span className="text-white/30">·</span>
+                <Users className="w-3.5 h-3.5 text-emerald-300 shrink-0 stroke-[2.25]" />
+                <span className="font-black text-emerald-300 tabular-nums">{activeCount}</span>
               </button>
             </>
           )}
@@ -416,7 +413,7 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {/* Admin Quick Stage Actions */}
           {!isLoginScreen && currentView === 'admin' && (
-            <div className="hidden sm:inline-flex items-center border border-white/10 bg-white/[0.03] rounded-[2px]">
+            <div className="hidden sm:inline-flex items-center bg-white/[0.05] border border-white/12 rounded-[4px] shadow-inner divide-x divide-white/10 overflow-hidden">
               <button
                 type="button"
                 aria-label="Cấu hình đồng bộ Firebase"
@@ -428,16 +425,16 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
                 data-tooltip-title="Đồng Bộ Dữ Liệu"
                 data-tooltip-placement="bottom"
                 data-tooltip-variant={isFirebaseConnected ? 'success' : 'warning'}
-                className={`has-tooltip min-w-[38px] min-h-[38px] px-2 flex items-center justify-center gap-1 transition cursor-pointer ${
+                className={`has-tooltip min-w-[38px] min-h-[38px] px-2.5 flex items-center justify-center gap-1.5 transition cursor-pointer hover:bg-white/10 ${
                   isFirebaseConnected
-                    ? 'text-emerald-300 hover:bg-emerald-950/50'
-                    : 'text-amber-300 hover:bg-amber-950/50'
+                    ? 'text-emerald-300'
+                    : 'text-amber-300'
                 }`}
               >
-                <Database className="w-3.5 h-3.5" />
+                <Database className="w-4 h-4 stroke-[2.25]" />
                 <span
-                  className={`w-1.5 h-1.5 rounded-full ${
-                    isFirebaseConnected ? 'bg-emerald-400' : 'bg-amber-400'
+                  className={`w-1.5 h-1.5 rounded-[2px] ${
+                    isFirebaseConnected ? 'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.8)]' : 'bg-amber-400 shadow-[0_0_6px_rgba(251,191,36,0.8)]'
                   }`}
                 />
               </button>
@@ -454,9 +451,9 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
                   data-tooltip-title="Mã QR Khán Giả"
                   data-tooltip-hotkey="Q"
                   data-tooltip-placement="bottom"
-                  className="has-tooltip min-w-[38px] min-h-[38px] px-2 text-sky-300 hover:text-white hover:bg-white/10 transition cursor-pointer flex items-center justify-center border-l border-white/10"
+                  className="has-tooltip min-w-[38px] min-h-[38px] px-2.5 text-sky-300 hover:text-white hover:bg-white/10 transition cursor-pointer flex items-center justify-center"
                 >
-                  <QrCode className="w-3.5 h-3.5" />
+                  <QrCode className="w-4 h-4 stroke-[2.25]" />
                 </button>
               )}
 
@@ -471,13 +468,13 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
                 data-tooltip-title="Màn Chiếu LED"
                 data-tooltip-placement="bottom"
                 data-tooltip-variant="accent"
-                className="has-tooltip min-w-[38px] min-h-[38px] px-2.5 bg-sky-600/90 hover:bg-sky-500 text-white transition cursor-pointer flex items-center justify-center gap-1.5 text-[11px] font-mono font-bold whitespace-nowrap"
+                className="has-tooltip min-w-[38px] min-h-[38px] px-2.5 bg-sky-500 hover:bg-sky-400 text-slate-950 transition cursor-pointer flex items-center justify-center gap-1.5 text-[11px] font-mono font-black whitespace-nowrap shadow-sm"
               >
-                <Eye className="w-3.5 h-3.5" />
+                <Eye className="w-4 h-4 stroke-[2.5]" />
                 <span className="hidden lg:inline">LED</span>
               </button>
 
-              <div className="border-l border-white/10 pl-1 pr-1 flex items-center">
+              <div className="pl-1 pr-1 flex items-center bg-black/20">
                 <AggregateBatteryIndicator />
               </div>
             </div>
@@ -485,7 +482,7 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
 
           {/* Unified Flat Telemetry Strip */}
           {!isLoginScreen && (
-            <div className="hidden md:inline-flex items-center border border-white/10 bg-white/[0.03] rounded-[2px] text-[11px] font-mono">
+            <div className="hidden md:inline-flex items-center bg-white/[0.05] border border-white/12 rounded-[4px] text-[11px] font-mono shadow-inner divide-x divide-white/10 overflow-hidden">
               <button
                 id="btn-ping-latency-indicator"
                 type="button"
@@ -504,15 +501,13 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
                 }
                 data-tooltip-title={isEn ? 'Ping Latency' : 'Độ Trễ Mạng'}
                 data-tooltip-placement="bottom"
-                className="has-tooltip min-h-[38px] px-2.5 flex items-center gap-1.5 text-white/80 hover:text-white hover:bg-white/5 cursor-pointer whitespace-nowrap"
+                className="has-tooltip min-h-[38px] px-2.5 flex items-center gap-1.5 text-white/90 hover:text-white hover:bg-white/10 cursor-pointer whitespace-nowrap transition"
               >
-                <Activity className={`w-3.5 h-3.5 ${isMeasuringPing ? 'animate-spin text-white' : pingBadge.text}`} />
-                <span className={`font-bold tabular-nums ${pingBadge.text}`}>
+                <Activity className={`w-4 h-4 stroke-[2.25] ${isMeasuringPing ? 'animate-spin text-white' : pingBadge.text}`} />
+                <span className={`font-black tabular-nums ${pingBadge.text}`}>
                   {isMeasuringPing ? '...' : pingInfo.latencyMs !== null ? `${pingInfo.latencyMs}ms` : 'Off'}
                 </span>
               </button>
-
-              <span className="text-white/15" aria-hidden="true">·</span>
 
               <button
                 type="button"
@@ -526,32 +521,30 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
                 data-tooltip-title={isEn ? 'Battery & Energy Mode' : 'Pin & Tiết Kiệm Năng Lượng'}
                 data-tooltip-placement="bottom"
                 data-tooltip-variant={energyBadge.color === 'red' ? 'danger' : energyBadge.color === 'orange' ? 'warning' : 'success'}
-                className={`has-tooltip min-h-[38px] px-2.5 flex items-center gap-1 font-bold hover:bg-white/5 transition cursor-pointer whitespace-nowrap ${energyBadge.textClass}`}
+                className={`has-tooltip min-h-[38px] px-2.5 flex items-center gap-1.5 font-bold hover:bg-white/10 transition cursor-pointer whitespace-nowrap ${energyBadge.textClass}`}
               >
-                <Zap className="w-3 h-3 fill-current shrink-0" />
+                <Zap className="w-3.5 h-3.5 fill-current shrink-0" />
                 {energyBadge.pct !== null && (
-                  <span className="tabular-nums">{energyBadge.pct}%</span>
+                  <span className="tabular-nums font-black text-white">{energyBadge.pct}%</span>
                 )}
-                <span className="hidden xl:inline text-white/40 font-normal">·</span>
-                <span className="hidden xl:inline text-[10px]">{energyBadge.label}</span>
+                <span className="hidden xl:inline text-white/30 font-normal">·</span>
+                <span className="hidden xl:inline text-[10px] font-bold uppercase">{energyBadge.label}</span>
               </button>
-
-              <span className="text-white/15" aria-hidden="true">·</span>
 
               <div
                 data-tooltip={isEn ? 'Online arena participants' : 'Số người đang trực tuyến'}
                 data-tooltip-title={isEn ? 'Online' : 'Trực Tuyến'}
                 data-tooltip-placement="bottom"
-                className="has-tooltip min-h-[38px] px-2.5 flex items-center gap-1.5 text-emerald-300 whitespace-nowrap"
+                className="has-tooltip min-h-[38px] px-2.5 flex items-center gap-1.5 text-emerald-300 whitespace-nowrap bg-emerald-950/20"
               >
-                <Users className="w-3.5 h-3.5" />
-                <span className="font-bold font-mono tabular-nums">{activeCount}</span>
+                <Users className="w-4 h-4 text-emerald-400 stroke-[2.25]" />
+                <span className="font-black font-mono tabular-nums text-emerald-300">{activeCount}</span>
               </div>
             </div>
           )}
 
           {/* High-Frequency Controls + Overflow Menu */}
-          <div className="inline-flex items-center border border-white/10 bg-white/[0.03] rounded-[2px]">
+          <div className="inline-flex items-center bg-white/[0.05] border border-white/12 rounded-[4px] shadow-inner divide-x divide-white/10">
             {currentView !== 'admin' && (
               <button
                 id="btn-toggle-language"
@@ -564,10 +557,10 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
                 data-tooltip={localLanguage !== 'vi' ? 'Chuyển sang Tiếng Việt' : 'Switch to English'}
                 data-tooltip-title="Language / Ngôn Ngữ"
                 data-tooltip-placement="bottom"
-                className="has-tooltip min-w-[40px] min-h-[38px] px-2.5 text-white/80 hover:text-white hover:bg-white/10 flex items-center justify-center gap-1 text-[11px] font-mono font-bold cursor-pointer whitespace-nowrap"
+                className="has-tooltip min-w-[40px] min-h-[38px] px-2.5 rounded-l-[3px] text-white hover:text-white hover:bg-white/10 flex items-center justify-center gap-1.5 text-[11px] font-mono font-black cursor-pointer whitespace-nowrap transition"
               >
-                <Globe className="w-3.5 h-3.5 text-sky-300" />
-                <span>{localLanguage.toUpperCase()}</span>
+                <Globe className="w-4 h-4 text-sky-300 stroke-[2.25]" />
+                <span className="tracking-wider">{localLanguage.toUpperCase()}</span>
               </button>
             )}
 
@@ -592,21 +585,23 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
               data-tooltip-title={isEn ? 'Audio Settings' : 'Cài Đặt Âm Thanh'}
               data-tooltip-hotkey="M"
               data-tooltip-placement="bottom"
-              className={`has-tooltip min-w-[40px] min-h-[38px] px-2.5 transition cursor-pointer flex items-center justify-center gap-1.5 border-l border-white/10 whitespace-nowrap ${
+              className={`has-tooltip min-w-[40px] min-h-[38px] px-2.5 transition cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap ${
+                currentView === 'admin' ? 'rounded-l-[3px]' : ''
+              } ${!hasUtilityAttention ? 'max-sm:rounded-r-[3px]' : ''} ${
                 soundEnabled
                   ? 'text-[#F7CAC9] hover:bg-white/10'
-                  : 'text-rose-300 bg-rose-950/30 hover:bg-rose-950/50'
+                  : 'text-rose-300 bg-rose-950/40 hover:bg-rose-950/60'
               }`}
             >
               {soundEnabled ? (
-                <Volume2 className="w-3.5 h-3.5 shrink-0" />
+                <Volume2 className="w-4 h-4 text-[#F7CAC9] stroke-[2.25] shrink-0" />
               ) : (
-                <VolumeX className="w-3.5 h-3.5 shrink-0" />
+                <VolumeX className="w-4 h-4 text-rose-400 stroke-[2.25] shrink-0" />
               )}
-              <span className="hidden lg:inline text-[10px] font-mono font-bold uppercase">
+              <span className="hidden lg:inline text-[10px] font-mono font-black uppercase">
                 {soundEnabled ? (isEn ? 'ON' : 'BẬT') : (isEn ? 'MUTED' : 'TẮT')}
               </span>
-              <Sliders className="hidden sm:inline w-3 h-3 text-white/45 shrink-0" />
+              <Sliders className="hidden sm:inline w-3.5 h-3.5 text-white/70 shrink-0 stroke-[2]" />
             </button>
 
             {/* Offline Warning Pill when disconnected/pending on desktop, otherwise tucked in overflow */}
@@ -620,17 +615,17 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
                   setIsOfflineModalOpen(true);
                 }}
                 aria-label={isEn ? 'Offline Backup Status' : 'Trạng thái Ngoại tuyến'}
-                className="hidden sm:flex min-h-[38px] px-2.5 border-l border-white/10 bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 items-center gap-1.5 text-[10px] font-mono font-bold cursor-pointer whitespace-nowrap"
+                className="hidden sm:flex min-h-[38px] px-2.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 items-center gap-1.5 text-[10px] font-mono font-black cursor-pointer whitespace-nowrap transition"
               >
-                <WifiOff className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                <WifiOff className="w-4 h-4 text-amber-300 stroke-[2.25] shrink-0" />
                 {offlineSyncState.pendingCount > 0 && (
-                  <span className="tabular-nums">{offlineSyncState.pendingCount}</span>
+                  <span className="tabular-nums font-black text-amber-200">{offlineSyncState.pendingCount}</span>
                 )}
               </button>
             )}
 
             {/* Desktop Overflow Menu (⋯) for secondary utilities */}
-            <div ref={moreMenuRef} className="relative hidden sm:block border-l border-white/10">
+            <div ref={moreMenuRef} className="relative hidden sm:block">
               <button
                 id="btn-navbar-more-menu"
                 type="button"
@@ -641,18 +636,18 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
                   vibrateTap();
                   setIsMoreMenuOpen((prev) => !prev);
                 }}
-                className={`min-w-[38px] min-h-[38px] px-2 flex items-center justify-center transition cursor-pointer ${
-                  isMoreMenuOpen ? 'bg-white/15 text-white' : 'text-white/75 hover:text-white hover:bg-white/10'
+                className={`min-w-[38px] min-h-[38px] px-2.5 rounded-r-[3px] flex items-center justify-center transition cursor-pointer ${
+                  isMoreMenuOpen ? 'bg-white/20 text-white' : 'text-white/85 hover:text-white hover:bg-white/10'
                 }`}
               >
-                <MoreHorizontal className="w-4 h-4" />
+                <MoreHorizontal className="w-4 h-4 stroke-[2.25]" />
               </button>
 
               {isMoreMenuOpen && (
                 <div
                   id="navbar-more-menu-popover"
                   role="menu"
-                  className="absolute right-0 top-full mt-1.5 w-64 rounded-[2px] border border-white/15 bg-[#140827]/98 backdrop-blur-2xl shadow-2xl p-1.5 z-[110] space-y-0.5 text-xs animate-fadeIn"
+                  className="absolute right-0 top-full mt-2 w-64 rounded-[4px] bg-[#140827]/95 backdrop-blur-[24px] saturate-150 border border-white/15 shadow-2xl p-1.5 z-[120] space-y-1 text-xs animate-fadeIn"
                 >
                   <button
                     id={!hasUtilityAttention ? 'btn-navbar-offline-mode' : undefined}
@@ -664,17 +659,17 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
                       setIsOfflineModalOpen(true);
                       setIsMoreMenuOpen(false);
                     }}
-                    className="w-full min-h-[38px] px-2.5 py-1.5 rounded-[2px] hover:bg-white/10 flex items-center justify-between text-white/90 cursor-pointer text-left"
+                    className="w-full min-h-[38px] px-2.5 py-1.5 rounded-[3px] hover:bg-white/10 flex items-center justify-between text-white font-medium cursor-pointer text-left transition"
                   >
                     <span className="flex items-center gap-2">
                       {offlineSyncState.isOfflineMode && !isFirebaseConnected ? (
-                        <WifiOff className="w-3.5 h-3.5 text-amber-300" />
+                        <WifiOff className="w-4 h-4 text-amber-300 stroke-[2.25]" />
                       ) : (
-                        <Cloud className={`w-3.5 h-3.5 ${offlineSyncState.isOfflineMode ? 'text-emerald-300' : 'text-white/70'}`} />
+                        <Cloud className={`w-4 h-4 stroke-[2.25] ${offlineSyncState.isOfflineMode ? 'text-emerald-300' : 'text-white/80'}`} />
                       )}
                       <span>{isEn ? 'Offline Backup Mode' : 'Chế Độ Ngoại Tuyến'}</span>
                     </span>
-                    <span className="text-[10px] font-mono text-white/55">
+                    <span className="text-[10px] font-mono font-bold text-white/60">
                       {offlineSyncState.isOfflineMode ? (isEn ? 'ON' : 'BẬT') : (isEn ? 'OFF' : 'TẮT')}
                     </span>
                   </button>
@@ -687,17 +682,17 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
                       handleToggleFullscreen();
                       setIsMoreMenuOpen(false);
                     }}
-                    className="w-full min-h-[38px] px-2.5 py-1.5 rounded-[2px] hover:bg-white/10 flex items-center justify-between text-white/90 cursor-pointer text-left"
+                    className="w-full min-h-[38px] px-2.5 py-1.5 rounded-[3px] hover:bg-white/10 flex items-center justify-between text-white font-medium cursor-pointer text-left transition"
                   >
                     <span className="flex items-center gap-2">
                       {isFullscreen ? (
-                        <Minimize className="w-3.5 h-3.5 text-sky-300" />
+                        <Minimize className="w-4 h-4 text-sky-300 stroke-[2.25]" />
                       ) : (
-                        <Maximize className="w-3.5 h-3.5 text-white/70" />
+                        <Maximize className="w-4 h-4 text-white/80 stroke-[2.25]" />
                       )}
                       <span>{isEn ? (isFullscreen ? 'Exit Fullscreen' : 'Fullscreen') : (isFullscreen ? 'Thoát Toàn Màn Hình' : 'Toàn Màn Hình')}</span>
                     </span>
-                    <span className="text-[10px] font-mono text-white/45">F11</span>
+                    <span className="text-[10px] font-mono font-bold text-white/50">F11</span>
                   </button>
 
                   <div className="my-1 border-t border-white/10" />
@@ -712,14 +707,14 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
                       onViewChange('policy');
                       setIsMoreMenuOpen(false);
                     }}
-                    className={`w-full min-h-[38px] px-2.5 py-1.5 rounded-[2px] flex items-center justify-between cursor-pointer text-left ${
+                    className={`w-full min-h-[38px] px-2.5 py-1.5 rounded-[3px] flex items-center justify-between cursor-pointer text-left transition ${
                       currentView === 'policy'
                         ? 'bg-[#F7CAC9]/15 text-[#F7CAC9]'
-                        : 'hover:bg-white/10 text-white/90'
+                        : 'hover:bg-white/10 text-white font-medium'
                     }`}
                   >
                     <span className="flex items-center gap-2">
-                      <ShieldCheck className="w-3.5 h-3.5 text-[#F7CAC9]" />
+                      <ShieldCheck className="w-4 h-4 text-[#F7CAC9] stroke-[2.25]" />
                       <span>{isEn ? 'Privacy Policy & Terms' : 'Chính Sách & Pháp Lý'}</span>
                     </span>
                   </button>
@@ -734,10 +729,10 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
                       window.dispatchEvent(new CustomEvent('bti-open-cookie-settings'));
                       setIsMoreMenuOpen(false);
                     }}
-                    className="w-full min-h-[38px] px-2.5 py-1.5 rounded-[2px] hover:bg-white/10 flex items-center justify-between text-white/90 cursor-pointer text-left"
+                    className="w-full min-h-[38px] px-2.5 py-1.5 rounded-[3px] hover:bg-white/10 flex items-center justify-between text-white font-medium cursor-pointer text-left transition"
                   >
                     <span className="flex items-center gap-2">
-                      <Cookie className="w-3.5 h-3.5 text-sky-300" />
+                      <Cookie className="w-4 h-4 text-sky-300 stroke-[2.25]" />
                       <span>{isEn ? 'Cookie Settings (GDPR)' : 'Cài Đặt Cookie (GDPR)'}</span>
                     </span>
                   </button>
@@ -749,15 +744,15 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
           {/* Identity + Logout */}
           {!isLoginScreen &&
             (currentView === 'admin' ? (
-              <div className="flex items-center border border-sky-500/30 bg-white/[0.03] rounded-[2px]">
+              <div className="flex items-center bg-sky-950/40 border border-sky-400/35 rounded-[4px] shadow-inner divide-x divide-sky-400/20 overflow-hidden">
                 <div
-                  className="flex items-center gap-1.5 px-2.5 min-h-[38px] text-xs select-none"
+                  className="flex items-center gap-2 px-2.5 min-h-[38px] text-xs select-none"
                   title={`Ban Kỹ Thuật: ${adminUser ? adminUser.fullName : 'Admin'}`}
                 >
-                  <div className="w-5 h-5 rounded-[2px] bg-sky-600 text-white font-black flex items-center justify-center text-[10px]">
+                  <div className="w-5 h-5 rounded-[2px] bg-sky-500 text-slate-950 font-black flex items-center justify-center text-[10px]">
                     {(adminUser?.fullName || adminUser?.username || 'A').charAt(0).toUpperCase()}
                   </div>
-                  <span className="hidden xl:inline font-mono font-bold text-sky-300 text-[10px] truncate max-w-[100px]">
+                  <span className="hidden xl:inline font-mono font-bold text-sky-200 text-[10px] truncate max-w-[100px]">
                     {adminUser?.fullName || adminUser?.username || 'Ban Kỹ Thuật'}
                   </span>
                 </div>
@@ -775,14 +770,14 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
                     data-tooltip-title="Đăng Xuất"
                     data-tooltip-placement="bottom"
                     data-tooltip-variant="danger"
-                    className="has-tooltip min-w-[38px] min-h-[38px] p-2 border-l border-white/10 text-rose-300 hover:bg-rose-950/60 transition cursor-pointer flex items-center justify-center"
+                    className="has-tooltip min-w-[38px] min-h-[38px] p-2 text-rose-300 hover:text-white hover:bg-rose-950/70 transition cursor-pointer flex items-center justify-center"
                   >
-                    <LogOut className="w-3.5 h-3.5" />
+                    <LogOut className="w-4 h-4 stroke-[2.25]" />
                   </button>
                 )}
               </div>
             ) : user ? (
-              <div className="flex items-center border border-white/15 bg-white/[0.03] rounded-[2px]">
+              <div className="flex items-center bg-white/[0.05] border border-white/12 rounded-[4px] shadow-inner divide-x divide-white/10 overflow-hidden">
                 <button
                   id="btn-user-profile"
                   type="button"
@@ -795,9 +790,9 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
                   data-tooltip={isEn ? 'View personal profile' : 'Xem thông tin cá nhân'}
                   data-tooltip-title={isEn ? 'Audience Profile' : 'Hồ Sơ Khán Giả'}
                   data-tooltip-placement="bottom"
-                  className="has-tooltip min-h-[38px] flex items-center gap-1.5 px-2 text-xs transition cursor-pointer hover:bg-white/10"
+                  className="has-tooltip min-h-[38px] flex items-center gap-2 px-2.5 text-xs transition cursor-pointer hover:bg-white/10"
                 >
-                  <div className="w-5 h-5 rounded-[2px] fluent-acrylic-surface text-white font-bold flex items-center justify-center text-[10px] border border-blue-400/40">
+                  <div className="w-5 h-5 rounded-[2px] bg-[#F7CAC9] text-slate-950 font-black flex items-center justify-center text-[10px]">
                     {user.name.slice(0, 1).toUpperCase()}
                   </div>
                   <span className="hidden xl:inline font-mono font-bold text-white text-[10px] truncate max-w-[100px]">
@@ -818,9 +813,9 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
                     data-tooltip-title={isEn ? 'Sign Out' : 'Đăng Xuất'}
                     data-tooltip-placement="bottom"
                     data-tooltip-variant="danger"
-                    className="has-tooltip min-w-[38px] min-h-[38px] p-2 border-l border-white/10 text-rose-300 hover:bg-rose-950/60 transition cursor-pointer flex items-center justify-center"
+                    className="has-tooltip min-w-[38px] min-h-[38px] p-2 text-rose-300 hover:text-white hover:bg-rose-950/70 transition cursor-pointer flex items-center justify-center"
                   >
-                    <LogOut className="w-3.5 h-3.5" />
+                    <LogOut className="w-4 h-4 stroke-[2.25]" />
                   </button>
                 )}
               </div>
@@ -828,15 +823,17 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
 
           {/* Mobile Menu Toggle Button */}
           <button
+            id="btn-navbar-mobile-menu"
             type="button"
+            aria-expanded={isMobileMenuOpen}
             onClick={() => {
               vibrateTap();
-              setIsMobileMenuOpen(!isMobileMenuOpen);
+              setIsMobileMenuOpen((prev) => !prev);
             }}
-            className="md:hidden min-w-[44px] min-h-[44px] p-2 rounded-[2px] bg-white/5 border border-white/15 text-white/80 hover:text-white flex items-center justify-center shrink-0"
+            className="md:hidden min-w-[40px] min-h-[40px] p-2 rounded-[4px] bg-white/[0.06] border border-white/12 text-white hover:bg-white/[0.12] flex items-center justify-center shrink-0 transition cursor-pointer"
             aria-label={isEn ? 'Toggle mobile menu' : 'Mở menu điều khiển'}
           >
-            {isMobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            {isMobileMenuOpen ? <X className="w-4 h-4 stroke-[2.25]" /> : <Menu className="w-4 h-4 stroke-[2.25]" />}
           </button>
         </div>
       </div>
@@ -846,9 +843,9 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
         !!document.body &&
         isMobileMenuOpen &&
         createPortal(
-          <div className="fixed inset-0 z-50 md:hidden flex flex-col justify-start pointer-events-auto">
+          <div className="fixed inset-0 z-[120] md:hidden flex flex-col justify-start pointer-events-auto">
             <div
-              className="fixed inset-0 bg-black/65 backdrop-blur-sm animate-fadeIn cursor-pointer"
+              className="fixed inset-0 bg-[#0D0420]/75 backdrop-blur-[24px] animate-fadeIn cursor-pointer"
               onClick={() => {
                 vibrateTap();
                 setIsMobileMenuOpen(false);
@@ -856,7 +853,7 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
               aria-hidden="true"
             />
 
-            <div className="relative z-10 mx-auto w-full max-w-lg mt-[calc(3.5rem+env(safe-area-inset-top,0px))] max-h-[calc(100dvh-4.5rem-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))] overflow-y-auto bg-[#0D0420]/98 backdrop-blur-2xl border border-white/15 rounded-b-[2px] p-4 space-y-3 shadow-2xl animate-slideUpFade">
+            <div className="relative z-10 mx-auto w-full max-w-lg mt-[calc(3.5rem+env(safe-area-inset-top,0px))] max-h-[calc(100dvh-4.5rem-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))] overflow-y-auto rounded-[4px] bg-[#0D0420]/95 backdrop-blur-[24px] saturate-150 border border-white/15 p-4 space-y-3 shadow-2xl animate-slideUpFade">
               <div className="flex items-center justify-between pb-2 border-b border-white/10">
                 <div className="flex items-center gap-2">
                   <BrandLogo variant="square" size="sm" />
@@ -870,10 +867,10 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
                     vibrateTap();
                     setIsMobileMenuOpen(false);
                   }}
-                  className="min-w-[44px] min-h-[44px] p-2 rounded-[2px] bg-white/10 text-white/70 hover:text-white flex items-center justify-center cursor-pointer"
+                  className="min-w-[40px] min-h-[40px] p-2 rounded-[3px] bg-white/10 text-white/80 hover:text-white flex items-center justify-center cursor-pointer transition"
                   aria-label={isEn ? 'Close menu' : 'Đóng menu'}
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-4 h-4 stroke-[2.25]" />
                 </button>
               </div>
 
@@ -887,10 +884,10 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
                       setIsAudioSettingsOpen(true);
                       setIsMobileMenuOpen(false);
                     }}
-                    className="w-full min-h-[44px] px-3 py-2.5 rounded-[2px] border border-white/10 bg-white/5 hover:bg-white/10 transition flex items-center justify-between text-xs font-mono cursor-pointer text-white"
+                    className="w-full min-h-[44px] px-3 py-2.5 rounded-[3px] border border-white/10 bg-white/5 hover:bg-white/10 transition flex items-center justify-between text-xs font-mono cursor-pointer text-white"
                   >
                     <span className="flex items-center gap-2">
-                      {soundEnabled ? <Volume2 className="w-4 h-4 text-[#F7CAC9]" /> : <VolumeX className="w-4 h-4 text-rose-400" />}
+                      {soundEnabled ? <Volume2 className="w-4 h-4 text-[#F7CAC9] stroke-[2.25]" /> : <VolumeX className="w-4 h-4 text-rose-400 stroke-[2.25]" />}
                       <span>{isEn ? 'Audio & Voice Settings' : 'Âm Thanh & Giọng Đọc'}</span>
                     </span>
                     <span className={`font-bold text-[10px] uppercase ${soundEnabled ? 'text-emerald-300' : 'text-rose-300'}`}>
@@ -907,13 +904,13 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
                       setIsOfflineModalOpen(true);
                       setIsMobileMenuOpen(false);
                     }}
-                    className="w-full min-h-[44px] px-3 py-2.5 rounded-[2px] border border-white/10 bg-white/5 hover:bg-white/10 transition flex items-center justify-between text-xs font-mono cursor-pointer text-white"
+                    className="w-full min-h-[44px] px-3 py-2.5 rounded-[3px] border border-white/10 bg-white/5 hover:bg-white/10 transition flex items-center justify-between text-xs font-mono cursor-pointer text-white"
                   >
                     <span className="flex items-center gap-2">
                       {offlineSyncState.isOfflineMode && !isFirebaseConnected ? (
-                        <WifiOff className="w-4 h-4 text-amber-300" />
+                        <WifiOff className="w-4 h-4 text-amber-300 stroke-[2.25]" />
                       ) : (
-                        <Cloud className={`w-4 h-4 ${offlineSyncState.isOfflineMode ? 'text-emerald-300' : 'text-white/70'}`} />
+                        <Cloud className={`w-4 h-4 stroke-[2.25] ${offlineSyncState.isOfflineMode ? 'text-emerald-300' : 'text-white/80'}`} />
                       )}
                       <span>{isEn ? 'Offline Mode (Backup)' : 'Chế Độ Ngoại Tuyến'}</span>
                     </span>
@@ -930,10 +927,10 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
                         soundFx.playClick();
                         toggleLanguage();
                       }}
-                      className="w-full min-h-[44px] px-3 py-2.5 bg-white/5 hover:bg-white/10 text-white border border-white/10 rounded-[2px] flex items-center justify-between text-xs font-mono cursor-pointer"
+                      className="w-full min-h-[44px] px-3 py-2.5 bg-white/5 hover:bg-white/10 text-white border border-white/10 rounded-[3px] flex items-center justify-between text-xs font-mono cursor-pointer transition"
                     >
                       <span className="flex items-center gap-2">
-                        <Globe className="w-4 h-4 text-sky-300" />
+                        <Globe className="w-4 h-4 text-sky-300 stroke-[2.25]" />
                         <span>{isEn ? 'Language' : 'Ngôn Ngữ'}</span>
                       </span>
                       <span className="font-bold text-sky-300">{localLanguage.toUpperCase()}</span>
@@ -946,10 +943,10 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
                       handleToggleFullscreen();
                       setIsMobileMenuOpen(false);
                     }}
-                    className="w-full min-h-[44px] px-3 py-2.5 bg-white/5 hover:bg-white/10 text-white border border-white/10 rounded-[2px] flex items-center justify-between text-xs font-mono cursor-pointer"
+                    className="w-full min-h-[44px] px-3 py-2.5 bg-white/5 hover:bg-white/10 text-white border border-white/10 rounded-[3px] flex items-center justify-between text-xs font-mono cursor-pointer transition"
                   >
                     <span className="flex items-center gap-2">
-                      {isFullscreen ? <Minimize className="w-4 h-4 text-sky-300" /> : <Maximize className="w-4 h-4 text-white/70" />}
+                      {isFullscreen ? <Minimize className="w-4 h-4 text-sky-300 stroke-[2.25]" /> : <Maximize className="w-4 h-4 text-white/80 stroke-[2.25]" />}
                       <span>{isEn ? (isFullscreen ? 'Exit Fullscreen' : 'Fullscreen') : (isFullscreen ? 'Thoát Toàn Màn Hình' : 'Toàn Màn Hình')}</span>
                     </span>
                   </button>
@@ -962,10 +959,10 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
                       onViewChange('policy');
                       setIsMobileMenuOpen(false);
                     }}
-                    className="w-full min-h-[44px] px-3 py-2.5 bg-white/5 hover:bg-white/10 text-[#F7CAC9] border border-white/10 rounded-[2px] flex items-center justify-between text-xs font-mono cursor-pointer"
+                    className="w-full min-h-[44px] px-3 py-2.5 bg-white/5 hover:bg-white/10 text-[#F7CAC9] border border-white/10 rounded-[3px] flex items-center justify-between text-xs font-mono cursor-pointer transition"
                   >
                     <span className="flex items-center gap-2">
-                      <ShieldCheck className="w-4 h-4 text-[#F7CAC9]" />
+                      <ShieldCheck className="w-4 h-4 text-[#F7CAC9] stroke-[2.25]" />
                       <span>{isEn ? 'Privacy Policy & Terms' : 'Chính Sách & Điều Lệ'}</span>
                     </span>
                   </button>
@@ -978,10 +975,10 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
                       window.dispatchEvent(new CustomEvent('bti-open-cookie-settings'));
                       setIsMobileMenuOpen(false);
                     }}
-                    className="w-full min-h-[44px] px-3 py-2.5 bg-white/5 hover:bg-white/10 text-white/90 border border-white/10 rounded-[2px] flex items-center justify-between text-xs font-mono cursor-pointer"
+                    className="w-full min-h-[44px] px-3 py-2.5 bg-white/5 hover:bg-white/10 text-white/90 border border-white/10 rounded-[3px] flex items-center justify-between text-xs font-mono cursor-pointer transition"
                   >
                     <span className="flex items-center gap-2">
-                      <Cookie className="w-4 h-4 text-sky-300" />
+                      <Cookie className="w-4 h-4 text-sky-300 stroke-[2.25]" />
                       <span>{isEn ? 'EU Cookie Preferences' : 'Cài Đặt Cookie (GDPR)'}</span>
                     </span>
                   </button>
@@ -994,7 +991,7 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
                       onViewChange('landing');
                       setIsMobileMenuOpen(false);
                     }}
-                    className="w-full min-h-[44px] px-3 py-2.5 bg-white/5 hover:bg-white/10 text-white/80 border border-white/10 rounded-[2px] flex items-center justify-center gap-2 text-xs font-mono mt-2 cursor-pointer"
+                    className="w-full min-h-[44px] px-3 py-2.5 bg-white/5 hover:bg-white/10 text-white/90 border border-white/10 rounded-[3px] flex items-center justify-center gap-2 text-xs font-mono mt-2 cursor-pointer transition"
                   >
                     <span>{isEn ? 'Back to Home' : 'Quay Về Trang Chủ BTI'}</span>
                   </button>
@@ -1002,16 +999,16 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
               ) : (
                 <div className="space-y-3">
                   {currentView === 'admin' ? (
-                    <div className="p-3 bg-sky-950/40 border border-sky-500/30 rounded-[2px] flex items-center justify-between">
+                    <div className="p-3 bg-sky-950/40 border border-sky-400/35 rounded-[3px] flex items-center justify-between">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-7 h-7 rounded-[2px] bg-sky-500 text-white flex items-center justify-center text-xs font-bold font-mono">
+                        <div className="w-7 h-7 rounded-[2px] bg-sky-500 text-slate-950 flex items-center justify-center text-xs font-bold font-mono">
                           {(adminUser?.fullName || adminUser?.username || 'A').charAt(0).toUpperCase()}
                         </div>
                         <div>
                           <div className="text-xs font-bold text-sky-300 font-mono">
                             {adminUser?.fullName || adminUser?.username || 'Ban Kỹ Thuật'}
                           </div>
-                          <div className="text-[9px] text-white/50 font-mono uppercase tracking-wider">
+                          <div className="text-[9px] text-white/60 font-mono uppercase tracking-wider">
                             {adminUser && adminUser.technicalRole ? (TECHNICAL_ROLES[adminUser.technicalRole]?.label || 'Kỹ Thuật Viên') : 'Quản Trị Viên'}
                           </div>
                         </div>
@@ -1025,14 +1022,14 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
                             setIsMobileMenuOpen(false);
                           }}
                           aria-label="Đăng xuất Admin"
-                          className="min-w-[44px] min-h-[44px] p-2 bg-rose-950/40 text-rose-300 border border-rose-500/30 rounded-[2px] flex items-center justify-center cursor-pointer"
+                          className="min-w-[40px] min-h-[40px] p-2 bg-rose-950/40 text-rose-300 hover:text-white hover:bg-rose-950/70 border border-rose-500/30 rounded-[3px] flex items-center justify-center cursor-pointer transition"
                         >
-                          <LogOut className="w-3.5 h-3.5" />
+                          <LogOut className="w-4 h-4 stroke-[2.25]" />
                         </button>
                       )}
                     </div>
                   ) : user ? (
-                    <div className="p-3 bg-white/10 border border-white/15 rounded-[2px] flex items-center justify-between">
+                    <div className="p-3 bg-white/10 border border-white/15 rounded-[3px] flex items-center justify-between">
                       <button
                         type="button"
                         onClick={() => {
@@ -1042,7 +1039,7 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
                         }}
                         className="flex items-center gap-2.5 text-left cursor-pointer min-h-[44px]"
                       >
-                        <div className="w-7 h-7 rounded-[2px] fluent-acrylic-surface text-white flex items-center justify-center text-xs font-bold font-mono border border-blue-400/40">
+                        <div className="w-7 h-7 rounded-[2px] bg-[#F7CAC9] text-slate-950 flex items-center justify-center text-xs font-black font-mono border border-blue-400/40">
                           {user.name.slice(0, 1).toUpperCase()}
                         </div>
                         <div>
@@ -1059,18 +1056,18 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
                             setIsMobileMenuOpen(false);
                           }}
                           aria-label={isEn ? 'Sign out' : 'Đăng xuất tài khoản'}
-                          className="min-w-[44px] min-h-[44px] p-2 bg-rose-950/40 text-rose-300 border border-rose-500/30 rounded-[2px] flex items-center justify-center cursor-pointer"
+                          className="min-w-[40px] min-h-[40px] p-2 bg-rose-950/40 text-rose-300 hover:text-white hover:bg-rose-950/70 border border-rose-500/30 rounded-[3px] flex items-center justify-center cursor-pointer transition"
                         >
-                          <LogOut className="w-3.5 h-3.5" />
+                          <LogOut className="w-4 h-4 stroke-[2.25]" />
                         </button>
                       )}
                     </div>
                   ) : null}
 
-                  <div className="p-3 fluent-box-nested border border-white/10 rounded-[2px] space-y-2.5">
+                  <div className="p-3 fluent-acrylic-subpanel rounded-[3px] space-y-2.5">
                     <div className="flex items-center justify-between text-xs font-mono">
                       <div className="flex items-center gap-2">
-                        <span className={`w-2 h-2 rounded-full ${pingBadge.dot}`} />
+                        <span className={`w-2 h-2 rounded-[2px] ${pingBadge.dot}`} />
                         <span className="text-white/80">{isEn ? 'Ping latency:' : 'Độ trễ Ping:'}</span>
                         <span className={`font-bold tabular-nums ${pingBadge.text}`}>
                           {pingInfo.latencyMs !== null ? `${pingInfo.latencyMs}ms` : 'Offline'}
@@ -1080,7 +1077,7 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
                         type="button"
                         onClick={handleManualPing}
                         disabled={isMeasuringPing}
-                        className="min-h-[36px] px-2.5 py-1 text-[10px] bg-white/10 hover:bg-white/15 border border-white/15 rounded-[2px] text-white cursor-pointer"
+                        className="min-h-[34px] px-2.5 py-1 text-[10px] bg-white/10 hover:bg-white/15 border border-white/15 rounded-[3px] text-white cursor-pointer transition font-mono font-bold"
                       >
                         {isMeasuringPing ? '...' : isEn ? 'Retry' : 'Đo lại'}
                       </button>
@@ -1106,13 +1103,13 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
                           onOpenFirebaseConfig();
                           setIsMobileMenuOpen(false);
                         }}
-                        className={`min-h-[44px] px-3 py-2.5 rounded-[2px] flex items-center gap-2 text-xs font-semibold border cursor-pointer ${
+                        className={`min-h-[44px] px-3 py-2.5 rounded-[3px] flex items-center gap-2 text-xs font-bold border cursor-pointer transition ${
                           isFirebaseConnected
                             ? 'bg-emerald-950/40 text-emerald-300 border-emerald-500/30'
                             : 'bg-amber-950/40 text-amber-300 border-amber-500/30'
                         }`}
                       >
-                        <Database className="w-4 h-4" /> {isFirebaseConnected ? 'Firebase Live' : 'Firebase Offline'}
+                        <Database className="w-4 h-4 stroke-[2.25]" /> {isFirebaseConnected ? 'Firebase Live' : 'Firebase Offline'}
                       </button>
 
                       {onOpenQrCode && (
@@ -1123,9 +1120,9 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
                             onOpenQrCode();
                             setIsMobileMenuOpen(false);
                           }}
-                          className="min-h-[44px] px-3 py-2.5 bg-sky-950/30 text-sky-300 border border-sky-500/30 rounded-[2px] flex items-center gap-2 text-xs font-semibold cursor-pointer"
+                          className="min-h-[44px] px-3 py-2.5 bg-sky-950/30 text-sky-300 hover:text-white border border-sky-500/30 rounded-[3px] flex items-center gap-2 text-xs font-bold cursor-pointer transition"
                         >
-                          <QrCode className="w-4 h-4" /> Mã QR Khán Giả
+                          <QrCode className="w-4 h-4 stroke-[2.25]" /> Mã QR Khán Giả
                         </button>
                       )}
 
@@ -1136,9 +1133,9 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
                           onViewChange('projector');
                           setIsMobileMenuOpen(false);
                         }}
-                        className="min-h-[44px] px-3 py-2.5 bg-sky-600 hover:bg-sky-500 text-white rounded-[2px] flex items-center gap-2 text-xs font-bold cursor-pointer"
+                        className="min-h-[44px] px-3 py-2.5 bg-sky-500 hover:bg-sky-400 text-slate-950 rounded-[3px] flex items-center gap-2 text-xs font-black cursor-pointer shadow-sm transition"
                       >
-                        <Eye className="w-4 h-4" /> Mở Màn Chiếu LED Sân Khấu
+                        <Eye className="w-4 h-4 stroke-[2.5]" /> Mở Màn Chiếu LED Sân Khấu
                       </button>
                     </div>
                   )}
@@ -1152,10 +1149,10 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
                         setIsAudioSettingsOpen(true);
                         setIsMobileMenuOpen(false);
                       }}
-                      className="min-h-[44px] px-3 py-2.5 rounded-[2px] border border-white/10 bg-white/5 hover:bg-white/10 transition flex items-center justify-between text-xs font-mono cursor-pointer text-white"
+                      className="min-h-[44px] px-3 py-2.5 rounded-[3px] border border-white/10 bg-white/5 hover:bg-white/10 transition flex items-center justify-between text-xs font-mono cursor-pointer text-white"
                     >
                       <span className="flex items-center gap-2">
-                        {soundEnabled ? <Volume2 className="w-4 h-4 text-[#F7CAC9]" /> : <VolumeX className="w-4 h-4 text-rose-400" />}
+                        {soundEnabled ? <Volume2 className="w-4 h-4 text-[#F7CAC9] stroke-[2.25]" /> : <VolumeX className="w-4 h-4 text-rose-400 stroke-[2.25]" />}
                         <span>{isEn ? 'Audio & Voice Settings' : 'Âm Thanh & Giọng Đọc'}</span>
                       </span>
                       <span className={`font-bold text-[10px] uppercase ${soundEnabled ? 'text-emerald-300' : 'text-rose-300'}`}>
@@ -1172,13 +1169,13 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
                         setIsOfflineModalOpen(true);
                         setIsMobileMenuOpen(false);
                       }}
-                      className="min-h-[44px] px-3 py-2.5 rounded-[2px] border border-white/10 bg-white/5 hover:bg-white/10 transition flex items-center justify-between text-xs font-mono cursor-pointer text-white"
+                      className="min-h-[44px] px-3 py-2.5 rounded-[3px] border border-white/10 bg-white/5 hover:bg-white/10 transition flex items-center justify-between text-xs font-mono cursor-pointer text-white"
                     >
                       <span className="flex items-center gap-2">
                         {offlineSyncState.isOfflineMode && !isFirebaseConnected ? (
-                          <WifiOff className="w-4 h-4 text-amber-300" />
+                          <WifiOff className="w-4 h-4 text-amber-300 stroke-[2.25]" />
                         ) : (
-                          <Cloud className={`w-4 h-4 ${offlineSyncState.isOfflineMode ? 'text-emerald-300' : 'text-white/70'}`} />
+                          <Cloud className={`w-4 h-4 stroke-[2.25] ${offlineSyncState.isOfflineMode ? 'text-emerald-300' : 'text-white/80'}`} />
                         )}
                         <span>{isEn ? 'Offline Mode (Backup)' : 'Chế Độ Ngoại Tuyến'}</span>
                       </span>
@@ -1195,10 +1192,10 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
                           soundFx.playClick();
                           toggleLanguage();
                         }}
-                        className="min-h-[44px] px-3 py-2.5 bg-white/5 hover:bg-white/10 text-white/90 border border-white/10 rounded-[2px] flex items-center justify-between text-xs font-mono cursor-pointer"
+                        className="min-h-[44px] px-3 py-2.5 bg-white/5 hover:bg-white/10 text-white/90 border border-white/10 rounded-[3px] flex items-center justify-between text-xs font-mono cursor-pointer transition"
                       >
                         <span className="flex items-center gap-2">
-                          <Globe className="w-4 h-4 text-sky-300" />
+                          <Globe className="w-4 h-4 text-sky-300 stroke-[2.25]" />
                           <span>{isEn ? 'Language' : 'Ngôn Ngữ'}</span>
                         </span>
                         <span className="font-bold text-sky-200">{localLanguage.toUpperCase()}</span>
@@ -1213,10 +1210,10 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
                         onViewChange('policy');
                         setIsMobileMenuOpen(false);
                       }}
-                      className="min-h-[44px] px-3 py-2.5 bg-white/5 hover:bg-white/10 text-[#F7CAC9] border border-white/10 rounded-[2px] flex items-center justify-between text-xs font-mono cursor-pointer"
+                      className="min-h-[44px] px-3 py-2.5 bg-white/5 hover:bg-white/10 text-[#F7CAC9] border border-white/10 rounded-[3px] flex items-center justify-between text-xs font-mono cursor-pointer transition"
                     >
                       <span className="flex items-center gap-2">
-                        <ShieldCheck className="w-4 h-4 text-[#F7CAC9]" />
+                        <ShieldCheck className="w-4 h-4 text-[#F7CAC9] stroke-[2.25]" />
                         <span>{isEn ? 'Privacy Policy & Terms' : 'Chính Sách & Điều Lệ'}</span>
                       </span>
                     </button>
@@ -1229,10 +1226,10 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
                         window.dispatchEvent(new CustomEvent('bti-open-cookie-settings'));
                         setIsMobileMenuOpen(false);
                       }}
-                      className="min-h-[44px] px-3 py-2.5 bg-white/5 hover:bg-white/10 text-white/90 border border-white/10 rounded-[2px] flex items-center justify-between text-xs font-mono cursor-pointer"
+                      className="min-h-[44px] px-3 py-2.5 bg-white/5 hover:bg-white/10 text-white/90 border border-white/10 rounded-[3px] flex items-center justify-between text-xs font-mono cursor-pointer transition"
                     >
                       <span className="flex items-center gap-2">
-                        <Cookie className="w-4 h-4 text-sky-300" />
+                        <Cookie className="w-4 h-4 text-sky-300 stroke-[2.25]" />
                         <span>{isEn ? 'EU Cookie Preferences' : 'Cài Đặt Cookie (GDPR)'}</span>
                       </span>
                     </button>
@@ -1246,30 +1243,24 @@ export const Navbar: React.FC<NavbarProps> = React.memo(({
 
       {(isAudioSettingsOpen || isBatterySaverModalOpen || isOfflineModalOpen) && (
         <React.Suspense fallback={null}>
-          {isAudioSettingsOpen && (
-            <AudioSettingsModal
-              isOpen={isAudioSettingsOpen}
-              onClose={() => setIsAudioSettingsOpen(false)}
-            />
-          )}
-
-          {isBatterySaverModalOpen && (
-            <BatterySaverModal
-              isOpen={isBatterySaverModalOpen}
-              onClose={() => setIsBatterySaverModalOpen(false)}
-              forceLanguage={currentView === 'admin' ? 'vi' : undefined}
-            />
-          )}
-
-          {isOfflineModalOpen && (
-            <OfflineModeModal
-              isOpen={isOfflineModalOpen}
-              onClose={() => setIsOfflineModalOpen(false)}
-              user={user}
-              isFirebaseConnected={isFirebaseConnected}
-              forceLanguage={currentView === 'admin' ? 'vi' : undefined}
-            />
-          )}
+          <SystemPreferencesHubModal
+            isOpen={isAudioSettingsOpen || isBatterySaverModalOpen || isOfflineModalOpen}
+            initialTab={
+              (isAudioSettingsOpen
+                ? 'audio'
+                : isBatterySaverModalOpen
+                ? 'battery'
+                : 'offline') as SystemPreferencesTab
+            }
+            onClose={() => {
+              setIsAudioSettingsOpen(false);
+              setIsBatterySaverModalOpen(false);
+              setIsOfflineModalOpen(false);
+            }}
+            user={user}
+            isFirebaseConnected={isFirebaseConnected}
+            forceLanguage={currentView === 'admin' ? 'vi' : undefined}
+          />
         </React.Suspense>
       )}
     </header>

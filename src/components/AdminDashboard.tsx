@@ -46,6 +46,7 @@ import { vibrateTap, vibrateSelection, vibrateWarning, vibrateSuccess } from '..
 import { AggregateBatteryIndicator } from './AggregateBatteryIndicator';
 import { GameState, QuestionItem, UserResponse } from '../types';
 import { getUnifiedStageStatus } from '../utils/statusPresentation';
+import { DirectorSoundboard } from './admin/DirectorSoundboard';
 
 export interface AdminDashboardProps {
   onNavigate: (tabId: any) => void;
@@ -994,6 +995,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
             </div>
           )}
+
+          {/* Dedicated Studio Soundboard HUD */}
+          <DirectorSoundboard
+            gameState={gameState}
+            triggerToast={triggerToast}
+          />
         </div>
       </div>
     </div>

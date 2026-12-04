@@ -205,7 +205,7 @@ export const AdminContextMenu: React.FC<AdminContextMenuProps> = React.memo(({
       {/* Header telemetry info */}
       <div className="px-2 py-1.5 mb-1 border-b border-white/10 flex items-center justify-between">
         <div className="flex items-center gap-1.5">
-          <div className="w-2 h-2 rounded-full bg-blue-400 animate-ping" />
+          <div className="w-2 h-2 rounded-[2px] bg-blue-400 animate-ping" />
           <span className="text-[10px] font-mono font-bold text-white/90 uppercase tracking-wider">
             {gameState.question_id || 'BTI 2027'}
           </span>

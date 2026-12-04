@@ -140,15 +140,14 @@ export const AudienceVcnvView: React.FC<AudienceVcnvViewProps> = React.memo(({
         data-stage-focus={isStageFocus ? 'true' : 'false'}
         className="min-h-[calc(100dvh-4rem)] flex flex-col items-center justify-center px-2.5 py-4 sm:p-6 text-white text-center"
       >
-        <div className="max-w-xl w-full fluent-box bg-[#160832] border border-white/15 rounded-[2px] p-5 sm:p-8 shadow-2xl relative overflow-hidden">
-          <div className="relative w-24 h-24 sm:w-28 sm:h-28 mx-auto mb-6 flex items-center justify-center">
-            <div className="absolute inset-0 rounded-[4px] border border-[#F7CAC9]/25 bg-[#100526]" />
-            <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-[2px] bg-gradient-horizon flex items-center justify-center shadow-xl shadow-[#F7CAC9]/25">
-              <Radio className="w-9 h-9 sm:w-10 sm:h-10 text-[#0D0420]" />
+        <div className="max-w-xl w-full fluent-acrylic-panel border border-white/15 rounded-[4px] p-5 sm:p-8 shadow-2xl relative overflow-hidden">
+          <div className="relative w-20 h-20 sm:w-24 sm:h-24 mx-auto mb-5 flex items-center justify-center rounded-[4px] fluent-acrylic-subpanel border border-[#F7CAC9]/25">
+            <div className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-[3px] bg-gradient-horizon flex items-center justify-center shadow-lg shadow-[#F7CAC9]/20">
+              <Radio className="w-8 h-8 sm:w-9 sm:h-9 text-[#0D0420]" />
             </div>
           </div>
 
-          <div className="inline-block px-3.5 py-1 rounded-[2px] text-xs font-bold uppercase tracking-widest bg-[#F7CAC9]/10 text-[#F7CAC9] border border-[#F7CAC9]/30 mb-3">
+          <div className="text-[11px] font-mono font-bold uppercase tracking-widest text-[#F7CAC9] mb-2">
             {t('standby_ready', localLanguage)}
           </div>
 
@@ -160,7 +159,7 @@ export const AudienceVcnvView: React.FC<AudienceVcnvViewProps> = React.memo(({
             &ldquo;{t('view_listen_mc', localLanguage)}&rdquo;
           </p>
 
-          <div className="p-4 rounded-[2px] fluent-box-nested bg-[#100526] border border-white/15 text-left text-xs space-y-2 text-[#B6A6D8]">
+          <div className="p-4 rounded-[3px] fluent-acrylic-subpanel border border-white/15 text-left text-xs space-y-2 text-[#B6A6D8]">
             <div className="flex items-center justify-between text-[#B6A6D8] border-b border-white/10 pb-2">
               <span>{t('standby_authenticated', localLanguage)}</span>
               <span className="font-bold text-white">{user.name}</span>
@@ -171,8 +170,7 @@ export const AudienceVcnvView: React.FC<AudienceVcnvViewProps> = React.memo(({
             </div>
             <div className="flex items-center justify-between text-[#B6A6D8]">
               <span>{t('standby_device_status', localLanguage)}</span>
-              <span className="text-emerald-400 font-medium flex items-center gap-1">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />{' '}
+              <span className="text-emerald-400 font-semibold font-mono">
                 {t('standby_ready_to_receive', localLanguage)}
               </span>
             </div>
@@ -195,10 +193,10 @@ export const AudienceVcnvView: React.FC<AudienceVcnvViewProps> = React.memo(({
                     vibrateTap();
                     onToggleWakeLock();
                   }}
-                  className={`min-h-[44px] sm:min-h-[36px] px-3 py-1 rounded-[2px] text-[11px] font-bold font-mono tabular-nums transition flex items-center gap-1.5 hover-effect cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+                  className={`min-h-[44px] sm:min-h-[36px] px-3 py-1 rounded-[2px] text-[11px] font-bold font-mono tabular-nums transition active:scale-[0.98] flex items-center gap-1.5 hover-effect cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
                     isWakeLockLocked
-                      ? 'fluent-box text-amber-300 border-amber-500/40'
-                      : 'fluent-box-nested text-slate-400 hover:text-white'
+                      ? 'bg-amber-500/15 text-amber-300 border border-amber-500/40'
+                      : 'bg-[#100526] text-slate-300 hover:text-white border border-white/15'
                   }`}
                   title={
                     isWakeLockLocked
@@ -206,11 +204,6 @@ export const AudienceVcnvView: React.FC<AudienceVcnvViewProps> = React.memo(({
                       : t('view_wakelock_off', localLanguage)
                   }
                 >
-                  <span
-                    className={`w-1.5 h-1.5 rounded-full ${
-                      isWakeLockLocked ? 'bg-amber-400 animate-pulse' : 'bg-slate-500'
-                    }`}
-                  />
                   {isWakeLockLocked ? t('view_on', localLanguage) : t('view_off', localLanguage)}
                 </button>
               ) : (
@@ -222,7 +215,7 @@ export const AudienceVcnvView: React.FC<AudienceVcnvViewProps> = React.memo(({
             </div>
           </div>
 
-          <div className="mt-6 text-[11px] text-slate-500">{t('view_auto_switch', localLanguage)}</div>
+          <div className="mt-6 text-[11px] text-slate-400">{t('view_auto_switch', localLanguage)}</div>
 
           <button
             id="btn-audience-share-standby"
@@ -232,7 +225,7 @@ export const AudienceVcnvView: React.FC<AudienceVcnvViewProps> = React.memo(({
               soundFx.playClick();
               onOpenShareModal();
             }}
-            className="w-full min-h-[44px] mt-4 py-3 px-4 rounded-[2px] fluent-box hover-effect border border-[#F7CAC9]/40 text-[#FCEEEC] font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F7CAC9]"
+            className="w-full min-h-[44px] mt-4 py-3 px-4 rounded-[3px] fluent-acrylic-subpanel hover-effect border border-[#F7CAC9]/40 text-[#FCEEEC] font-bold text-xs flex items-center justify-center gap-2 transition active:scale-[0.98] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F7CAC9]"
           >
             <QrCode className="w-4 h-4 text-[#F7CAC9]" />
             <span>{t('standby_invite', localLanguage)}</span>
@@ -266,28 +259,28 @@ export const AudienceVcnvView: React.FC<AudienceVcnvViewProps> = React.memo(({
       <div className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5 md:gap-6 lg:gap-7 items-start animate-fadeIn">
         {/* LEFT COLUMN: 4 Horizontal Clues Stack */}
         <div className="md:col-span-5 space-y-4">
-          <div className="fluent-box bg-[#160832] border border-white/15 rounded-[2px] p-5 shadow-xl space-y-4 text-left">
+          <div className="fluent-acrylic-panel border border-white/15 rounded-[4px] p-4 sm:p-5 space-y-3.5 text-left">
             <div className="pb-2 border-b border-white/10">
               <h4 className="text-xs uppercase text-[#F7CAC9] font-bold tracking-widest font-mono">
                 {t('view_row_map', localLanguage)}
               </h4>
             </div>
 
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-2.5">
               {[0, 1, 2, 3].map((idx) => {
                 const isOpen = (gameState.vcnv_clues || [])[idx];
                 const text = (gameState.vcnv_clue_texts || [])[idx];
                 return (
                   <div
                     key={idx}
-                    className={`p-4 rounded-[2px] border flex items-center justify-between gap-3 transition ${
+                    className={`p-3.5 sm:p-4 rounded-[3px] border flex items-center justify-between gap-3 transition ${
                       isOpen
-                        ? 'fluent-box border-[#F7CAC9] text-white shadow-inner animate-fadeIn'
-                        : 'fluent-box-nested border-white/10 text-slate-400'
+                        ? 'fluent-acrylic-panel border-[#F7CAC9] text-white animate-fadeIn'
+                        : 'fluent-acrylic-subpanel border-white/10 text-slate-400'
                     }`}
                   >
                     <div className="text-left">
-                      <span className="text-[9px] font-mono uppercase tracking-wider block opacity-70 font-sans">
+                      <span className="text-[10px] font-mono uppercase tracking-wider block opacity-70 font-sans">
                         {t('view_row', localLanguage)}
                         {idx + 1}
                       </span>
@@ -303,7 +296,7 @@ export const AudienceVcnvView: React.FC<AudienceVcnvViewProps> = React.memo(({
                       className={`w-8 h-8 rounded-[2px] flex items-center justify-center font-bold text-xs shrink-0 ${
                         isOpen
                           ? 'bg-[#F7CAC9]/20 text-[#F7CAC9]'
-                          : 'fluent-box-nested text-[#B6A6D8]/50 border border-white/10'
+                          : 'fluent-acrylic-subpanel text-[#B6A6D8]/50 border border-white/10'
                       }`}
                     >
                       {isOpen ? (localLanguage !== 'vi' ? 'OPEN' : 'MỞ') : '?'}
@@ -315,14 +308,14 @@ export const AudienceVcnvView: React.FC<AudienceVcnvViewProps> = React.memo(({
 
             {gameState.vcnv_center_visible && (
               <div
-                className={`p-4 rounded-[2px] border flex items-center justify-between gap-3 transition ${
+                className={`p-3.5 sm:p-4 rounded-[3px] border flex items-center justify-between gap-3 transition ${
                   gameState.vcnv_center_status
-                    ? 'fluent-box border-amber-500 text-amber-200'
-                    : 'fluent-box-nested border-white/10 text-slate-400'
+                    ? 'fluent-acrylic-panel border-amber-500 text-amber-200'
+                    : 'fluent-acrylic-subpanel border-white/10 text-slate-400'
                 }`}
               >
                 <div className="text-left">
-                  <span className="text-[9px] font-mono uppercase tracking-wider block opacity-70 font-sans">
+                  <span className="text-[10px] font-mono uppercase tracking-wider block opacity-70 font-sans">
                     {t('view_center', localLanguage)}
                   </span>
                   <span className="font-bold text-xs sm:text-sm uppercase font-sans">
@@ -335,7 +328,7 @@ export const AudienceVcnvView: React.FC<AudienceVcnvViewProps> = React.memo(({
                   className={`w-8 h-8 rounded-[2px] flex items-center justify-center font-bold text-xs shrink-0 ${
                     gameState.vcnv_center_status
                       ? 'bg-amber-500/20 text-amber-300'
-                      : 'fluent-box-nested text-white/20'
+                      : 'fluent-acrylic-subpanel text-white/25'
                   }`}
                 >
                   {gameState.vcnv_center_status ? (localLanguage !== 'vi' ? 'OPEN' : 'MỞ') : '?'}
@@ -346,9 +339,9 @@ export const AudienceVcnvView: React.FC<AudienceVcnvViewProps> = React.memo(({
         </div>
 
         {/* RIGHT COLUMN: Prediction Forms & Risk states */}
-        <div className="md:col-span-7 space-y-6">
+        <div className="md:col-span-7 space-y-5">
           {isRiskActive && (
-            <div className="fluent-box bg-[#160832] border-2 border-amber-500/70 rounded-[2px] p-5 sm:p-6 shadow-2xl space-y-5 animate-fadeIn">
+            <div className="fluent-acrylic-panel border-2 border-amber-500/70 rounded-[4px] p-4 sm:p-6 space-y-5 animate-fadeIn">
               <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-amber-500/30">
                 <div className="flex items-center gap-2.5">
                   <div className="w-9 h-9 rounded-[2px] fluent-box border border-amber-500/50 flex items-center justify-center text-amber-400 shadow-inner">
@@ -444,7 +437,7 @@ export const AudienceVcnvView: React.FC<AudienceVcnvViewProps> = React.memo(({
                           value={riskAnswerText}
                           onChange={(e) => onChangeRiskAnswerText(e.target.value)}
                           placeholder={t('view_risk_ph', localLanguage)}
-                          className="w-full fluent-box-nested border border-white/15 focus:border-amber-500 rounded-[2px] px-3.5 py-2.5 text-sm text-white font-mono uppercase outline-none focus:ring-2 focus:ring-amber-400"
+                          className="w-full min-h-[48px] fluent-acrylic-subpanel border border-white/15 focus:border-amber-500 rounded-[3px] px-3.5 py-2.5 text-sm text-white font-mono uppercase outline-none focus:ring-2 focus:ring-amber-400"
                         />
                       </div>
                       <div>
@@ -457,7 +450,7 @@ export const AudienceVcnvView: React.FC<AudienceVcnvViewProps> = React.memo(({
                           value={riskCnvText}
                           onChange={(e) => onChangeRiskCnvText(e.target.value)}
                           placeholder={t('view_cnv_ph', localLanguage)}
-                          className="w-full fluent-box-nested border border-amber-500/60 focus:border-amber-400 rounded-[2px] px-3.5 py-2.5 text-sm text-amber-200 font-mono uppercase outline-none focus:ring-2 focus:ring-amber-400"
+                          className="w-full min-h-[48px] fluent-acrylic-subpanel border border-amber-500/60 focus:border-amber-400 rounded-[3px] px-3.5 py-2.5 text-sm text-amber-200 font-mono uppercase outline-none focus:ring-2 focus:ring-amber-400"
                         />
                       </div>
                       <button
@@ -465,7 +458,7 @@ export const AudienceVcnvView: React.FC<AudienceVcnvViewProps> = React.memo(({
                         aria-label={t('view_submit_risk', localLanguage)}
                         onClick={onSubmitRiskAnswer}
                         disabled={!riskAnswerText.trim() && !riskCnvText.trim()}
-                        className="w-full min-h-[44px] py-3.5 bg-gradient-to-r from-amber-400 to-amber-300 hover:from-amber-300 hover:to-yellow-300 disabled:opacity-50 disabled:cursor-not-allowed text-slate-950 font-black rounded-[2px] text-xs uppercase tracking-wider transition shadow-lg flex items-center justify-center gap-2 hover-effect cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                        className="w-full min-h-[48px] py-3.5 bg-gradient-to-r from-amber-400 to-amber-300 hover:from-amber-300 hover:to-yellow-300 disabled:opacity-50 disabled:cursor-not-allowed text-slate-950 font-black rounded-[3px] text-xs uppercase tracking-wider transition active:scale-[0.98] shadow-lg flex items-center justify-center gap-2 hover-effect cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
                       >
                         <Send className="w-4 h-4" /> {t('view_submit_risk', localLanguage)}
                       </button>
@@ -475,8 +468,8 @@ export const AudienceVcnvView: React.FC<AudienceVcnvViewProps> = React.memo(({
               ) : (
                 <div className="space-y-4">
                   {hasSubmittedRisk && !isEditingRisk ? (
-                    <div className="p-5 fluent-box-nested border border-amber-500/40 rounded-[2px] text-center space-y-3 animate-fadeIn">
-                      <div className="w-10 h-10 rounded-[2px] bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 mx-auto">
+                    <div className="p-5 fluent-acrylic-subpanel border border-amber-500/40 rounded-[3px] text-center space-y-3 animate-fadeIn">
+                      <div className="w-10 h-10 rounded-[3px] bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 mx-auto">
                         {isPendingSync ? (
                           <RefreshCw className="w-5 h-5 animate-spin" />
                         ) : (
@@ -489,7 +482,7 @@ export const AudienceVcnvView: React.FC<AudienceVcnvViewProps> = React.memo(({
                             ? t('view_syncing_predict', localLanguage)
                             : t('view_recorded_predict_risk', localLanguage)}
                         </p>
-                        <div className="mt-2 inline-block px-4 py-2 fluent-box-nested border border-amber-500/40 rounded-[2px] font-mono font-bold text-amber-200 text-base uppercase">
+                        <div className="mt-2 inline-block px-4 py-2 fluent-acrylic-subpanel border border-amber-500/40 rounded-[3px] font-mono font-bold text-amber-200 text-base uppercase">
                           {riskAnswerText || userRiskResponse?.choice}
                         </div>
                         <p className="text-[11px] text-[#B6A6D8] mt-2">
@@ -500,7 +493,7 @@ export const AudienceVcnvView: React.FC<AudienceVcnvViewProps> = React.memo(({
                         type="button"
                         aria-label={t('view_edit_predict', localLanguage)}
                         onClick={() => onSetIsEditingRisk(true)}
-                        className="min-h-[44px] sm:min-h-[36px] px-4 py-2 fluent-box hover-effect text-white rounded-[2px] text-xs font-mono transition cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                        className="min-h-[44px] sm:min-h-[36px] px-4 py-2 fluent-acrylic-subpanel hover-effect text-white rounded-[2px] text-xs font-mono transition cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
                       >
                         {t('view_edit_predict', localLanguage)}
                       </button>
@@ -517,7 +510,7 @@ export const AudienceVcnvView: React.FC<AudienceVcnvViewProps> = React.memo(({
                           value={riskAnswerText}
                           onChange={(e) => onChangeRiskAnswerText(e.target.value)}
                           placeholder={t('view_predict_risk_ph', localLanguage)}
-                          className="w-full fluent-box-nested border border-amber-500/50 focus:border-amber-400 rounded-[2px] px-3.5 py-3 text-sm text-white font-mono uppercase outline-none placeholder:text-slate-500 focus:ring-2 focus:ring-amber-400"
+                          className="w-full min-h-[48px] fluent-acrylic-subpanel border border-amber-500/50 focus:border-amber-400 rounded-[3px] px-3.5 py-3 text-sm text-white font-mono uppercase outline-none placeholder:text-slate-500 focus:ring-2 focus:ring-amber-400"
                         />
                       </div>
                       <ConfidenceMultiplierControl
@@ -532,7 +525,7 @@ export const AudienceVcnvView: React.FC<AudienceVcnvViewProps> = React.memo(({
                         aria-label={t('view_send_risk_predict', localLanguage)}
                         onClick={onSubmitRiskAnswer}
                         disabled={!riskAnswerText.trim()}
-                        className="w-full min-h-[44px] py-3 bg-gradient-to-r from-amber-400 to-amber-300 hover:from-amber-300 hover:to-yellow-300 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 font-bold rounded-[2px] text-xs uppercase tracking-wider transition shadow-lg flex items-center justify-center gap-2 hover-effect cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                        className="w-full min-h-[48px] py-3 bg-gradient-to-r from-amber-400 to-amber-300 hover:from-amber-300 hover:to-yellow-300 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 font-bold rounded-[3px] text-xs uppercase tracking-wider transition active:scale-[0.98] shadow-lg flex items-center justify-center gap-2 hover-effect cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
                       >
                         <Send className="w-4 h-4" /> {t('view_send_risk_predict', localLanguage)}
                       </button>
@@ -643,7 +636,7 @@ export const AudienceVcnvView: React.FC<AudienceVcnvViewProps> = React.memo(({
             gameState.vcnv_status === 'OPEN' ||
             gameState.vcnv_status === 'LOCKED') &&
             !isRiskActive && (
-              <div className="fluent-box rounded-[2px] p-6 sm:p-8 shadow-xl space-y-6">
+              <div className="fluent-acrylic-panel rounded-[4px] p-5 sm:p-8 shadow-xl space-y-6">
                 <div className="text-center">
                   <h2 className="text-xs uppercase text-[#F7CAC9] font-bold tracking-widest font-mono mb-2">
                     {t('view_round2_title', localLanguage)}
@@ -656,12 +649,12 @@ export const AudienceVcnvView: React.FC<AudienceVcnvViewProps> = React.memo(({
 
                 {isVcnvRevealed ? (
                   <div
-                    className={`p-5 sm:p-6 rounded-[2px] border text-center animate-fadeIn ${
+                    className={`p-5 sm:p-6 rounded-[3px] border text-center animate-fadeIn ${
                       userResponse &&
                       normalizeVcnvAnswer(userResponse.choice) ===
                         normalizeVcnvAnswer(gameState.vcnv_keyword)
-                        ? 'fluent-box border-emerald-500/50 text-emerald-400'
-                        : 'fluent-box border-rose-500/50 text-rose-400'
+                        ? 'fluent-acrylic-subpanel border-emerald-500/50 text-emerald-400'
+                        : 'fluent-acrylic-subpanel border-rose-500/50 text-rose-400'
                     }`}
                   >
                     <h3 className="text-xl font-bold mb-2">
@@ -673,7 +666,7 @@ export const AudienceVcnvView: React.FC<AudienceVcnvViewProps> = React.memo(({
                     </h3>
                     <p className="text-sm font-medium mb-1">
                       {t('view_official_keyword', localLanguage)}{' '}
-                      <strong className="text-white text-base fluent-box px-2.5 py-0.5 rounded-[2px] ml-1 font-mono">
+                      <strong className="text-white text-base fluent-acrylic-subpanel px-2.5 py-0.5 rounded-[2px] ml-1 font-mono">
                         {gameState.vcnv_keyword}
                       </strong>
                     </p>
@@ -685,8 +678,8 @@ export const AudienceVcnvView: React.FC<AudienceVcnvViewProps> = React.memo(({
                     </p>
                   </div>
                 ) : isVcnvLocked ? (
-                  <div className="p-6 rounded-[2px] fluent-box border border-amber-500/40 text-center animate-fadeIn space-y-4">
-                    <div className="w-12 h-12 rounded-[2px] bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 mx-auto">
+                  <div className="p-6 rounded-[3px] fluent-acrylic-subpanel border border-amber-500/40 text-center animate-fadeIn space-y-4">
+                    <div className="w-12 h-12 rounded-[3px] bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 mx-auto">
                       <Lock className="w-6 h-6" />
                     </div>
                     <div>
@@ -698,7 +691,7 @@ export const AudienceVcnvView: React.FC<AudienceVcnvViewProps> = React.memo(({
                           <p className="text-xs text-[#B6A6D8] mb-1">
                             {t('view_recorded_predict', localLanguage)}
                           </p>
-                          <div className="inline-block px-4 py-2 fluent-box-nested border border-amber-500/40 text-amber-300 font-mono font-bold text-lg rounded-[2px] uppercase shadow-inner">
+                          <div className="inline-block px-4 py-2 fluent-acrylic-subpanel border border-amber-500/40 text-amber-300 font-mono font-bold text-lg rounded-[3px] uppercase">
                             {userResponse.choice}
                           </div>
                         </div>
@@ -713,13 +706,13 @@ export const AudienceVcnvView: React.FC<AudienceVcnvViewProps> = React.memo(({
                     </p>
                   </div>
                 ) : userResponse && !isEditingVcnv ? (
-                  <div className="p-6 rounded-[2px] fluent-box border border-white/10 text-center animate-fadeIn space-y-4">
+                  <div className="p-6 rounded-[3px] fluent-acrylic-subpanel border border-white/12 text-center animate-fadeIn space-y-4">
                     <CheckCircle2 className="w-12 h-12 text-[#F7CAC9] mx-auto" />
                     <div>
                       <h3 className="text-xs uppercase text-[#B6A6D8] font-mono tracking-wider mb-1">
                         {t('view_predict_recorded', localLanguage)}
                       </h3>
-                      <div className="inline-block px-4 py-2 bg-[#F7CAC9]/20 border border-[#F7CAC9]/40 text-[#FCEEEC] font-mono font-bold text-lg rounded-[2px] uppercase shadow-inner">
+                      <div className="inline-block px-4 py-2 bg-[#F7CAC9]/20 border border-[#F7CAC9]/40 text-[#FCEEEC] font-mono font-bold text-lg rounded-[3px] uppercase">
                         {userResponse.choice}
                       </div>
                     </div>
@@ -754,7 +747,7 @@ export const AudienceVcnvView: React.FC<AudienceVcnvViewProps> = React.memo(({
                         onKeyDown={(e) => {
                           if (e.key === 'Enter') onSubmitVcnv();
                         }}
-                        className="w-full min-h-[44px] fluent-box-nested bg-[#100526] border border-white/15 focus:border-[#F7CAC9] rounded-[2px] px-4 py-3.5 text-sm sm:text-base text-white font-mono uppercase text-center transition outline-none shadow-inner placeholder:text-[#B6A6D8]/60 focus:ring-2 focus:ring-[#F7CAC9]"
+                        className="w-full min-h-[48px] fluent-acrylic-subpanel border border-white/15 focus:border-[#F7CAC9] rounded-[3px] px-4 py-3.5 text-sm sm:text-base text-white font-mono uppercase text-center transition outline-none placeholder:text-[#B6A6D8]/60 focus:ring-2 focus:ring-[#F7CAC9]"
                       />
                     </div>
                     <ConfidenceMultiplierControl
@@ -770,7 +763,7 @@ export const AudienceVcnvView: React.FC<AudienceVcnvViewProps> = React.memo(({
                           type="button"
                           aria-label={t('view_cancel', localLanguage)}
                           onClick={() => onSetIsEditingVcnv(false)}
-                          className="min-h-[44px] px-4 py-3 fluent-box-nested hover:bg-white/10 text-[#B6A6D8] font-semibold rounded-[2px] text-xs uppercase tracking-wider transition hover-effect cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                          className="min-h-[48px] px-4 py-3 fluent-acrylic-subpanel hover:bg-white/10 text-[#B6A6D8] font-semibold rounded-[3px] text-xs uppercase tracking-wider transition active:scale-[0.98] hover-effect cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
                         >
                           {t('view_cancel', localLanguage)}
                         </button>
@@ -784,7 +777,7 @@ export const AudienceVcnvView: React.FC<AudienceVcnvViewProps> = React.memo(({
                         }
                         onClick={onSubmitVcnv}
                         disabled={!vcnvPrediction.trim()}
-                        className="flex-1 min-h-[44px] py-3 bg-gradient-horizon hover:from-[#F7CAC9] hover:to-[#E39A96] disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold rounded-[2px] text-xs uppercase tracking-wider transition shadow-lg flex items-center justify-center gap-2 hover-effect cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                        className="flex-1 min-h-[48px] py-3 bg-gradient-horizon hover:from-[#F7CAC9] hover:to-[#E39A96] disabled:opacity-50 disabled:cursor-not-allowed text-[#0D0420] font-black rounded-[3px] text-xs uppercase tracking-wider transition active:scale-[0.98] shadow-lg flex items-center justify-center gap-2 hover-effect cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
                       >
                         <Send className="w-4 h-4" />
                         {isEditingVcnv

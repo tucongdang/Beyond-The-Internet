@@ -100,7 +100,7 @@ export const AdminQuestionBankTab: React.FC<AdminQuestionBankTabProps> = React.m
 }) => {
   return (
     <div className="space-y-4">
-      <section className="bg-[#160832] border border-white/10 rounded-[2px] p-4 sm:p-5">
+      <section className="fluent-acrylic-panel bg-[#160832] border border-white/10 rounded-[4px] p-4 sm:p-5">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-3 border-b border-white/10">
           <div>
             <h2 className="text-sm sm:text-base font-black text-white uppercase tracking-wider flex items-center gap-2">
@@ -108,7 +108,7 @@ export const AdminQuestionBankTab: React.FC<AdminQuestionBankTabProps> = React.m
               03. NGÂN HÀNG ĐỀ THI BTI 2027
             </h2>
             <p className="text-xs text-white/60 mt-1">
-              Quản lý câu hỏi Khởi động • Tăng tốc • Về đích • Đúng/Sai 4 ý • Loại trừ 6 phương án
+              Quản lý câu hỏi Khởi động · Tăng tốc · Về đích · Đúng/Sai 4 ý · Loại trừ 6 phương án
             </p>
           </div>
 
@@ -116,7 +116,7 @@ export const AdminQuestionBankTab: React.FC<AdminQuestionBankTabProps> = React.m
             <button
               type="button"
               onClick={onOpenCreateQuestion}
-              className="min-h-[44px] sm:min-h-[38px] px-4 py-2 bg-[#F7CAC9] hover:bg-[#f2b8b6] text-[#190839] rounded-[2px] text-xs font-black uppercase tracking-wider transition flex items-center gap-1.5 cursor-pointer"
+              className="min-h-[44px] sm:min-h-[38px] px-4 py-2 bg-[#F7CAC9] hover:bg-[#f2b8b6] text-[#190839] rounded-[3px] text-xs font-black uppercase tracking-wider transition flex items-center gap-1.5 cursor-pointer"
             >
               <Plus className="w-4 h-4" /> Thêm Câu Hỏi Mới
             </button>
@@ -124,12 +124,12 @@ export const AdminQuestionBankTab: React.FC<AdminQuestionBankTabProps> = React.m
             <button
               type="button"
               onClick={onExportQuestionBankJSON}
-              className="min-h-[44px] sm:min-h-[38px] px-3.5 py-2 bg-[#100526] hover:bg-white/10 text-white rounded-[2px] text-xs font-bold font-mono transition flex items-center gap-1.5 border border-white/15 cursor-pointer"
+              className="fluent-acrylic-subpanel min-h-[44px] sm:min-h-[38px] px-3.5 py-2 hover:bg-white/10 text-white rounded-[3px] text-xs font-bold font-mono transition flex items-center gap-1.5 border border-white/15 cursor-pointer"
             >
               <Download className="w-3.5 h-3.5 text-[#92A8D1]" /> Xuất JSON
             </button>
 
-            <label className="min-h-[44px] sm:min-h-[38px] px-3.5 py-2 bg-[#100526] hover:bg-white/10 text-white rounded-[2px] text-xs font-bold font-mono transition flex items-center gap-1.5 border border-white/15 cursor-pointer">
+            <label className="fluent-acrylic-subpanel min-h-[44px] sm:min-h-[38px] px-3.5 py-2 hover:bg-white/10 text-white rounded-[3px] text-xs font-bold font-mono transition flex items-center gap-1.5 border border-white/15 cursor-pointer">
               <Upload className="w-3.5 h-3.5 text-[#92A8D1]" /> Nhập JSON
               <input
                 type="file"
@@ -142,7 +142,7 @@ export const AdminQuestionBankTab: React.FC<AdminQuestionBankTabProps> = React.m
             <button
               type="button"
               onClick={onResetDefaultQuestionBank}
-              className="min-h-[44px] sm:min-h-[38px] px-3.5 py-2 bg-[#100526] hover:bg-rose-500/15 border border-rose-500/30 text-rose-300 rounded-[2px] text-xs font-bold font-mono transition flex items-center gap-1.5 cursor-pointer"
+              className="fluent-acrylic-subpanel min-h-[44px] sm:min-h-[38px] px-3.5 py-2 hover:bg-rose-500/15 border border-rose-500/30 text-rose-300 rounded-[3px] text-xs font-bold font-mono transition flex items-center gap-1.5 cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" /> Khôi phục Mặc định
             </button>
@@ -186,9 +186,9 @@ export const AdminQuestionBankTab: React.FC<AdminQuestionBankTabProps> = React.m
         </div>
       </section>
 
-      <section className="bg-[#160832] border border-white/10 rounded-[2px] p-3 sm:p-4">
+      <section className="fluent-acrylic-panel bg-[#160832] border border-white/10 rounded-[4px] p-3 sm:p-4">
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-          <div className="flex overflow-x-auto custom-scrollbar gap-1 bg-[#100526] border border-white/10 p-1 rounded-[2px] whitespace-nowrap">
+          <div className="fluent-acrylic-subpanel flex overflow-x-auto custom-scrollbar gap-1 border border-white/10 p-1 rounded-[3px] whitespace-nowrap">
             {[
               { id: 'ALL', label: `Tất cả (${qbStats.total})` },
               { id: 'KD', label: `1. Khởi động (${qbStats.kd})` },
@@ -219,10 +219,10 @@ export const AdminQuestionBankTab: React.FC<AdminQuestionBankTabProps> = React.m
             <button
               type="button"
               onClick={() => setQbSortBy((prev) => (prev === 'DEFAULT' ? 'MOST_LIKED' : 'DEFAULT'))}
-              className={`min-h-[40px] sm:min-h-[38px] px-3 py-1.5 rounded-[2px] text-xs font-mono font-bold transition flex items-center gap-1.5 border shrink-0 cursor-pointer ${
+              className={`min-h-[40px] sm:min-h-[38px] px-3 py-1.5 rounded-[3px] text-xs font-mono font-bold transition flex items-center gap-1.5 border shrink-0 cursor-pointer ${
                 qbSortBy === 'MOST_LIKED'
                   ? 'bg-rose-500/15 text-rose-200 border-rose-500/40'
-                  : 'bg-[#100526] text-white/60 hover:text-white border-white/10'
+                  : 'fluent-acrylic-subpanel text-white/60 hover:text-white border-white/10'
               }`}
               title={
                 qbSortBy === 'MOST_LIKED'
@@ -239,19 +239,19 @@ export const AdminQuestionBankTab: React.FC<AdminQuestionBankTabProps> = React.m
             </button>
 
             <div className="relative w-full md:w-64">
-              <Search className="w-4 h-4 text-[#F7CAC9] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 text-[#F7CAC9] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none z-10" />
               <input
                 type="text"
                 placeholder="Tìm theo ID, nội dung, key..."
                 value={qbSearchTerm}
                 onChange={(e) => setQbSearchTerm(e.target.value)}
-                className="w-full min-h-[40px] sm:min-h-[38px] bg-[#100526] border border-white/10 focus:border-[#F7CAC9] pl-9 pr-8 py-1.5 rounded-[2px] text-sm sm:text-xs text-white outline-none transition placeholder:text-white/30"
+                className="fluent-input w-full min-h-[40px] sm:min-h-[38px] !pl-9 !pr-8 py-1.5 rounded-[3px] text-sm sm:text-xs"
               />
               {qbSearchTerm && (
                 <button
                   type="button"
                   onClick={() => setQbSearchTerm('')}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-white/40 hover:text-white p-1 rounded-[2px] cursor-pointer"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-white/40 hover:text-white p-1 rounded-[2px] cursor-pointer z-10"
                   title="Xóa tìm kiếm"
                 >
                   ✕
@@ -263,7 +263,7 @@ export const AdminQuestionBankTab: React.FC<AdminQuestionBankTabProps> = React.m
       </section>
 
       {(qbCategoryFilter === 'ALL' || qbCategoryFilter === 'VCNV') && (
-        <section className="bg-[#160832] border border-white/10 rounded-[2px] p-4 sm:p-5 space-y-4">
+        <section className="fluent-acrylic-panel bg-[#160832] border border-white/10 rounded-[4px] p-4 sm:p-5 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-3">
             <div>
               <div className="flex items-center gap-2">
@@ -271,12 +271,12 @@ export const AdminQuestionBankTab: React.FC<AdminQuestionBankTabProps> = React.m
                   <HelpCircle className="w-4 h-4 text-[#92A8D1]" />
                   Soạn Thảo Gói VCNV
                 </h3>
-                <span className="text-[10px] font-mono font-bold text-[#92A8D1] bg-[#100526] border border-white/10 px-2 py-0.5 rounded-[2px] uppercase">
+                <span className="text-[10px] font-mono font-bold text-[#92A8D1] bg-white/5 border border-white/10 px-2 py-0.5 rounded-[2px] uppercase">
                   Studio Matrix VCNV
                 </span>
               </div>
               <p className="text-[11px] text-white/60 mt-1">
-                Từ khóa chính • 4 Hàng ngang • Ô Trung tâm • Ô Mạo hiểm (+120 điểm)
+                Từ khóa chính · 4 Hàng ngang · Ô Trung tâm · Ô Mạo hiểm (+120 điểm)
               </p>
             </div>
 
@@ -284,7 +284,7 @@ export const AdminQuestionBankTab: React.FC<AdminQuestionBankTabProps> = React.m
               <button
                 type="button"
                 onClick={onSyncVcnvStateToLive}
-                className="min-h-[40px] sm:min-h-[36px] px-3.5 py-1.5 bg-[#F7CAC9] hover:bg-[#f2b8b6] text-[#190839] font-black rounded-[2px] text-xs font-mono uppercase tracking-wider transition flex items-center gap-1.5 cursor-pointer"
+                className="min-h-[40px] sm:min-h-[36px] px-3.5 py-1.5 bg-[#F7CAC9] hover:bg-[#f2b8b6] text-[#190839] font-black rounded-[3px] text-xs font-mono uppercase tracking-wider transition flex items-center gap-1.5 cursor-pointer"
               >
                 <Zap className="w-3.5 h-3.5" /> Đồng Bộ Live VCNV
               </button>
@@ -292,7 +292,7 @@ export const AdminQuestionBankTab: React.FC<AdminQuestionBankTabProps> = React.m
               <button
                 type="button"
                 onClick={onSaveVcnvToBank}
-                className="min-h-[40px] sm:min-h-[36px] px-3.5 py-1.5 bg-[#100526] hover:bg-white/10 border border-emerald-500/40 text-emerald-300 font-bold rounded-[2px] text-xs font-mono uppercase tracking-wider transition flex items-center gap-1.5 cursor-pointer"
+                className="fluent-acrylic-subpanel min-h-[40px] sm:min-h-[36px] px-3.5 py-1.5 hover:bg-white/10 border border-emerald-500/40 text-emerald-300 font-bold rounded-[3px] text-xs font-mono uppercase tracking-wider transition flex items-center gap-1.5 cursor-pointer"
               >
                 <Save className="w-3.5 h-3.5" /> Lưu Ngân Hàng (VCNV_01)
               </button>
@@ -300,7 +300,7 @@ export const AdminQuestionBankTab: React.FC<AdminQuestionBankTabProps> = React.m
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-            <div className="space-y-3 bg-[#100526] p-3.5 rounded-[2px] border border-white/10">
+            <div className="fluent-acrylic-subpanel space-y-3 p-3.5 rounded-[3px] border border-white/10">
               <div>
                 <label className="block text-[11px] font-mono font-bold text-amber-300 uppercase mb-1">
                   Từ Khóa Chướng Ngại Vật Chính (Key CNV):
@@ -310,7 +310,7 @@ export const AdminQuestionBankTab: React.FC<AdminQuestionBankTabProps> = React.m
                   value={vcnvInputKeyword}
                   onChange={(e) => setVcnvInputKeyword(e.target.value)}
                   placeholder="DEEPFAKE, AN TOÀN MẠNG..."
-                  className="w-full min-h-[38px] bg-[#160832] border border-amber-500/40 focus:border-amber-400 rounded-[2px] px-3 py-1.5 text-sm sm:text-xs text-amber-300 font-mono font-bold uppercase outline-none"
+                  className="fluent-input w-full min-h-[38px] rounded-[3px] px-3 py-1.5 text-sm sm:text-xs !text-amber-300 font-mono font-bold uppercase"
                 />
               </div>
 
@@ -321,7 +321,7 @@ export const AdminQuestionBankTab: React.FC<AdminQuestionBankTabProps> = React.m
                 <div className="space-y-1.5">
                   {[0, 1, 2, 3].map((idx) => (
                     <div key={idx} className="flex items-center gap-2">
-                      <span className="w-7 h-8 shrink-0 rounded-[2px] bg-[#160832] text-[#92A8D1] font-mono font-bold text-[11px] flex items-center justify-center border border-white/10 tabular-nums">
+                      <span className="w-7 h-8 shrink-0 rounded-[2px] bg-white/5 text-[#92A8D1] font-mono font-bold text-[11px] flex items-center justify-center border border-white/10 tabular-nums">
                         #{idx + 1}
                       </span>
                       <input
@@ -333,7 +333,7 @@ export const AdminQuestionBankTab: React.FC<AdminQuestionBankTabProps> = React.m
                           setVcnvClueTexts(newTexts);
                         }}
                         placeholder={`Hàng ngang ${idx + 1}...`}
-                        className="w-full min-h-[36px] bg-[#160832] border border-white/10 focus:border-[#F7CAC9] rounded-[2px] px-2.5 py-1 text-sm sm:text-xs text-white font-mono uppercase outline-none"
+                        className="fluent-input w-full min-h-[36px] rounded-[3px] px-2.5 py-1 text-sm sm:text-xs font-mono uppercase"
                       />
                     </div>
                   ))}
@@ -341,7 +341,7 @@ export const AdminQuestionBankTab: React.FC<AdminQuestionBankTabProps> = React.m
               </div>
             </div>
 
-            <div className="space-y-3 bg-[#100526] p-3.5 rounded-[2px] border border-white/10">
+            <div className="fluent-acrylic-subpanel space-y-3 p-3.5 rounded-[3px] border border-white/10">
               <div>
                 <label className="block text-[11px] font-mono font-bold text-amber-300 uppercase mb-1">
                   Đáp Án Ô Trung Tâm (Center Box Text):
@@ -351,7 +351,7 @@ export const AdminQuestionBankTab: React.FC<AdminQuestionBankTabProps> = React.m
                   value={vcnvCenterText}
                   onChange={(e) => setVcnvCenterText(e.target.value)}
                   placeholder="CẢNH BÁO LỪA ĐẢO, AN TOÀN SỐ..."
-                  className="w-full min-h-[38px] bg-[#160832] border border-white/10 focus:border-amber-400 rounded-[2px] px-3 py-1.5 text-sm sm:text-xs text-amber-200 font-mono font-bold uppercase outline-none"
+                  className="fluent-input w-full min-h-[38px] rounded-[3px] px-3 py-1.5 text-sm sm:text-xs !text-amber-200 font-mono font-bold uppercase"
                 />
               </div>
 
@@ -367,7 +367,7 @@ export const AdminQuestionBankTab: React.FC<AdminQuestionBankTabProps> = React.m
                     value={riskQuestionInput}
                     onChange={(e) => setRiskQuestionInput(e.target.value)}
                     placeholder="Nhập nội dung gợi ý/câu hỏi cho Ô Mạo Hiểm..."
-                    className="w-full bg-[#160832] border border-white/10 focus:border-rose-400 rounded-[2px] px-2.5 py-1.5 text-sm sm:text-xs text-white outline-none"
+                    className="fluent-textarea w-full rounded-[3px] px-2.5 py-1.5 text-sm sm:text-xs"
                   />
                 </div>
 
@@ -378,7 +378,7 @@ export const AdminQuestionBankTab: React.FC<AdminQuestionBankTabProps> = React.m
                     value={riskAnswerInput}
                     onChange={(e) => setRiskAnswerInput(e.target.value)}
                     placeholder="Nhập đáp án chuẩn cho Ô Mạo Hiểm..."
-                    className="w-full min-h-[38px] bg-[#160832] border border-white/10 focus:border-rose-400 rounded-[2px] px-3 py-1.5 text-sm sm:text-xs text-rose-300 font-mono font-bold uppercase outline-none"
+                    className="fluent-input w-full min-h-[38px] rounded-[3px] px-3 py-1.5 text-sm sm:text-xs !text-rose-300 font-mono font-bold uppercase"
                   />
                 </div>
               </div>
@@ -396,7 +396,7 @@ export const AdminQuestionBankTab: React.FC<AdminQuestionBankTabProps> = React.m
         </div>
 
         {filteredQbQuestions.length === 0 ? (
-          <div className="bg-[#160832] border border-white/10 rounded-[2px] p-12 text-center text-white/45">
+          <div className="fluent-acrylic-panel bg-[#160832] border border-white/10 rounded-[4px] p-12 text-center text-white/45">
             <p className="text-sm">Không tìm thấy câu hỏi phù hợp với bộ lọc hiện tại.</p>
             <button
               type="button"
@@ -404,7 +404,7 @@ export const AdminQuestionBankTab: React.FC<AdminQuestionBankTabProps> = React.m
                 setQbCategoryFilter('ALL');
                 setQbSearchTerm('');
               }}
-              className="mt-3 min-h-[40px] px-4 py-1.5 bg-[#100526] border border-white/15 hover:bg-white/10 text-white text-xs rounded-[2px] transition cursor-pointer"
+              className="fluent-acrylic-subpanel mt-3 min-h-[40px] px-4 py-1.5 border border-white/15 hover:bg-white/10 text-white text-xs rounded-[3px] transition cursor-pointer"
             >
               Xóa bộ lọc
             </button>
@@ -421,16 +421,16 @@ export const AdminQuestionBankTab: React.FC<AdminQuestionBankTabProps> = React.m
               return (
                 <div
                   key={q.id}
-                  className={`p-4 rounded-[2px] border transition-colors flex flex-col justify-between space-y-3 bg-[#160832] ${
+                  className={`fluent-acrylic-panel p-4 rounded-[4px] border transition-colors flex flex-col justify-between space-y-3 bg-[#160832] ${
                     isCurrent
-                      ? 'border-[#F7CAC9]/70 border-l-2 border-l-[#F7CAC9]'
+                      ? 'border-[#F7CAC9]/75 ring-1 ring-[#F7CAC9]/25'
                       : 'border-white/10 hover:border-white/25'
                   }`}
                 >
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <span className="font-mono font-bold text-[#F7CAC9] bg-[#100526] border border-[#F7CAC9]/30 px-2 py-0.5 rounded-[2px] text-xs">
+                        <span className="font-mono font-bold text-[#F7CAC9] bg-white/5 border border-[#F7CAC9]/30 px-2 py-0.5 rounded-[2px] text-xs">
                           {q.id}
                         </span>
                         <span className="text-[11px] font-medium text-white/65">
@@ -440,7 +440,7 @@ export const AdminQuestionBankTab: React.FC<AdminQuestionBankTabProps> = React.m
 
                       <div className="flex items-center gap-1.5 text-[10px] font-mono font-bold tabular-nums">
                         <span
-                          className={`px-2 py-0.5 rounded-[2px] flex items-center gap-1 border bg-[#100526] ${
+                          className={`px-2 py-0.5 rounded-[2px] flex items-center gap-1 border bg-white/5 ${
                             (gameState.question_likes?.[q.id] || 0) > 0
                               ? 'text-rose-300 border-rose-500/35'
                               : 'text-white/40 border-white/10'
@@ -457,7 +457,7 @@ export const AdminQuestionBankTab: React.FC<AdminQuestionBankTabProps> = React.m
                           <span>{gameState.question_likes?.[q.id] || 0}</span>
                         </span>
 
-                        <span className="px-2 py-0.5 rounded-[2px] bg-[#100526] border border-white/10 text-[#92A8D1]">
+                        <span className="px-2 py-0.5 rounded-[2px] bg-white/5 border border-white/10 text-[#92A8D1]">
                           {isVcnv
                             ? 'VCNV'
                             : isTf4
@@ -469,7 +469,7 @@ export const AdminQuestionBankTab: React.FC<AdminQuestionBankTabProps> = React.m
                             : 'TRẮC NGHIỆM 4'}
                         </span>
 
-                        <span className="bg-[#100526] border border-white/10 text-white/75 px-2 py-0.5 rounded-[2px] flex items-center gap-1">
+                        <span className="bg-white/5 border border-white/10 text-white/75 px-2 py-0.5 rounded-[2px] flex items-center gap-1">
                           <Clock className="w-3 h-3 text-white/50" /> {q.time_limit}s
                         </span>
                       </div>
@@ -482,12 +482,12 @@ export const AdminQuestionBankTab: React.FC<AdminQuestionBankTabProps> = React.m
 
                   <div className="space-y-2">
                     {isVcnv ? (
-                      <div className="space-y-2 bg-[#100526] border border-white/10 rounded-[2px] p-3 text-xs">
+                      <div className="fluent-acrylic-subpanel space-y-2 border border-white/10 rounded-[3px] p-3 text-xs">
                         <div className="flex items-center justify-between">
                           <span className="text-[10px] font-mono uppercase text-amber-300 font-bold">
                             Từ khóa CNV chính:
                           </span>
-                          <span className="font-mono font-bold text-amber-300 bg-[#160832] border border-amber-500/30 px-2 py-0.5 rounded-[2px]">
+                          <span className="font-mono font-bold text-amber-300 bg-white/5 border border-amber-500/30 px-2 py-0.5 rounded-[2px]">
                             {q.correct_key || q.options?.riskAnswer || 'DEEPFAKE'}
                           </span>
                         </div>
@@ -500,7 +500,7 @@ export const AdminQuestionBankTab: React.FC<AdminQuestionBankTabProps> = React.m
                             {[1, 2, 3, 4].map((num) => (
                               <div
                                 key={num}
-                                className="bg-[#160832] border border-white/10 px-2 py-1 rounded-[2px] text-white/80 truncate"
+                                className="bg-white/[0.04] border border-white/10 px-2 py-1 rounded-[2px] text-white/80 truncate"
                               >
                                 <strong className="text-[#92A8D1] mr-1">#{num}:</strong>{' '}
                                 {(q.options as any)?.[`clue${num}`] || '---'}
@@ -525,7 +525,7 @@ export const AdminQuestionBankTab: React.FC<AdminQuestionBankTabProps> = React.m
                         )}
                       </div>
                     ) : isTf4 ? (
-                      <div className="space-y-1.5 bg-[#100526] border border-white/10 rounded-[2px] p-3">
+                      <div className="fluent-acrylic-subpanel divide-y divide-white/10 border border-white/10 rounded-[3px] px-3 py-1.5">
                         {['a', 'b', 'c', 'd'].map((key) => {
                           const statementText = (q.options as any)?.[key] || '';
                           const keyMatch = (q.correct_key || '').match(
@@ -533,7 +533,7 @@ export const AdminQuestionBankTab: React.FC<AdminQuestionBankTabProps> = React.m
                           );
                           const isTrue = keyMatch ? keyMatch[1].toUpperCase() === 'Đ' : false;
                           return (
-                            <div key={key} className="flex items-start justify-between gap-2 text-xs">
+                            <div key={key} className="py-1.5 flex items-start justify-between gap-2 text-xs">
                               <span className="text-white/80 flex-1">
                                 <strong className="font-mono text-purple-300 mr-1">{key})</strong>{' '}
                                 {statementText}
@@ -552,7 +552,7 @@ export const AdminQuestionBankTab: React.FC<AdminQuestionBankTabProps> = React.m
                         })}
                       </div>
                     ) : isShort ? (
-                      <div className="p-3 bg-[#100526] border border-white/10 rounded-[2px]">
+                      <div className="fluent-acrylic-subpanel p-3 border border-white/10 rounded-[3px]">
                         <span className="text-[10px] font-mono uppercase text-[#92A8D1] block mb-0.5">
                           Đáp án chuẩn:
                         </span>
@@ -567,10 +567,10 @@ export const AdminQuestionBankTab: React.FC<AdminQuestionBankTabProps> = React.m
                           return (
                             <div
                               key={optKey}
-                              className={`p-2 rounded-[2px] border flex items-center gap-2 ${
+                              className={`p-2 rounded-[3px] border flex items-center gap-2 ${
                                 isKey
                                   ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-200 font-semibold'
-                                  : 'bg-[#100526] border-white/10 text-white/70'
+                                  : 'fluent-acrylic-subpanel border-white/10 text-white/70'
                               }`}
                             >
                               <span
@@ -588,7 +588,7 @@ export const AdminQuestionBankTab: React.FC<AdminQuestionBankTabProps> = React.m
                     )}
 
                     {q.explanation && (
-                      <p className="text-[11px] text-white/55 bg-[#100526] border border-white/10 rounded-[2px] p-2.5 italic">
+                      <p className="fluent-acrylic-subpanel text-[11px] text-white/55 border border-white/10 rounded-[3px] p-2.5 italic">
                         <strong className="text-white/75 not-italic font-medium">Căn cứ:</strong>{' '}
                         {q.explanation}
                       </p>
@@ -605,10 +605,10 @@ export const AdminQuestionBankTab: React.FC<AdminQuestionBankTabProps> = React.m
                           isVcnv ? onApplyVcnvItemToLive(q) : onLoadQuestion(q.id)
                         }
                         disabled={isCurrent}
-                        className={`min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-[2px] text-xs font-bold uppercase tracking-wider transition flex items-center gap-1.5 cursor-pointer ${
+                        className={`min-h-[40px] sm:min-h-[34px] px-3 py-1.5 rounded-[3px] text-xs font-bold uppercase tracking-wider transition flex items-center gap-1.5 cursor-pointer ${
                           isCurrent
                             ? 'bg-[#F7CAC9] text-[#190839] font-black cursor-default'
-                            : 'bg-[#100526] border border-white/15 hover:bg-white/10 text-white'
+                            : 'fluent-acrylic-subpanel border border-white/15 hover:bg-white/10 text-white'
                         }`}
                       >
                         <Play className="w-3 h-3" />{' '}
@@ -618,7 +618,7 @@ export const AdminQuestionBankTab: React.FC<AdminQuestionBankTabProps> = React.m
                       <button
                         type="button"
                         onClick={() => onOpenEditQuestion(q)}
-                        className="min-h-[40px] sm:min-h-[34px] px-2.5 bg-[#100526] border border-white/10 hover:bg-white/10 text-white rounded-[2px] transition cursor-pointer flex items-center justify-center"
+                        className="fluent-acrylic-subpanel min-h-[40px] sm:min-h-[34px] px-2.5 border border-white/10 hover:bg-white/10 text-white rounded-[3px] transition cursor-pointer flex items-center justify-center"
                         title="Chỉnh sửa câu hỏi"
                       >
                         <Edit3 className="w-3.5 h-3.5" />
@@ -627,7 +627,7 @@ export const AdminQuestionBankTab: React.FC<AdminQuestionBankTabProps> = React.m
                       <button
                         type="button"
                         onClick={() => onDuplicateQuestion(q)}
-                        className="min-h-[40px] sm:min-h-[34px] px-2.5 bg-[#100526] border border-white/10 hover:bg-white/10 text-white rounded-[2px] transition cursor-pointer flex items-center justify-center"
+                        className="fluent-acrylic-subpanel min-h-[40px] sm:min-h-[34px] px-2.5 border border-white/10 hover:bg-white/10 text-white rounded-[3px] transition cursor-pointer flex items-center justify-center"
                         title="Nhân bản câu hỏi"
                       >
                         <Copy className="w-3.5 h-3.5" />
@@ -636,7 +636,7 @@ export const AdminQuestionBankTab: React.FC<AdminQuestionBankTabProps> = React.m
                       <button
                         type="button"
                         onClick={() => onDeleteQuestion(q.id)}
-                        className="min-h-[40px] sm:min-h-[34px] px-2.5 bg-[#100526] hover:bg-rose-500/15 text-rose-400 rounded-[2px] transition border border-rose-500/25 cursor-pointer flex items-center justify-center"
+                        className="fluent-acrylic-subpanel min-h-[40px] sm:min-h-[34px] px-2.5 hover:bg-rose-500/15 text-rose-400 rounded-[3px] transition border border-rose-500/25 cursor-pointer flex items-center justify-center"
                         title="Xóa câu hỏi"
                       >
                         <Trash2 className="w-3.5 h-3.5" />

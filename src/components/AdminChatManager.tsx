@@ -229,10 +229,10 @@ export const AdminChatManager: React.FC<AdminChatManagerProps> = ({ gameState })
   return (
     <div className="space-y-4 sm:space-y-5 animate-fadeIn">
       {/* Top Header Card */}
-      <section className="bg-[#160832] border border-white/10 rounded-[2px] p-4 sm:p-5 space-y-4">
+      <section className="fluent-acrylic-panel rounded-[4px] p-4 sm:p-5 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-4 border-b border-white/10">
           <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-[2px] bg-[#100526] border border-white/10 flex items-center justify-center text-[#F7CAC9] shrink-0">
+            <div className="w-10 h-10 rounded-[3px] fluent-acrylic-subpanel flex items-center justify-center text-[#F7CAC9] shrink-0">
               <Megaphone className="w-5 h-5" />
             </div>
             <div>
@@ -245,7 +245,7 @@ export const AdminChatManager: React.FC<AdminChatManagerProps> = ({ gameState })
                     ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'
                     : 'bg-rose-500/15 text-rose-300 border-rose-500/35'
                 }`}>
-                  <span className={`w-1.5 h-1.5 rounded-[1px] ${settings.is_open ? 'bg-emerald-400' : 'bg-rose-400'}`} />
+                  <span className={`w-1.5 h-1.5 rounded-[2px] ${settings.is_open ? 'bg-emerald-400' : 'bg-rose-400'}`} />
                   {settings.is_open ? 'ĐANG MỞ CHAT' : 'ĐÃ TẠM KHÓA'}
                 </span>
               </div>
@@ -260,7 +260,7 @@ export const AdminChatManager: React.FC<AdminChatManagerProps> = ({ gameState })
             <button
               type="button"
               onClick={handleToggleOpen}
-              className={`min-h-[44px] sm:min-h-[38px] px-3.5 py-2 rounded-[2px] text-xs font-bold font-mono transition flex items-center gap-1.5 border cursor-pointer ${
+              className={`min-h-[44px] sm:min-h-[38px] px-3.5 py-2 rounded-[3px] text-xs font-bold font-mono transition flex items-center gap-1.5 border cursor-pointer ${
                 settings.is_open
                   ? 'bg-rose-600/85 hover:bg-rose-500 text-white border-rose-500/50'
                   : 'bg-emerald-600/85 hover:bg-emerald-500 text-white border-emerald-500/50'
@@ -273,7 +273,7 @@ export const AdminChatManager: React.FC<AdminChatManagerProps> = ({ gameState })
             <button
               type="button"
               onClick={() => setIsAddCustomOpen(!isAddCustomOpen)}
-              className="min-h-[44px] sm:min-h-[38px] px-3.5 py-2 bg-[#F7CAC9] hover:bg-[#FCEEEC] text-[#190839] rounded-[2px] text-xs font-black uppercase tracking-wider transition flex items-center gap-1.5 cursor-pointer"
+              className="min-h-[44px] sm:min-h-[38px] px-3.5 py-2 bg-[#F7CAC9] hover:bg-[#FCEEEC] text-[#190839] rounded-[3px] text-xs font-black uppercase tracking-wider transition flex items-center gap-1.5 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Phát Tiếng Hô MC</span>
@@ -282,7 +282,7 @@ export const AdminChatManager: React.FC<AdminChatManagerProps> = ({ gameState })
             <button
               type="button"
               onClick={() => setIsClearAllDialogOpen(true)}
-              className="min-h-[44px] sm:min-h-[38px] px-3.5 py-2 bg-[#100526] hover:bg-white/10 border border-rose-500/35 text-rose-300 rounded-[2px] text-xs font-bold font-mono transition flex items-center gap-1.5 cursor-pointer"
+              className="min-h-[44px] sm:min-h-[38px] px-3.5 py-2 fluent-acrylic-subpanel hover:bg-white/10 border-rose-500/35 text-rose-300 rounded-[3px] text-xs font-bold font-mono transition flex items-center gap-1.5 cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>Xóa Hết Chat</span>
@@ -293,7 +293,7 @@ export const AdminChatManager: React.FC<AdminChatManagerProps> = ({ gameState })
                 vibrateTap();
                 exportShoutsToCSV(shouts);
               }}
-              className="min-h-[44px] sm:min-h-[38px] px-3.5 py-2 bg-[#100526] hover:bg-white/10 border border-sky-500/35 text-sky-300 rounded-[2px] text-xs font-bold font-mono transition flex items-center gap-1.5 cursor-pointer"
+              className="min-h-[44px] sm:min-h-[38px] px-3.5 py-2 fluent-acrylic-subpanel hover:bg-white/10 border-sky-500/35 text-sky-300 rounded-[3px] text-xs font-bold font-mono transition flex items-center gap-1.5 cursor-pointer"
             >
               <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
               <span>Xuất CSV</span>
@@ -302,7 +302,7 @@ export const AdminChatManager: React.FC<AdminChatManagerProps> = ({ gameState })
         </div>
 
         {/* Hairline Metric Matrix Row */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 border border-white/10 rounded-[2px] bg-[#100526] divide-x divide-y sm:divide-y-0 divide-white/10 overflow-hidden">
+        <div className="grid grid-cols-2 sm:grid-cols-4 rounded-[3px] fluent-acrylic-subpanel divide-x divide-y sm:divide-y-0 divide-white/10 overflow-hidden">
           <div className="p-3">
             <span className="text-[10px] text-white/45 font-mono uppercase block">Tổng Tiếng Hô</span>
             <span className="text-xl font-bold font-mono text-white tabular-nums">{stats.total}</span>
@@ -324,7 +324,7 @@ export const AdminChatManager: React.FC<AdminChatManagerProps> = ({ gameState })
 
       {/* Broadcast Quick Banner / Form if open */}
       {isAddCustomOpen && (
-        <section className="bg-[#160832] p-4 sm:p-5 border border-[#F7CAC9]/35 rounded-[2px] animate-fadeIn space-y-4">
+        <section className="fluent-acrylic-panel p-4 sm:p-5 border-[#F7CAC9]/35 rounded-[4px] animate-fadeIn space-y-4">
           <div className="flex items-center justify-between pb-2 border-b border-white/10">
             <div className="flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-amber-300" />
@@ -333,8 +333,9 @@ export const AdminChatManager: React.FC<AdminChatManagerProps> = ({ gameState })
               </h3>
             </div>
             <button
+              type="button"
               onClick={() => setIsAddCustomOpen(false)}
-              className="text-xs text-white/40 hover:text-white"
+              className="text-xs text-white/40 hover:text-white cursor-pointer"
             >
               Đóng
             </button>
@@ -349,7 +350,7 @@ export const AdminChatManager: React.FC<AdminChatManagerProps> = ({ gameState })
                   value={customSender}
                   onChange={(e) => setCustomSender(e.target.value)}
                   placeholder="MC / Ban Tổ Chức"
-                  className="w-full px-3 py-1.5 text-xs bg-black/40 border border-white/15 rounded-[2px] text-white focus:outline-none focus:border-purple-400"
+                  className="fluent-input w-full px-3 py-1.5 text-xs rounded-[3px] text-white"
                 />
               </div>
               <div>
@@ -359,7 +360,7 @@ export const AdminChatManager: React.FC<AdminChatManagerProps> = ({ gameState })
                   value={customRole}
                   onChange={(e) => setCustomRole(e.target.value)}
                   placeholder="HOST / BTC"
-                  className="w-full px-3 py-1.5 text-xs bg-black/40 border border-white/15 rounded-[2px] text-white focus:outline-none focus:border-purple-400"
+                  className="fluent-input w-full px-3 py-1.5 text-xs rounded-[3px] text-white"
                 />
               </div>
               <div>
@@ -367,10 +368,10 @@ export const AdminChatManager: React.FC<AdminChatManagerProps> = ({ gameState })
                 <select
                   value={customColor}
                   onChange={(e) => setCustomColor(e.target.value as ShoutBadgeColor)}
-                  className="w-full px-3 py-1.5 text-xs bg-black/40 border border-white/15 rounded-[2px] text-white focus:outline-none focus:border-purple-400"
+                  className="fluent-select w-full px-3 py-1.5 text-xs rounded-[3px] text-white"
                 >
                   {Object.entries(SHOUT_BADGE_COLORS).map(([key, col]) => (
-                    <option key={key} value={key} className="bg-slate-900 text-white">
+                    <option key={key} value={key} className="bg-[#0D0420] text-white">
                       {col.name}
                     </option>
                   ))}
@@ -389,9 +390,9 @@ export const AdminChatManager: React.FC<AdminChatManagerProps> = ({ gameState })
                   onChange={(e) => setCustomText(e.target.value)}
                   maxLength={settings.max_chars}
                   placeholder="Nhập lời cổ vũ, nhắc nhở hoặc không khí khán phòng..."
-                  className="w-full pl-3 pr-16 py-2 text-xs sm:text-sm bg-black/40 border border-white/15 rounded-[2px] text-white focus:outline-none focus:border-purple-400"
+                  className="fluent-input w-full pl-3 pr-16 py-2 text-xs sm:text-sm rounded-[3px] text-white"
                 />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-mono text-white/40">
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-mono text-white/40 tabular-nums">
                   {customText.length}/{settings.max_chars}
                 </span>
               </div>
@@ -405,10 +406,10 @@ export const AdminChatManager: React.FC<AdminChatManagerProps> = ({ gameState })
                   key={emoji}
                   type="button"
                   onClick={() => setCustomEmoji(emoji)}
-                  className={`w-7 h-7 rounded-[2px] flex items-center justify-center text-sm transition ${
+                  className={`w-7 h-7 rounded-[2px] flex items-center justify-center text-sm transition cursor-pointer ${
                     customEmoji === emoji
-                      ? 'bg-purple-600 border border-purple-400 scale-110'
-                      : 'bg-black/30 border border-white/10 hover:bg-white/10'
+                      ? 'bg-[#F7CAC9]/25 border border-[#F7CAC9]'
+                      : 'fluent-acrylic-subpanel hover:bg-white/10'
                   }`}
                 >
                   {emoji}
@@ -420,7 +421,7 @@ export const AdminChatManager: React.FC<AdminChatManagerProps> = ({ gameState })
                   type="checkbox"
                   checked={customIsPinned}
                   onChange={(e) => setCustomIsPinned(e.target.checked)}
-                  className="rounded-[2px] border-white/20 text-purple-600 focus:ring-0"
+                  className="rounded-[2px] border-white/20 accent-[#F7CAC9] focus:ring-0"
                 />
                 <span className="text-xs font-mono text-amber-300 font-bold flex items-center gap-1">
                   <Pin className="w-3 h-3" /> Ghim đầu hàng
@@ -432,7 +433,7 @@ export const AdminChatManager: React.FC<AdminChatManagerProps> = ({ gameState })
               <button
                 type="submit"
                 disabled={!customText.trim()}
-                className="min-h-[44px] sm:min-h-[38px] px-5 py-2 bg-[#F7CAC9] hover:bg-[#FCEEEC] disabled:opacity-40 text-[#190839] rounded-[2px] text-xs font-black uppercase tracking-wider flex items-center gap-1.5 cursor-pointer"
+                className="min-h-[44px] sm:min-h-[38px] px-5 py-2 bg-[#F7CAC9] hover:bg-[#FCEEEC] disabled:opacity-40 text-[#190839] rounded-[3px] text-xs font-black uppercase tracking-wider flex items-center gap-1.5 cursor-pointer"
               >
                 <Send className="w-3.5 h-3.5" /> Phát Lên Màn Chiếu
               </button>
@@ -442,7 +443,7 @@ export const AdminChatManager: React.FC<AdminChatManagerProps> = ({ gameState })
       )}
 
       {/* Preset Quick Shouts */}
-      <section className="bg-[#160832] border border-white/10 rounded-[2px] p-4">
+      <section className="fluent-acrylic-panel rounded-[4px] p-4">
         <span className="text-[11px] font-mono text-white/55 uppercase tracking-wider block mb-2">
           Phát nhanh các tiếng hô mẫu phổ biến:
         </span>
@@ -452,7 +453,7 @@ export const AdminChatManager: React.FC<AdminChatManagerProps> = ({ gameState })
               key={idx}
               type="button"
               onClick={() => handleSendPreset(preset)}
-              className="min-h-[38px] px-3 py-1.5 rounded-[2px] bg-[#100526] hover:bg-white/10 border border-white/10 hover:border-[#F7CAC9]/40 text-xs text-white/90 transition flex items-center gap-1.5 cursor-pointer"
+              className="min-h-[38px] px-3 py-1.5 rounded-[3px] fluent-acrylic-subpanel hover:bg-white/10 hover:border-[#F7CAC9]/40 text-xs text-white/90 transition flex items-center gap-1.5 cursor-pointer"
             >
               <span>{preset.emoji}</span>
               <span>{preset.text}</span>
@@ -464,7 +465,7 @@ export const AdminChatManager: React.FC<AdminChatManagerProps> = ({ gameState })
       {/* Advanced Admin Actions */}
       <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Toggle & Effects */}
-        <div className="bg-[#160832] border border-white/10 rounded-[2px] p-4 flex flex-col gap-3 justify-center">
+        <div className="fluent-acrylic-panel rounded-[4px] p-4 flex flex-col gap-3 justify-center">
           <div className="flex items-center justify-between">
             <span className="text-sm text-white/85">Duyệt tiếng hô thủ công (Pre-moderation)</span>
             <label className="relative inline-flex items-center w-9 h-5 cursor-pointer shrink-0">
@@ -477,12 +478,13 @@ export const AdminChatManager: React.FC<AdminChatManagerProps> = ({ gameState })
                   await shoutService.updateSettings({ require_approval: e.target.checked });
                 }}
               />
-              <div className="pointer-events-none w-9 h-5 bg-[#100526] border border-white/20 peer-focus-visible:ring-2 peer-focus-visible:ring-[#F7CAC9] rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white/60 peer-checked:after:bg-[#F7CAC9] after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:border-[#F7CAC9]/50"></div>
+              <div className="pointer-events-none w-9 h-5 bg-[#0D0420] border border-white/20 peer-focus-visible:ring-2 peer-focus-visible:ring-[#F7CAC9] rounded-[3px] peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white/60 peer-checked:after:bg-[#F7CAC9] after:rounded-[2px] after:h-4 after:w-4 after:transition-all peer-checked:border-[#F7CAC9]/50"></div>
             </label>
           </div>
           <button
+            type="button"
             onClick={handleTriggerEffect}
-            className="w-full min-h-[42px] px-4 py-2 bg-[#100526] hover:bg-white/10 border border-[#F7CAC9]/30 rounded-[2px] text-xs font-semibold text-[#F7CAC9] transition flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full min-h-[42px] px-4 py-2 fluent-acrylic-subpanel hover:bg-white/10 border-[#F7CAC9]/30 rounded-[3px] text-xs font-semibold text-[#F7CAC9] transition flex items-center justify-center gap-2 cursor-pointer"
           >
             <Sparkles className="w-4 h-4 text-[#F7CAC9]" />
             Bắn Pháo Giấy (Confetti) Lên Màn Chiếu
@@ -490,21 +492,22 @@ export const AdminChatManager: React.FC<AdminChatManagerProps> = ({ gameState })
         </div>
 
         {/* AI Summarization */}
-        <div className="bg-[#160832] border border-white/10 rounded-[2px] p-4 flex flex-col gap-3">
+        <div className="fluent-acrylic-panel rounded-[4px] p-4 flex flex-col gap-3">
           <div className="flex items-center justify-between">
             <span className="text-sm font-bold text-white flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-amber-300" /> AI Nhận Xét Không Khí
             </span>
             <button
+              type="button"
               onClick={handleSummarize}
               disabled={isSummarizing || shouts.length === 0}
-              className="min-h-[36px] px-3 py-1 bg-[#100526] hover:bg-white/10 border border-white/15 rounded-[2px] text-xs text-white transition disabled:opacity-50 cursor-pointer"
+              className="min-h-[36px] px-3 py-1 fluent-acrylic-subpanel hover:bg-white/10 rounded-[3px] text-xs text-white transition disabled:opacity-50 cursor-pointer"
             >
               {isSummarizing ? 'Đang phân tích...' : 'Tạo tóm tắt'}
             </button>
           </div>
           {summary ? (
-            <div className="text-xs text-amber-200/90 leading-relaxed bg-[#100526] p-2.5 rounded-[2px] border border-amber-500/25">
+            <div className="pt-2.5 border-t border-amber-500/20 text-xs text-amber-200/90 leading-relaxed">
               {summary}
             </div>
           ) : (
@@ -516,17 +519,17 @@ export const AdminChatManager: React.FC<AdminChatManagerProps> = ({ gameState })
       </section>
 
       {/* Filter & Search Bar */}
-      <section className="bg-[#160832] border border-white/10 rounded-[2px] p-3 sm:p-4 space-y-3">
+      <section className="fluent-acrylic-panel rounded-[4px] p-3 sm:p-4 space-y-3">
         <div className="flex flex-col md:flex-row items-center justify-between gap-3">
           {/* Search */}
           <div className="relative w-full md:w-80">
-            <Search className="w-4 h-4 text-white/40 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-white/40 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Tìm theo nội dung, tên người gửi, MSSV..."
-              className="w-full min-h-[40px] pl-9 pr-3 py-1.5 text-xs bg-[#100526] border border-white/15 rounded-[2px] text-white focus:outline-none focus:border-[#F7CAC9]"
+              className="fluent-input w-full min-h-[40px] pl-9 pr-3 py-1.5 text-xs rounded-[3px] text-white"
             />
           </div>
 
@@ -537,7 +540,7 @@ export const AdminChatManager: React.FC<AdminChatManagerProps> = ({ gameState })
               <select
                 value={filterColor}
                 onChange={(e) => setFilterColor(e.target.value)}
-                className="min-h-[38px] px-2.5 py-1 text-xs bg-[#100526] border border-white/15 rounded-[2px] text-white focus:outline-none"
+                className="fluent-select min-h-[38px] px-2.5 py-1 text-xs rounded-[3px] text-white"
               >
                 <option value="ALL">Tất cả màu</option>
                 {Object.entries(SHOUT_BADGE_COLORS).map(([key, col]) => (
@@ -553,7 +556,7 @@ export const AdminChatManager: React.FC<AdminChatManagerProps> = ({ gameState })
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as any)}
-                className="min-h-[38px] px-2.5 py-1 text-xs bg-[#100526] border border-white/15 rounded-[2px] text-white focus:outline-none"
+                className="fluent-select min-h-[38px] px-2.5 py-1 text-xs rounded-[3px] text-white"
               >
                 <option value="NEWEST">Mới nhất</option>
                 <option value="MOST_LIKES">Nhiều tim nhất</option>
@@ -563,10 +566,11 @@ export const AdminChatManager: React.FC<AdminChatManagerProps> = ({ gameState })
         </div>
 
         {/* Segmented Moderation Tabs */}
-        <div className="inline-flex p-1 rounded-[2px] bg-[#100526] border border-white/10 gap-1">
+        <div className="inline-flex p-1 rounded-[3px] fluent-acrylic-subpanel gap-1">
           {(['ACTIVE', 'PENDING', 'FLAGGED'] as const).map(tab => (
             <button
               key={tab}
+              type="button"
               onClick={() => setActiveTab(tab)}
               className={`min-h-[36px] px-3 py-1.5 text-xs font-mono font-bold rounded-[2px] border transition cursor-pointer ${
                 activeTab === tab
@@ -585,7 +589,7 @@ export const AdminChatManager: React.FC<AdminChatManagerProps> = ({ gameState })
       {/* Main Shouts List */}
       <section className="space-y-2">
         {filteredShouts.length === 0 ? (
-          <div className="bg-[#160832] border border-white/10 rounded-[2px] p-8 text-center text-white/45 font-mono text-xs">
+          <div className="fluent-acrylic-panel rounded-[4px] p-8 text-center text-white/45 font-mono text-xs">
             Không có tiếng hô nào phù hợp với bộ lọc hiện tại.
           </div>
         ) : (
@@ -596,10 +600,10 @@ export const AdminChatManager: React.FC<AdminChatManagerProps> = ({ gameState })
               return (
                 <div
                   key={shout.id}
-                  className={`p-3.5 rounded-[2px] border transition-colors ${
+                  className={`p-3.5 rounded-[4px] fluent-acrylic-panel transition-colors ${
                     shout.is_pinned
-                      ? 'bg-[#160832] border-amber-500/50 border-l-2 border-l-amber-400'
-                      : 'bg-[#160832] border-white/10 hover:border-white/20'
+                      ? 'border-amber-500/60 ring-1 ring-amber-400/20'
+                      : 'border-white/10 hover:border-white/20'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
@@ -611,7 +615,7 @@ export const AdminChatManager: React.FC<AdminChatManagerProps> = ({ gameState })
                             {shout.sender_name}
                           </span>
                           {shout.sender_mssv && (
-                            <span className="text-[10px] font-mono text-white/40 px-1 py-0.2 rounded-[2px] bg-white/5">
+                            <span className="text-[10px] font-mono text-white/40 px-1 py-0.2 rounded-[2px] bg-white/5 tabular-nums">
                               {shout.sender_mssv}
                             </span>
                           )}
@@ -621,7 +625,7 @@ export const AdminChatManager: React.FC<AdminChatManagerProps> = ({ gameState })
                             </span>
                           )}
                         </div>
-                        <span className="text-[10px] text-white/30 font-mono">
+                        <span className="text-[10px] text-white/30 font-mono tabular-nums">
                           {new Date(shout.timestamp).toLocaleTimeString('vi-VN')}
                         </span>
                       </div>
@@ -633,7 +637,7 @@ export const AdminChatManager: React.FC<AdminChatManagerProps> = ({ gameState })
                         <button
                           type="button"
                           onClick={() => handleApprove(shout.id)}
-                          className="p-1.5 rounded-[2px] hover:bg-emerald-500/20 text-white/40 hover:text-emerald-300 transition cursor-pointer"
+                          className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-[3px] hover:bg-emerald-500/20 text-white/40 hover:text-emerald-300 transition cursor-pointer"
                           title="Duyệt (Cho phép hiện lên màn chiếu)"
                         >
                           <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
@@ -644,7 +648,7 @@ export const AdminChatManager: React.FC<AdminChatManagerProps> = ({ gameState })
                         <button
                           type="button"
                           onClick={() => handleReject(shout.id)}
-                          className="p-1.5 rounded-[2px] hover:bg-rose-500/20 text-white/40 hover:text-rose-300 transition cursor-pointer"
+                          className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-[3px] hover:bg-rose-500/20 text-white/40 hover:text-rose-300 transition cursor-pointer"
                           title="Từ chối"
                         >
                           <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
@@ -654,7 +658,7 @@ export const AdminChatManager: React.FC<AdminChatManagerProps> = ({ gameState })
                       <button
                         type="button"
                         onClick={() => handleTogglePin(shout.id, Boolean(shout.is_pinned))}
-                        className={`p-1.5 rounded-[2px] transition cursor-pointer ${
+                        className={`min-w-[36px] min-h-[36px] flex items-center justify-center rounded-[3px] transition cursor-pointer ${
                           shout.is_pinned
                             ? 'bg-amber-500/30 text-amber-300 border border-amber-400/50'
                             : 'hover:bg-white/10 text-white/50 hover:text-white'
@@ -667,7 +671,7 @@ export const AdminChatManager: React.FC<AdminChatManagerProps> = ({ gameState })
                       <button
                         type="button"
                         onClick={() => handleHideShout(shout.id)}
-                        className="p-1.5 rounded-[2px] hover:bg-rose-500/20 text-white/40 hover:text-rose-300 transition cursor-pointer"
+                        className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-[3px] hover:bg-rose-500/20 text-white/40 hover:text-rose-300 transition cursor-pointer"
                         title="Xóa/Ẩn tiếng hô này khỏi màn chiếu"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -676,16 +680,16 @@ export const AdminChatManager: React.FC<AdminChatManagerProps> = ({ gameState })
                   </div>
 
                   {/* Shout Content */}
-                  <div className="mt-2 text-xs sm:text-sm text-white/90 font-medium leading-relaxed pl-6 border-l-2 border-purple-400/40">
+                  <div className="mt-2.5 pl-6 text-xs sm:text-sm text-white/90 font-medium leading-relaxed">
                     {shout.text}
                   </div>
 
                   {/* Footer with Likes */}
-                  <div className="mt-2.5 pt-2 border-t border-white/5 flex items-center justify-between text-[10px] font-mono text-white/40">
+                  <div className="mt-2.5 pt-2 border-t border-white/10 flex items-center justify-between text-[10px] font-mono text-white/40">
                     <span className={`px-1.5 py-0.5 rounded-[2px] text-[9px] font-bold ${badgeInfo.bg} ${badgeInfo.text} border ${badgeInfo.border}`}>
                       {badgeInfo.name}
                     </span>
-                    <span className="flex items-center gap-1 text-rose-300/80 font-bold">
+                    <span className="flex items-center gap-1 text-rose-300/80 font-bold tabular-nums">
                       <Heart className="w-3 h-3 fill-rose-500 text-rose-400" />
                       {shout.likes || 0} lượt thích
                     </span>

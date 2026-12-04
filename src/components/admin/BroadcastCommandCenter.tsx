@@ -57,7 +57,7 @@ const FirestoreSyncStatusIndicator: React.FC<{ syncStatus: FirestoreAdminSyncSta
       aria-live="polite"
       data-sync-phase={phase}
       data-sync-action={actionKey || ''}
-      className={`flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-[2px] border font-mono text-[11px] transition-colors ${containerStyle}`}
+      className={`fluent-acrylic-subpanel flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-[3px] border font-mono text-[11px] transition-colors ${containerStyle}`}
     >
       <div className="flex items-center gap-2 min-w-0">
         {isError ? (
@@ -129,19 +129,6 @@ const FirestoreSyncStatusIndicator: React.FC<{ syncStatus: FirestoreAdminSyncSta
               : 'border-amber-500/30 text-amber-300'
           }`}
         >
-          <span
-            className={`w-1.5 h-1.5 rounded-full ${
-              isError
-                ? 'bg-rose-400'
-                : isSyncing
-                ? 'bg-sky-300 animate-ping'
-                : isQueued
-                ? 'bg-amber-300 animate-pulse'
-                : isSynced || isFirestoreConnected
-                ? 'bg-emerald-400'
-                : 'bg-amber-400'
-            }`}
-          />
           <span>
             {isError
               ? 'ERROR'
@@ -194,14 +181,14 @@ export const BroadcastCommandCenter: React.FC = React.memo(() => {
   const clearSyncing = isActionSyncing('CLEAR_RESPONSES');
 
   return (
-    <div id="broadcast-command-center" className="border border-sky-500/25 rounded-[2px] p-4 bg-[#120726]/95 space-y-3.5">
+    <div id="broadcast-command-center" className="fluent-acrylic-panel border border-sky-500/25 rounded-[4px] p-4 space-y-3.5">
       {/* Header Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-2.5 border-b border-white/10 gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
           <Radio className="w-4 h-4 text-sky-400 shrink-0" />
           <div className="flex items-center gap-2 flex-wrap font-mono text-xs min-w-0">
             <h2 className="font-bold uppercase tracking-wider text-sky-300 whitespace-nowrap">
-              Broadcast Command Center
+              02. Broadcast Command Center
             </h2>
             <span className="text-white/25" aria-hidden="true">·</span>
             <span className="text-white/65 whitespace-nowrap tabular-nums">
@@ -256,12 +243,12 @@ export const BroadcastCommandCenter: React.FC = React.memo(() => {
             vibrateTap();
             onStartQuestion();
           }}
-          className={`p-3 rounded-[2px] border text-left transition flex flex-col justify-between gap-1.5 cursor-pointer ${
+          className={`p-3 rounded-[3px] border text-left transition flex flex-col justify-between gap-1.5 cursor-pointer ${
             startSyncing
               ? 'bg-emerald-600/35 border-emerald-400 text-white ring-1 ring-emerald-400/50'
               : status === 'STANDBY'
               ? 'bg-emerald-600/30 border-emerald-500 text-white shadow-lg shadow-emerald-950/50'
-              : 'fluent-box-nested border-white/10 text-white/70 hover:border-white/30'
+              : 'fluent-acrylic-subpanel border-white/10 text-white/70 hover:border-white/30'
           }`}
         >
           <div className="flex items-center justify-between">
@@ -295,12 +282,12 @@ export const BroadcastCommandCenter: React.FC = React.memo(() => {
             vibrateWarning();
             onLockVoting();
           }}
-          className={`p-3 rounded-[2px] border text-left transition flex flex-col justify-between gap-1.5 cursor-pointer ${
+          className={`p-3 rounded-[3px] border text-left transition flex flex-col justify-between gap-1.5 cursor-pointer ${
             lockSyncing
               ? 'bg-amber-600/35 border-amber-400 text-white ring-1 ring-amber-400/50'
               : status === 'ACTIVE'
               ? 'bg-amber-600/30 border-amber-500 text-white shadow-lg shadow-amber-950/50'
-              : 'fluent-box-nested border-white/10 text-white/70 hover:border-white/30'
+              : 'fluent-acrylic-subpanel border-white/10 text-white/70 hover:border-white/30'
           }`}
         >
           <div className="flex items-center justify-between">
@@ -334,12 +321,12 @@ export const BroadcastCommandCenter: React.FC = React.memo(() => {
             vibrateSuccess();
             onRevealResults();
           }}
-          className={`p-3 rounded-[2px] border text-left transition flex flex-col justify-between gap-1.5 cursor-pointer ${
+          className={`p-3 rounded-[3px] border text-left transition flex flex-col justify-between gap-1.5 cursor-pointer ${
             revealSyncing
               ? 'bg-blue-600/35 border-blue-400 text-white ring-1 ring-blue-400/50'
               : status === 'LOCKED'
               ? 'bg-blue-600/30 border-blue-500 text-white shadow-lg shadow-blue-950/50'
-              : 'fluent-box-nested border-white/10 text-white/70 hover:border-white/30'
+              : 'fluent-acrylic-subpanel border-white/10 text-white/70 hover:border-white/30'
           }`}
         >
           <div className="flex items-center justify-between">
@@ -373,12 +360,12 @@ export const BroadcastCommandCenter: React.FC = React.memo(() => {
             vibrateTap();
             onReturnToStandby();
           }}
-          className={`p-3 rounded-[2px] border text-left transition flex flex-col justify-between gap-1.5 cursor-pointer ${
+          className={`p-3 rounded-[3px] border text-left transition flex flex-col justify-between gap-1.5 cursor-pointer ${
             standbySyncing
               ? 'bg-purple-600/35 border-purple-400 text-white ring-1 ring-purple-400/50'
               : status === 'REVEAL'
               ? 'bg-purple-600/30 border-purple-500 text-white shadow-lg shadow-purple-950/50'
-              : 'fluent-box-nested border-white/10 text-white/70 hover:border-white/30'
+              : 'fluent-acrylic-subpanel border-white/10 text-white/70 hover:border-white/30'
           }`}
         >
           <div className="flex items-center justify-between">
@@ -405,7 +392,7 @@ export const BroadcastCommandCenter: React.FC = React.memo(() => {
 
       {/* Quick Hotkeys HUD Drawer */}
       {showHotkeysHud && (
-        <div id="broadcast-hotkeys-hud" className="p-3 rounded-[2px] border border-sky-400/30 bg-slate-950/85 space-y-2.5 text-xs font-mono animate-fadeIn">
+        <div id="broadcast-hotkeys-hud" className="fluent-acrylic-subpanel p-3 rounded-[3px] border border-sky-400/30 space-y-2.5 text-xs font-mono animate-fadeIn">
           <div className="flex items-center justify-between text-[11px] text-sky-300 font-bold border-b border-white/10 pb-1.5">
             <span className="flex items-center gap-1.5">
               <Keyboard className="w-3.5 h-3.5 text-sky-400" />

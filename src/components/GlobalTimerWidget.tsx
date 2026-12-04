@@ -336,21 +336,21 @@ export const GlobalTimerWidget: React.FC<GlobalTimerWidgetProps> = React.memo(({
   };
 
   return (
-    <div className="fluent-box border border-amber-500/30 rounded-[4px] p-3 sm:p-4 shadow-xl space-y-3 relative overflow-hidden bg-gradient-to-br from-[#180d30]/95 via-[#110724]/95 to-[#0b0319]/95">
+    <div className="fluent-acrylic-panel border border-amber-500/30 rounded-[4px] p-3 sm:p-4 shadow-xl space-y-3 relative overflow-hidden">
       {/* Top Cockpit Header: Live Timer Digital Readout + Status Badges + Controls */}
       <div className="flex flex-wrap items-center justify-between gap-2.5 pb-2.5 border-b border-white/10">
         {/* Left: Prominent Live Digital Clock */}
         <div className="flex items-center gap-3">
-          <div className={`px-3 py-1.5 rounded-[4px] font-mono font-black flex items-baseline gap-1 border shadow-inner ${
+          <div className={`px-3 py-1.5 rounded-[3px] font-mono font-black flex items-baseline gap-1 border shadow-inner ${
             gameState.status === 'ACTIVE'
               ? currentSec <= 5
-                ? 'bg-rose-950/80 text-rose-300 border-rose-500 shadow-rose-950/50 animate-pulse'
+                ? 'bg-rose-950/80 text-rose-300 border-rose-500 shadow-rose-950/50'
                 : 'bg-emerald-950/80 text-emerald-300 border-emerald-500/50 shadow-emerald-950/40'
               : gameState.status === 'LOCKED'
                 ? 'bg-amber-950/80 text-amber-300 border-amber-500/50'
                 : gameState.status === 'REVEAL'
                   ? 'bg-purple-950/80 text-purple-300 border-purple-500/50'
-                  : 'bg-white/5 text-white/80 border-white/15'
+                  : 'fluent-acrylic-subpanel text-white/85 border-white/15'
           }`}>
             <span className="text-2xl sm:text-3xl tracking-tight tabular-nums">
               {String(currentSec).padStart(2, '0')}
@@ -365,8 +365,8 @@ export const GlobalTimerWidget: React.FC<GlobalTimerWidgetProps> = React.memo(({
                   ? isPaused
                     ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
                     : currentSec <= 5
-                      ? 'bg-rose-500/20 text-rose-300 border-rose-500 animate-bounce'
-                      : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 animate-pulse'
+                      ? 'bg-rose-500/20 text-rose-300 border-rose-500'
+                      : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
                   : gameState.status === 'LOCKED'
                     ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
                     : gameState.status === 'REVEAL'
@@ -382,9 +382,9 @@ export const GlobalTimerWidget: React.FC<GlobalTimerWidgetProps> = React.memo(({
                       : '⏳ CHẾ ĐỘ CHỜ'}
               </span>
 
-              {/* Vote Count Telemetry Pill */}
+              {/* Vote Count Telemetry */}
               {totalAudience > 0 && (
-                <span className="text-[10px] font-mono tabular-nums px-2 py-0.5 rounded-[2px] bg-sky-950/70 text-sky-200 border border-sky-500/30 flex items-center gap-1 whitespace-nowrap">
+                <span className="text-[11px] font-mono tabular-nums text-sky-200 flex items-center gap-1 whitespace-nowrap">
                   <Users className="w-3 h-3 text-sky-400 shrink-0" />
                   <span>Đã nộp: <strong className="text-white font-bold">{totalVotes}/{totalAudience}</strong> ({votePercent}%)</span>
                 </span>

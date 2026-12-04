@@ -230,7 +230,7 @@ export const EmergencyPollAudience: React.FC<EmergencyPollAudienceProps> = React
     } catch (err) {
       console.warn('Emergency poll vote failed:', err);
       if (!syncService.isOfflineModeEnabled()) {
-        setSelectedChoice(null);
+        setSelectedChoice('');
         setSubmitToast(false);
         soundFx.playError();
       }
@@ -269,10 +269,10 @@ export const EmergencyPollAudience: React.FC<EmergencyPollAudienceProps> = React
       className="w-full max-w-2xl mx-auto space-y-4 animate-fadeIn"
     >
       {/* Emergency Live Banner */}
-      <div className="bg-[#160832] border border-rose-500/40 rounded-[2px] p-4 sm:p-5 text-white relative overflow-hidden">
+      <div className="fluent-acrylic-panel border border-rose-500/40 rounded-[4px] p-4 sm:p-5 text-white relative overflow-hidden">
         <div className="flex items-center justify-between gap-3 relative z-10">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-[2px] bg-rose-500/15 border border-rose-400/40 text-rose-300 flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-[3px] bg-rose-500/15 border border-rose-400/40 text-rose-300 flex items-center justify-center shrink-0">
               <AlertOctagon className="w-5 h-5" />
             </div>
             <div>
@@ -298,7 +298,7 @@ export const EmergencyPollAudience: React.FC<EmergencyPollAudienceProps> = React
                 isUrgent={timeLeft <= 5}
                 className="w-20 sm:w-28 hidden sm:block"
               />
-              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] bg-[#100526] border border-white/15 font-mono font-black text-sm shrink-0 tabular-nums">
+              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] fluent-acrylic-subpanel border border-white/15 font-mono font-black text-sm shrink-0 tabular-nums">
                 <Clock className="w-4 h-4 text-amber-300" />
                 <span className={timeLeft <= 5 ? 'text-rose-300 text-base' : 'text-white'}>
                   {timeLeft}s
@@ -324,9 +324,9 @@ export const EmergencyPollAudience: React.FC<EmergencyPollAudienceProps> = React
       </div>
 
       {/* Main Question Card */}
-      <div className="bg-[#160832] border border-white/10 rounded-[2px] p-5 sm:p-6 space-y-5">
+      <div className="fluent-acrylic-panel border border-white/12 rounded-[4px] p-5 sm:p-6 space-y-5">
         {isTimeUp && !isRevealed && (
-          <div className="p-3.5 rounded-[2px] bg-rose-950/40 border border-rose-500/40 text-rose-200 flex items-center gap-2.5 text-xs font-mono font-bold">
+          <div className="p-3.5 rounded-[3px] bg-rose-950/40 border border-rose-500/40 text-rose-200 flex items-center gap-2.5 text-xs font-mono font-bold">
             <Lock className="w-4 h-4 text-rose-400 shrink-0" />
             <span>{t("view_poll_timeout_msg", localLanguage)}</span>
           </div>
@@ -464,7 +464,7 @@ export const EmergencyPollAudience: React.FC<EmergencyPollAudienceProps> = React
         </div>
 
         {/* User Vote Status Feedback */}
-        <div className="p-3 bg-[#100526] border border-white/10 rounded-[2px] flex items-center justify-between text-xs tabular-nums">
+        <div className="p-3 fluent-acrylic-subpanel border border-white/10 rounded-[3px] flex items-center justify-between text-xs tabular-nums">
           {selectedChoice ? (
             <div className="flex items-center gap-2 text-emerald-400 font-bold">
               <CheckCircle2 className="w-4 h-4" />
@@ -491,7 +491,7 @@ export const EmergencyPollAudience: React.FC<EmergencyPollAudienceProps> = React
 
         {/* Revealed Winner Callout */}
         {isRevealed && dominantOption && (
-          <div className="p-4 bg-[#100526] border border-[#F7CAC9]/35 rounded-[2px] text-center space-y-1">
+          <div className="p-4 fluent-acrylic-subpanel border border-[#F7CAC9]/35 rounded-[3px] text-center space-y-1">
             <span className="text-[10px] font-mono uppercase tracking-widest text-[#F7CAC9] font-bold flex items-center justify-center gap-1">
               <Award className="w-3.5 h-3.5 text-amber-400" />
               {localLanguage === 'en' ? 'MAJORITY VOTE' : 'ĐA SỐ LỰA CHỌN'}

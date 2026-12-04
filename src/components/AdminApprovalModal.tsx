@@ -475,7 +475,7 @@ export const AdminApprovalModal: React.FC<AdminApprovalModalProps> = ({
         {/* Footer */}
         <div className="p-3 sm:p-4 border-t border-white/10 bg-black/40 flex items-center justify-between text-[11px] font-mono text-white/50">
           <div className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-emerald-400" />
+            <span className="w-2 h-2 rounded-[2px] bg-emerald-400" />
             <span>Chỉ thành viên có trạng thái <strong>ĐÃ DUYỆT</strong> mới có thể đăng nhập màn hình Admin</span>
           </div>
           <button

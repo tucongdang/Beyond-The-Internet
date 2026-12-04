@@ -24,6 +24,7 @@ import {
 } from '../utils/hapticUtils';
 import { t } from '../utils/i18n';
 import { ConfidenceRangeSlider } from './ConfidenceRangeSlider';
+import { LiveStakingOddsBar } from './LiveStakingOddsBar';
 import {
   ContestantPosition,
   StakeLevel,
@@ -787,14 +788,26 @@ export const ConfidenceStaking: React.FC<ConfidenceStakingProps> = React.memo(({
             </div>
           )}
 
-          {/* B. Stage Contestant Prediction (4 Positions + Multiplier Stake) */}
-          <div className="space-y-2">
+          {/* B. Stage Contestant Prediction (4 Positions + Live Staking Odds Bar + Multiplier Stake) */}
+          <div className="space-y-2.5">
+            <LiveStakingOddsBar
+              isVi={isVi}
+              items={CONTESTANTS_LIST.map((c) => ({
+                id: `pos_${c.id}`,
+                label: isVi ? c.nameVi : c.nameEn,
+                shortLabel: c.badge,
+                color: c.color,
+                percentage: (consensusPercentages as Record<number, number>)[c.id] || 25,
+                isSelected: selectedPosition === c.id,
+              }))}
+            />
+
             <div className="flex items-center justify-between text-[11px] font-mono">
               <span className="font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
                 <UserCheck className="w-3.5 h-3.5 text-[#F7CAC9]" />
                 <span>{isVi ? '1. Dự đoán Thí sinh trả lời đúng' : '1. Predict Winning Contestant'}</span>
               </span>
-              <span className="text-white/40">{isVi ? '4 Vị trí sân khấu' : '4 Stage Positions'}</span>
+              <span className="text-white/45">{isVi ? '4 Bục sân khấu' : '4 Stage Podiums'}</span>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -811,10 +824,10 @@ export const ConfidenceStaking: React.FC<ConfidenceStakingProps> = React.memo(({
                       vibrateSelection();
                       setSelectedPosition(contestant.id);
                     }}
-                    className={`p-2.5 rounded-[2px] border text-left flex flex-col justify-between gap-1.5 transition cursor-pointer active:scale-98 ${
+                    className={`min-h-[56px] p-2.5 rounded-[2px] border text-left flex flex-col justify-between gap-1.5 transition cursor-pointer active:scale-[0.98] ${
                       isSelected
-                        ? 'bg-[#F7CAC9]/20 border-[#F7CAC9] shadow-md shadow-purple-950/50'
-                        : 'bg-white/5 border-white/10 hover:bg-white/10 hover:border-white/20'
+                        ? 'bg-[#F7CAC9]/20 border-[#F7CAC9]'
+                        : 'bg-[#100526] border-white/10 hover:bg-white/10 hover:border-white/25'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-1">
@@ -869,16 +882,16 @@ export const ConfidenceStaking: React.FC<ConfidenceStakingProps> = React.memo(({
                         vibrateSelection();
                         setSelectedStake(level);
                       }}
-                      className={`p-2 rounded-[2px] border text-center flex flex-col items-center justify-center gap-0.5 transition cursor-pointer active:scale-95 ${
+                      className={`min-h-[48px] p-2 rounded-[2px] border text-center flex flex-col items-center justify-center gap-0.5 transition cursor-pointer active:scale-95 ${
                         isSelected
-                          ? `${config.colorClass} shadow-md`
-                          : 'bg-white/5 border-white/10 text-white/60 hover:bg-white/10'
+                          ? `${config.colorClass}`
+                          : 'bg-[#100526] border-white/10 text-white/65 hover:bg-white/10'
                       }`}
                     >
-                      <span className="font-mono font-bold text-[11px]">
+                      <span className="font-mono font-bold text-[11px] whitespace-nowrap">
                         {isVi ? config.labelVi : config.labelEn}
                       </span>
-                      <span className="text-[10px] font-mono opacity-80">{config.pointsCost} pts</span>
+                      <span className="text-[10px] font-mono opacity-80 tabular-nums">{config.pointsCost} pts</span>
                     </button>
                   );
                 })}
@@ -891,7 +904,7 @@ export const ConfidenceStaking: React.FC<ConfidenceStakingProps> = React.memo(({
                 type="button"
                 onClick={handleSubmitPrediction}
                 disabled={!selectedPosition}
-                className="w-full py-2.5 px-3 rounded-[2px] bg-[#F7CAC9] hover:bg-white text-[#190839] font-mono font-black text-xs uppercase tracking-wider transition cursor-pointer active:scale-98 shadow-lg shadow-purple-950/60 flex items-center justify-center gap-1.5 border border-[#F7CAC9]"
+                className="w-full min-h-[48px] py-2.5 px-3 rounded-[2px] bg-[#F7CAC9] hover:bg-white text-[#190839] font-mono font-black text-xs uppercase tracking-wider transition cursor-pointer active:scale-[0.98] flex items-center justify-center gap-1.5 border border-[#F7CAC9] whitespace-nowrap"
               >
                 <Sparkles className="w-3.5 h-3.5 text-[#190839] shrink-0" />
                 <span className="truncate">
@@ -1011,7 +1024,18 @@ export const ConfidenceStaking: React.FC<ConfidenceStakingProps> = React.memo(({
           </p>
 
           {/* Range-Slider Component: Set Confidence Level (0 - 100%) */}
-          <div className="mb-3">
+          <div className="mb-3 space-y-2.5">
+            <LiveStakingOddsBar
+              isVi={isVi}
+              items={contestants.map((c, idx) => ({
+                id: c.id,
+                label: c.name,
+                shortLabel: c.name.replace(/^Thí sinh\s+/i, 'TS '),
+                color: c.color,
+                percentage: crowdDistribution[c.id] ?? Math.round(100 / Math.max(1, contestants.length)),
+                isSelected: currentStake?.contestantId === c.id,
+              }))}
+            />
             <ConfidenceRangeSlider
               value={confidenceLevel}
               onChange={handleConfidenceLevelChange}
@@ -1021,7 +1045,7 @@ export const ConfidenceStaking: React.FC<ConfidenceStakingProps> = React.memo(({
             />
           </div>
 
-          {/* Contestants Grid */}
+          {/* Contestants Grid (Thumb Zone >= 44px) */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {contestants.map((contestant) => {
               const isStaked = currentStake?.contestantId === contestant.id;
@@ -1037,17 +1061,17 @@ export const ConfidenceStaking: React.FC<ConfidenceStakingProps> = React.memo(({
                   disabled={!isInteractive}
                   onClick={() => handlePlaceStake(contestant)}
                   aria-pressed={isStaked}
-                  className={`group relative flex flex-col justify-between p-2.5 rounded-[2px] border text-left transition-all ${
+                  className={`group relative flex flex-col justify-between min-h-[64px] p-2.5 rounded-[2px] border text-left transition-all ${
                     isStaked
                       ? status === 'REVEAL'
                         ? isWinnerOnReveal
-                          ? 'bg-emerald-950/60 border-emerald-400 shadow-[0_0_16px_rgba(16,185,129,0.25)]'
+                          ? 'bg-emerald-950/60 border-emerald-400'
                           : 'bg-rose-950/40 border-rose-400/60'
-                        : 'bg-[#F7CAC9]/20 border-[#F7CAC9] shadow-[0_0_15px_rgba(247,202,201,0.22)]'
+                        : 'bg-[#F7CAC9]/20 border-[#F7CAC9]'
                       : status === 'REVEAL' && isWinnerOnReveal
                       ? 'bg-emerald-950/25 border-emerald-500/40'
-                      : 'bg-white/5 border-white/12 hover:bg-white/10 hover:border-[#F7CAC9]/50'
-                  } ${isInteractive ? 'cursor-pointer active:scale-98' : 'cursor-default'}`}
+                      : 'bg-[#100526] border-white/12 hover:bg-white/10 hover:border-[#F7CAC9]/50'
+                  } ${isInteractive ? 'cursor-pointer active:scale-[0.98]' : 'cursor-default'}`}
                 >
                   <div className="w-full flex items-center justify-between gap-1.5 mb-2">
                     <div className="flex items-center gap-1.5 min-w-0">

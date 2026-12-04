@@ -198,7 +198,7 @@ export const AudienceRevealView: React.FC<AudienceRevealViewProps> = React.memo(
 
       <div className="space-y-4 sm:space-y-6">
         <div
-          className={`bg-[#160832] border rounded-[2px] p-4 sm:p-7 text-center border-t-2 ${
+          className={`fluent-acrylic-panel border rounded-[4px] p-4 sm:p-7 text-center border-t-2 ${
             !hasAnswered
               ? 'border-white/15 border-t-white/25'
               : isCorrect
@@ -208,21 +208,21 @@ export const AudienceRevealView: React.FC<AudienceRevealViewProps> = React.memo(
               : 'border-rose-500/40 border-t-rose-400'
           }`}
         >
-          <div className="w-16 h-16 rounded-[2px] mx-auto mb-4 flex items-center justify-center">
+          <div className="w-16 h-16 rounded-[3px] mx-auto mb-4 flex items-center justify-center">
             {!hasAnswered ? (
-              <div className="w-16 h-16 rounded-[2px] bg-[#100526] border border-white/10 text-[#B6A6D8] flex items-center justify-center">
+              <div className="w-16 h-16 rounded-[3px] fluent-acrylic-subpanel border border-white/12 text-[#B6A6D8] flex items-center justify-center">
                 <HelpCircle className="w-8 h-8" />
               </div>
             ) : isCorrect ? (
-              <div className="w-16 h-16 rounded-[2px] bg-emerald-500 text-[#0D0420] flex items-center justify-center">
+              <div className="w-16 h-16 rounded-[3px] bg-emerald-500 text-[#0D0420] flex items-center justify-center">
                 <CheckCircle2 className="w-10 h-10" />
               </div>
             ) : isTf4 && tfCorrectCount > 0 ? (
-              <div className="w-16 h-16 rounded-[2px] bg-amber-500 text-[#0D0420] flex items-center justify-center font-black text-xl font-mono tabular-nums">
+              <div className="w-16 h-16 rounded-[3px] bg-amber-500 text-[#0D0420] flex items-center justify-center font-black text-xl font-mono tabular-nums">
                 {tfCorrectCount}/4
               </div>
             ) : (
-              <div className="w-16 h-16 rounded-[2px] bg-rose-500 text-white flex items-center justify-center">
+              <div className="w-16 h-16 rounded-[3px] bg-rose-500 text-white flex items-center justify-center">
                 <XCircle className="w-10 h-10" />
               </div>
             )}
@@ -243,8 +243,8 @@ export const AudienceRevealView: React.FC<AudienceRevealViewProps> = React.memo(
           </h2>
 
           {!isTf4 && (
-            <div className="flex items-center justify-center gap-3 mt-4">
-              <div className="p-3 bg-[#100526] border border-white/10 rounded-[2px] text-xs">
+            <div className="grid grid-cols-2 max-w-md mx-auto gap-3 mt-4">
+              <div className="p-3 fluent-acrylic-subpanel border border-white/12 rounded-[3px] text-xs">
                 <span className="text-[#B6A6D8] block mb-0.5">{t('view_your_choice', localLanguage)}</span>
                 <strong
                   className={`font-mono text-base font-bold tabular-nums ${
@@ -259,7 +259,7 @@ export const AudienceRevealView: React.FC<AudienceRevealViewProps> = React.memo(
                 </strong>
               </div>
 
-              <div className="p-3 bg-[#100526] rounded-[2px] border border-emerald-500/40 text-xs">
+              <div className="p-3 fluent-acrylic-subpanel rounded-[3px] border border-emerald-500/40 text-xs">
                 <span className="text-emerald-400 block mb-0.5">{t('view_mc_ans', localLanguage)}</span>
                 <strong className="font-mono text-base font-black text-emerald-300 tabular-nums">
                   [{correctKey}]
@@ -410,7 +410,7 @@ export const AudienceRevealView: React.FC<AudienceRevealViewProps> = React.memo(
         <div className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 items-start">
           <div className="md:col-span-7 space-y-4 sm:space-y-5">
         {/* ORIGINAL QUESTION & OPTIONS */}
-        <div className="bg-[#160832] border border-white/15 rounded-[2px] p-4 sm:p-6">
+        <div className="fluent-acrylic-panel border border-white/15 rounded-[4px] p-4 sm:p-6">
           <div className="flex items-start justify-between gap-3 mb-4">
             <h3
               className={`text-lg sm:text-xl font-black [text-wrap:balance] text-white ${
@@ -429,7 +429,7 @@ export const AudienceRevealView: React.FC<AudienceRevealViewProps> = React.memo(
                 className={`min-w-[44px] min-h-[44px] sm:min-w-[36px] sm:min-h-[36px] p-1.5 rounded-[2px] border transition cursor-pointer flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F7CAC9] ${
                   isSpeakingQuestion
                     ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50'
-                    : 'bg-[#100526] hover:bg-white/10 text-white/80 hover:text-white border-white/15'
+                    : 'fluent-acrylic-subpanel hover:bg-white/10 text-white/80 hover:text-white border-white/15'
                 }`}
                 title={isSpeakingQuestion ? 'Dừng đọc' : 'Đọc câu hỏi'}
               >
@@ -456,14 +456,14 @@ export const AudienceRevealView: React.FC<AudienceRevealViewProps> = React.memo(
               return (
                 <div
                   key={key}
-                  className={`relative w-full p-4 rounded-[2px] text-left flex items-start gap-3 select-none border transition-colors ${
+                  className={`relative w-full p-4 rounded-[3px] text-left flex items-start gap-3 select-none border transition-colors ${
                     isCorrectAnswer
                       ? 'border-emerald-400 bg-emerald-500/15'
                       : isUserIncorrect
                       ? 'border-rose-500 bg-rose-500/15'
                       : isSelected
                       ? 'border-[#F7CAC9] bg-[#F7CAC9]/10'
-                      : 'border-white/10 bg-[#100526] opacity-65'
+                      : 'border-white/10 fluent-acrylic-subpanel opacity-70'
                   }`}
                 >
                   <div
@@ -504,7 +504,7 @@ export const AudienceRevealView: React.FC<AudienceRevealViewProps> = React.memo(
 
         {/* TF4 Detailed Item Breakdown */}
         {isTf4 && (
-          <div className="bg-[#160832] border border-white/15 rounded-[2px] p-5 space-y-3">
+          <div className="fluent-acrylic-panel border border-white/15 rounded-[4px] p-5 space-y-3">
             <div className="text-xs font-bold font-mono text-[#F7CAC9] uppercase tracking-wider pb-2 border-b border-white/10 flex items-center justify-between">
               <span>{t('view_compare_result', localLanguage)}</span>
               <span className="text-white tabular-nums">
@@ -516,7 +516,7 @@ export const AudienceRevealView: React.FC<AudienceRevealViewProps> = React.memo(
               {tfSubResults.map((item) => (
                 <div
                   key={item.key}
-                  className={`p-3.5 rounded-[2px] border bg-[#100526] flex items-center justify-between gap-3 ${
+                  className={`p-3.5 rounded-[3px] border fluent-acrylic-subpanel flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 ${
                     item.isItemCorrect
                       ? 'border-emerald-500/40'
                       : 'border-rose-500/40'
@@ -568,7 +568,7 @@ export const AudienceRevealView: React.FC<AudienceRevealViewProps> = React.memo(
 
         {/* Theoretical Explanation */}
         {activeExplanation && (
-          <div className="bg-[#160832] border border-[#F7CAC9]/30 rounded-[2px] p-5 sm:p-6">
+          <div className="fluent-acrylic-panel border border-[#F7CAC9]/30 rounded-[4px] p-5 sm:p-6">
             <div className="flex items-center gap-2 text-[#F7CAC9] text-xs font-bold uppercase tracking-wider mb-2">
               <Sparkles className="w-4 h-4" /> {t('view_theory', localLanguage)}
             </div>
@@ -587,10 +587,10 @@ export const AudienceRevealView: React.FC<AudienceRevealViewProps> = React.memo(
 
           <div className="md:col-span-5 space-y-4 sm:space-y-5">
         {/* AI Instant Explanation Module */}
-        <div className="bg-[#160832] border border-white/15 rounded-[2px] p-4 sm:p-5">
+        <div className="fluent-acrylic-panel border border-white/15 rounded-[4px] p-4 sm:p-5">
           <div className="flex flex-col sm:flex-row md:flex-col xl:flex-row sm:items-center md:items-start xl:items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-[2px] bg-[#100526] border border-white/10 text-[#F7CAC9] shrink-0">
+              <div className="p-2 rounded-[3px] fluent-acrylic-subpanel border border-white/10 text-[#F7CAC9] shrink-0">
                 <Sparkles className="w-5 h-5" />
               </div>
               <div>
@@ -622,7 +622,7 @@ export const AudienceRevealView: React.FC<AudienceRevealViewProps> = React.memo(
                   ? 'Xem lại phân tích chuyên môn'
                   : 'Xem giải thích đáp án'
               }
-              className="min-h-[44px] sm:min-h-[38px] px-3.5 py-2 rounded-[2px] bg-[#F7CAC9] hover:bg-[#f2b8b6] text-[#190839] font-black text-xs flex items-center justify-center gap-1.5 transition shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F7CAC9]"
+              className="min-h-[44px] sm:min-h-[38px] px-3.5 py-2 rounded-[3px] bg-[#F7CAC9] hover:bg-[#f2b8b6] text-[#190839] font-black text-xs flex items-center justify-center gap-1.5 transition active:scale-[0.98] shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F7CAC9]"
             >
               {isAiExplaining ? (
                 <>
@@ -648,7 +648,7 @@ export const AudienceRevealView: React.FC<AudienceRevealViewProps> = React.memo(
 
           {aiExplanation && (
             <div className="mt-3.5 pt-3 border-t border-white/10">
-              <div className="p-3.5 rounded-[2px] bg-[#100526] border border-white/10 text-xs sm:text-sm text-white/90 leading-relaxed whitespace-pre-wrap">
+              <div className="p-3.5 rounded-[3px] fluent-acrylic-subpanel border border-white/10 text-xs sm:text-sm text-white/90 leading-relaxed whitespace-pre-wrap">
                 {aiExplanation}
               </div>
             </div>
@@ -656,7 +656,7 @@ export const AudienceRevealView: React.FC<AudienceRevealViewProps> = React.memo(
         </div>
 
         {/* Audience Voting Percentage Bar Chart */}
-        <div className="bg-[#160832] border border-white/15 rounded-[2px] p-5 sm:p-6">
+        <div className="fluent-acrylic-panel border border-white/15 rounded-[4px] p-5 sm:p-6">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2 text-slate-200 text-sm font-bold">
               <BarChart3 className="w-4 h-4 text-[#F7CAC9]" />
@@ -853,7 +853,7 @@ export const AudienceRevealView: React.FC<AudienceRevealViewProps> = React.memo(
               soundFx.playClick();
               onOpenShareModal();
             }}
-            className="w-full min-h-[44px] py-3 px-5 rounded-[2px] bg-[#100526] hover:bg-white/10 border border-[#F7CAC9]/35 text-[#FCEEEC] font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer"
+            className="w-full min-h-[44px] py-3 px-5 rounded-[3px] fluent-acrylic-subpanel hover:bg-white/10 border border-[#F7CAC9]/35 text-[#FCEEEC] font-bold text-xs flex items-center justify-center gap-2 transition active:scale-[0.98] cursor-pointer"
           >
             <QrCode className="w-4 h-4 text-[#F7CAC9]" />
             <span>{t('view_share_qr_alt', localLanguage)}</span>

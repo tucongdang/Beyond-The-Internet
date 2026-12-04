@@ -107,7 +107,7 @@ export const QuestionLikeButton: React.FC<QuestionLikeButtonProps> = React.memo(
         className={`group relative inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] font-mono text-xs font-bold transition-all duration-200 border select-none ${
           isLiked
             ? 'fluent-box-nested text-rose-300 border-rose-500/50 shadow-sm shadow-rose-500/20 hover:fluent-box-nested'
-            : 'bg-[#0D0420]/80 backdrop-blur-md text-slate-300 border-[#3E1D74] hover:border-rose-400/40 hover:text-rose-300 hover:fluent-box-nested'
+            : 'bg-[#0D0420]/75 backdrop-blur-[24px] text-slate-300 border-[#3E1D74] hover:border-rose-400/40 hover:text-rose-300 hover:fluent-box-nested'
         } ${className}`}
       >
         <Heart
@@ -117,7 +117,7 @@ export const QuestionLikeButton: React.FC<QuestionLikeButtonProps> = React.memo(
               : 'text-slate-400 group-hover:text-rose-400 group-hover:scale-110'
           } ${isAnimating ? 'animate-bounce' : ''}`}
         />
-        <span>{likesCount}</span>
+        <span className="tabular-nums">{likesCount}</span>
 
         {/* Floating Heart Particles */}
         {particles.map((p) => (
@@ -147,7 +147,7 @@ export const QuestionLikeButton: React.FC<QuestionLikeButtonProps> = React.memo(
         className={`group relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] font-mono text-xs font-bold transition-all duration-300 border select-none ${
           isLiked
             ? 'fluent-acrylic-surface text-rose-200 border-rose-400/60 shadow-md shadow-rose-500/20 scale-[1.02]'
-            : 'bg-[#0D0420]/70 backdrop-blur-md text-[#B6A6D8] border-[#3E1D74] hover:border-rose-400/50 hover:text-rose-300 hover:fluent-box-nested'
+            : 'bg-[#0D0420]/70 backdrop-blur-[24px] text-[#B6A6D8] border-[#3E1D74] hover:border-rose-400/50 hover:text-rose-300 hover:fluent-box-nested'
         } ${className}`}
       >
         <Heart
@@ -157,7 +157,7 @@ export const QuestionLikeButton: React.FC<QuestionLikeButtonProps> = React.memo(
               : 'text-slate-400 group-hover:text-rose-400 group-hover:scale-110'
           } ${isAnimating ? 'animate-pulse' : ''}`}
         />
-        <span className="font-bold text-xs">{likesCount}</span>
+        <span className="font-bold text-xs tabular-nums">{likesCount}</span>
         {showLabel && (
           <span className="text-[10px] uppercase tracking-wider font-sans font-medium text-slate-300 group-hover:text-white hidden sm:inline">
             {isLiked ? t("view_like_liked_txt", localLanguage) : t("view_like_like_txt", localLanguage)}
@@ -189,10 +189,10 @@ export const QuestionLikeButton: React.FC<QuestionLikeButtonProps> = React.memo(
       id={`btn-like-question-${questionId}`}
       onClick={handleToggleLike}
       title={isLiked ? t("view_like_liked_title", localLanguage) : t("view_like_like_title", localLanguage)}
-      className={`group relative inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-[2px] font-mono text-xs font-bold transition-all duration-300 border select-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 ${
+      className={`group relative inline-flex items-center justify-center gap-2 min-h-[44px] sm:min-h-[36px] px-3.5 py-2 rounded-[3px] font-mono text-xs font-bold transition-all duration-300 border select-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 ${
         isLiked
           ? 'fluent-box-nested text-rose-200 border-rose-500/60 shadow-lg shadow-rose-950/40 hover:fluent-box-nested'
-          : 'bg-[#241148]/80 backdrop-blur-md text-slate-300 border-[#3E1D74] hover:border-rose-400/50 hover:text-white hover:fluent-box-nested shadow-sm'
+          : 'bg-[#241148]/75 backdrop-blur-[24px] text-slate-300 border-[#3E1D74] hover:border-rose-400/50 hover:text-white hover:fluent-box-nested shadow-sm'
       } ${className}`}
     >
       <div className="relative">
@@ -209,7 +209,7 @@ export const QuestionLikeButton: React.FC<QuestionLikeButtonProps> = React.memo(
       </div>
 
       <div className="flex items-center gap-1.5">
-        <span className="font-black text-sm text-white">
+        <span className="font-black text-sm text-white tabular-nums">
           {likesCount}
         </span>
         {showLabel && (

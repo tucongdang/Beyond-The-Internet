@@ -199,7 +199,7 @@ export const ConfidenceMultiplierControl: React.FC<ConfidenceMultiplierControlPr
   return (
     <div
       id="audience-confidence-multiplier-control"
-      className={`relative overflow-hidden rounded-[4px] border p-3 sm:p-3.5 transition-all backdrop-blur-md ${containerSurface} ${nudgeClass} ${className}`}
+      className={`relative overflow-hidden rounded-[3px] border p-3 sm:p-3.5 transition-all fluent-acrylic-subpanel ${containerSurface} ${nudgeClass} ${className}`}
     >
       {/* Luminous Shimmer Sweep Overlay on Value Change */}
       {isConfirmingPulse && pulseSeq > 0 && (

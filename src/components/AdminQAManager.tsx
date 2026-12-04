@@ -172,10 +172,10 @@ export const AdminQAManager: React.FC<AdminQAManagerProps> = ({ gameState }) => 
   return (
     <div className="space-y-4 sm:space-y-5">
       {/* Top Banner / Master Controls */}
-      <div className="bg-[#160832] border border-white/10 rounded-[2px] p-4 sm:p-5 space-y-4 text-white">
+      <div className="fluent-acrylic-panel rounded-[4px] p-4 sm:p-5 space-y-4 text-white">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-white/10">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-[2px] bg-[#100526] border border-white/10 flex items-center justify-center text-[#F7CAC9] shrink-0">
+            <div className="w-11 h-11 rounded-[3px] fluent-acrylic-subpanel flex items-center justify-center text-[#F7CAC9] shrink-0">
               <MessageSquare className="w-5 h-5" />
             </div>
             <div>
@@ -188,7 +188,7 @@ export const AdminQAManager: React.FC<AdminQAManagerProps> = ({ gameState }) => 
                     ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'
                     : 'bg-rose-500/15 text-rose-300 border-rose-500/35'
                 }`}>
-                  <span className={`w-1.5 h-1.5 rounded-[1px] ${settings.is_open ? 'bg-emerald-400' : 'bg-rose-400'}`} />
+                  <span className={`w-1.5 h-1.5 rounded-[2px] ${settings.is_open ? 'bg-emerald-400' : 'bg-rose-400'}`} />
                   {settings.is_open ? 'ĐANG MỞ NHẬN CÂU HỎI' : 'ĐÃ KHÓA NHẬN CÂU HỎI'}
                 </span>
               </div>
@@ -203,10 +203,10 @@ export const AdminQAManager: React.FC<AdminQAManagerProps> = ({ gameState }) => 
             <button
               type="button"
               onClick={handleToggleOpen}
-              className={`min-h-[44px] sm:min-h-[38px] px-3.5 py-2 rounded-[2px] text-xs font-bold font-mono border transition flex items-center gap-1.5 cursor-pointer ${
+              className={`min-h-[44px] sm:min-h-[38px] px-3.5 py-2 rounded-[3px] text-xs font-bold font-mono fluent-acrylic-subpanel transition flex items-center gap-1.5 cursor-pointer ${
                 settings.is_open
-                  ? 'bg-[#100526] hover:bg-white/10 text-emerald-300 border-emerald-500/40'
-                  : 'bg-[#100526] hover:bg-white/10 text-rose-300 border-rose-500/40'
+                  ? 'hover:bg-white/10 text-emerald-300 border-emerald-500/40'
+                  : 'hover:bg-white/10 text-rose-300 border-rose-500/40'
               }`}
             >
               <Power className="w-3.5 h-3.5" />
@@ -216,7 +216,7 @@ export const AdminQAManager: React.FC<AdminQAManagerProps> = ({ gameState }) => 
             <button
               type="button"
               onClick={handleSeedSamples}
-              className="min-h-[44px] sm:min-h-[38px] px-3.5 py-2 rounded-[2px] text-xs font-bold font-mono bg-[#100526] hover:bg-white/10 text-[#F7CAC9] border border-[#F7CAC9]/30 transition flex items-center gap-1.5 cursor-pointer"
+              className="min-h-[44px] sm:min-h-[38px] px-3.5 py-2 rounded-[3px] text-xs font-bold font-mono fluent-acrylic-subpanel hover:bg-white/10 text-[#F7CAC9] border-[#F7CAC9]/30 transition flex items-center gap-1.5 cursor-pointer"
               title="Thêm 4 câu hỏi mẫu để test thử nghiệm"
             >
               <Sparkles className="w-3.5 h-3.5 text-[#F7CAC9]" />
@@ -226,7 +226,7 @@ export const AdminQAManager: React.FC<AdminQAManagerProps> = ({ gameState }) => 
             <button
               type="button"
               onClick={() => setIsClearAllDialogOpen(true)}
-              className="min-h-[44px] sm:min-h-[38px] px-3.5 py-2 rounded-[2px] text-xs font-bold font-mono bg-[#100526] hover:bg-white/10 text-white/70 hover:text-rose-300 border border-white/10 hover:border-rose-500/35 transition flex items-center gap-1.5 cursor-pointer"
+              className="min-h-[44px] sm:min-h-[38px] px-3.5 py-2 rounded-[3px] text-xs font-bold font-mono fluent-acrylic-subpanel hover:bg-white/10 text-white/70 hover:text-rose-300 hover:border-rose-500/35 transition flex items-center gap-1.5 cursor-pointer"
               title="Xóa toàn bộ câu hỏi"
             >
               <Trash2 className="w-3.5 h-3.5" />
@@ -239,7 +239,7 @@ export const AdminQAManager: React.FC<AdminQAManagerProps> = ({ gameState }) => 
                 vibrateTap();
                 exportQAToCSV(questions);
               }}
-              className="min-h-[44px] sm:min-h-[38px] px-3.5 py-2 rounded-[2px] text-xs font-bold font-mono bg-[#100526] hover:bg-white/10 text-sky-300 border border-sky-500/35 transition flex items-center gap-1.5 cursor-pointer"
+              className="min-h-[44px] sm:min-h-[38px] px-3.5 py-2 rounded-[3px] text-xs font-bold font-mono fluent-acrylic-subpanel hover:bg-white/10 text-sky-300 border-sky-500/35 transition flex items-center gap-1.5 cursor-pointer"
               title="Xuất dữ liệu Q&A ra CSV"
             >
               <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
@@ -250,9 +250,9 @@ export const AdminQAManager: React.FC<AdminQAManagerProps> = ({ gameState }) => 
 
         {/* Currently Featured on Stage Banner */}
         {featuredQuestion ? (
-          <div className="p-3.5 sm:p-4 rounded-[2px] bg-[#100526] border border-rose-500/50 border-l-2 border-l-rose-400 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="p-3.5 sm:p-4 rounded-[3px] fluent-acrylic-subpanel border-rose-500/65 ring-1 ring-rose-400/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-[2px] bg-rose-600 text-white flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-[3px] bg-rose-600 text-white flex items-center justify-center shrink-0">
                 <Radio className="w-5 h-5" />
               </div>
               <div className="min-w-0">
@@ -271,14 +271,14 @@ export const AdminQAManager: React.FC<AdminQAManagerProps> = ({ gameState }) => 
             <button
               type="button"
               onClick={() => handleFeature(featuredQuestion)}
-              className="min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-[2px] bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs transition flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+              className="min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-[3px] bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs transition flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
             >
               <XCircle className="w-4 h-4" />
               <span>Gỡ Khỏi Sân Khấu</span>
             </button>
           </div>
         ) : (
-          <div className="p-3 rounded-[2px] bg-[#100526] border border-white/10 text-xs text-white/55 flex items-center gap-2">
+          <div className="p-3 rounded-[3px] fluent-acrylic-subpanel text-xs text-white/55 flex items-center gap-2">
             <Radio className="w-4 h-4 text-white/40 shrink-0" />
             <span>Chưa có câu hỏi nào đang được chiếu lên màn hình sân khấu. Nhấn "Chiếu Màn Hình" tại bất kỳ câu hỏi nào bên dưới.</span>
           </div>
@@ -286,9 +286,9 @@ export const AdminQAManager: React.FC<AdminQAManagerProps> = ({ gameState }) => 
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="bg-[#160832] border border-white/10 rounded-[2px] p-4 space-y-3">
+      <div className="fluent-acrylic-panel rounded-[4px] p-4 space-y-3">
         {/* Status Filter Tabs */}
-        <div className="flex flex-nowrap items-center gap-1 overflow-x-auto custom-scrollbar p-1 rounded-[2px] bg-[#100526] border border-white/10">
+        <div className="flex flex-nowrap items-center gap-1 overflow-x-auto custom-scrollbar p-1 rounded-[3px] fluent-acrylic-subpanel">
           {[
             { id: 'ALL', label: 'Tất cả', count: counts.all },
             { id: 'PENDING', label: 'Chờ duyệt', count: counts.pending },
@@ -320,7 +320,7 @@ export const AdminQAManager: React.FC<AdminQAManagerProps> = ({ gameState }) => 
         </div>
 
         {/* AI Summarization */}
-        <div className="p-3 rounded-[2px] bg-[#100526] border border-[#F7CAC9]/20">
+        <div className="p-3 rounded-[3px] fluent-acrylic-subpanel border-[#F7CAC9]/25">
           <div className="flex items-center justify-between gap-2 mb-2">
             <span className="text-xs sm:text-sm font-bold text-white flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-[#F7CAC9]" /> AI Phân Tích Câu Hỏi
@@ -328,13 +328,13 @@ export const AdminQAManager: React.FC<AdminQAManagerProps> = ({ gameState }) => 
             <button
               onClick={handleSummarizeQA}
               disabled={isSummarizing || questions.length === 0}
-              className="min-h-[36px] px-3 py-1 bg-[#F7CAC9]/10 hover:bg-[#F7CAC9]/20 border border-[#F7CAC9]/30 rounded-[2px] text-xs font-semibold text-[#F7CAC9] transition disabled:opacity-50 cursor-pointer"
+              className="min-h-[36px] px-3 py-1 bg-[#F7CAC9]/10 hover:bg-[#F7CAC9]/20 border border-[#F7CAC9]/30 rounded-[3px] text-xs font-semibold text-[#F7CAC9] transition disabled:opacity-50 cursor-pointer"
             >
               {isSummarizing ? 'Đang phân tích...' : 'Tóm tắt Q&A'}
             </button>
           </div>
           {summary ? (
-            <div className="text-xs text-[#F7CAC9]/90 leading-relaxed bg-[#160832] border border-white/10 p-2.5 rounded-[2px] whitespace-pre-wrap">
+            <div className="mt-2 pt-2.5 border-t border-white/10 text-xs text-[#F7CAC9]/90 leading-relaxed whitespace-pre-wrap">
               {summary}
             </div>
           ) : (
@@ -347,13 +347,13 @@ export const AdminQAManager: React.FC<AdminQAManagerProps> = ({ gameState }) => 
         {/* Search & Sort Controls */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 border-t border-white/10">
           <div className="relative w-full sm:w-80">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#F7CAC9]" />
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#F7CAC9] pointer-events-none" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Tìm theo nội dung, tên, MSSV..."
-              className="w-full min-h-[40px] pl-9 pr-3 py-2 rounded-[2px] bg-[#100526] border border-white/15 focus:border-[#F7CAC9] text-xs text-white placeholder-white/40 transition outline-none"
+              className="fluent-input w-full min-h-[40px] pl-9 pr-3 py-2 rounded-[3px] text-xs text-white placeholder-white/40"
             />
           </div>
 
@@ -362,7 +362,7 @@ export const AdminQAManager: React.FC<AdminQAManagerProps> = ({ gameState }) => 
             <select
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="min-h-[40px] px-3 py-2 rounded-[2px] bg-[#100526] border border-white/15 text-xs text-white focus:border-[#F7CAC9] transition outline-none cursor-pointer"
+              className="fluent-select min-h-[40px] px-3 py-2 rounded-[3px] text-xs text-white cursor-pointer"
             >
               <option value="ALL">Tất cả chủ đề</option>
               {QA_CATEGORIES.map((cat) => (
@@ -373,7 +373,7 @@ export const AdminQAManager: React.FC<AdminQAManagerProps> = ({ gameState }) => 
             </select>
 
             {/* Sort Toggle */}
-            <div className="flex items-center bg-[#100526] p-0.5 rounded-[2px] border border-white/10">
+            <div className="flex items-center fluent-acrylic-subpanel p-0.5 rounded-[3px]">
               <button
                 type="button"
                 onClick={() => setSortBy('NEWEST')}
@@ -402,7 +402,7 @@ export const AdminQAManager: React.FC<AdminQAManagerProps> = ({ gameState }) => 
       {/* Questions Cards List */}
       <div key={`${statusFilter}_${categoryFilter}_${sortBy}`} className="fluent-tab-panel space-y-2.5">
         {filteredQuestions.length === 0 ? (
-          <div className="p-10 text-center bg-[#160832] border border-white/10 rounded-[2px] space-y-2.5">
+          <div className="p-10 text-center fluent-acrylic-panel rounded-[4px] space-y-2.5">
             <MessageSquare className="w-9 h-9 text-white/30 mx-auto" />
             <h4 className="text-sm font-bold text-white/75">Không có câu hỏi nào phù hợp với bộ lọc</h4>
             <p className="text-xs text-white/45 max-w-sm mx-auto">
@@ -417,9 +417,9 @@ export const AdminQAManager: React.FC<AdminQAManagerProps> = ({ gameState }) => 
             return (
               <div
                 key={q.id}
-                className={`p-4 sm:p-5 rounded-[2px] border transition-colors bg-[#160832] ${
+                className={`p-4 sm:p-5 rounded-[4px] fluent-acrylic-panel transition-colors ${
                   isCurrentlyFeatured
-                    ? 'border-rose-500/70 border-l-2 border-l-rose-400'
+                    ? 'border-rose-500/65 ring-1 ring-rose-400/25'
                     : 'border-white/10 hover:border-white/20'
                 }`}
               >
@@ -445,29 +445,29 @@ export const AdminQAManager: React.FC<AdminQAManagerProps> = ({ gameState }) => 
                       </span>
                     )}
                     {q.status === 'PENDING' && (
-                      <span className="px-2 py-0.5 rounded-[2px] text-[10px] font-bold bg-[#100526] text-amber-300 border border-amber-500/35">
+                      <span className="px-2 py-0.5 rounded-[2px] text-[10px] font-bold bg-amber-500/10 text-amber-300 border border-amber-500/35">
                         Chờ duyệt
                       </span>
                     )}
                     {q.status === 'APPROVED' && (
-                      <span className="px-2 py-0.5 rounded-[2px] text-[10px] font-bold bg-[#100526] text-sky-300 border border-sky-500/35">
+                      <span className="px-2 py-0.5 rounded-[2px] text-[10px] font-bold bg-sky-500/10 text-sky-300 border border-sky-500/35">
                         Đã duyệt
                       </span>
                     )}
                     {q.status === 'ANSWERED' && (
-                      <span className="px-2 py-0.5 rounded-[2px] text-[10px] font-bold bg-[#100526] text-emerald-300 border border-emerald-500/35">
+                      <span className="px-2 py-0.5 rounded-[2px] text-[10px] font-bold bg-emerald-500/10 text-emerald-300 border border-emerald-500/35">
                         Đã giải đáp
                       </span>
                     )}
                     {q.status === 'REJECTED' && (
-                      <span className="px-2 py-0.5 rounded-[2px] text-[10px] font-bold bg-[#100526] text-rose-300 border border-rose-500/35">
+                      <span className="px-2 py-0.5 rounded-[2px] text-[10px] font-bold bg-rose-500/10 text-rose-300 border border-rose-500/35">
                         Từ chối
                       </span>
                     )}
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <span className="px-2.5 py-1 rounded-[2px] bg-[#100526] text-pink-300 border border-pink-500/25 text-xs font-mono font-bold flex items-center gap-1 tabular-nums">
+                    <span className="px-2.5 py-1 rounded-[2px] bg-pink-500/10 text-pink-300 border border-pink-500/25 text-xs font-mono font-bold flex items-center gap-1 tabular-nums">
                       <Heart className="w-3.5 h-3.5 fill-current text-pink-400" />
                       <span>{q.upvotes || 0} votes</span>
                     </span>
@@ -487,7 +487,7 @@ export const AdminQAManager: React.FC<AdminQAManagerProps> = ({ gameState }) => 
                       {q.is_anonymous ? 'Khán giả ẩn danh' : q.author_name}
                     </span>
                     {!q.is_anonymous && q.author_mssv && (
-                      <span className="font-mono text-[11px] px-1.5 py-0.5 rounded-[2px] bg-[#100526] text-white/80 border border-white/10 tabular-nums">
+                      <span className="font-mono text-[11px] px-1.5 py-0.5 rounded-[2px] bg-white/5 text-white/80 border border-white/10 tabular-nums">
                         MSSV: {q.author_mssv}
                       </span>
                     )}
@@ -499,7 +499,7 @@ export const AdminQAManager: React.FC<AdminQAManagerProps> = ({ gameState }) => 
                     <button
                       type="button"
                       onClick={() => handleFeature(q)}
-                      className={`min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-[2px] text-xs font-bold flex items-center gap-1.5 transition cursor-pointer ${
+                      className={`min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-[3px] text-xs font-bold flex items-center gap-1.5 transition cursor-pointer ${
                         isCurrentlyFeatured
                           ? 'bg-rose-600 hover:bg-rose-500 text-white border border-rose-400'
                           : 'bg-[#F7CAC9] hover:bg-[#FCEEEC] text-[#190839] font-black'
@@ -514,7 +514,7 @@ export const AdminQAManager: React.FC<AdminQAManagerProps> = ({ gameState }) => 
                       <button
                         type="button"
                         onClick={() => handleApprove(q.id)}
-                        className="min-h-[40px] sm:min-h-[36px] px-2.5 py-1.5 rounded-[2px] bg-[#100526] hover:bg-white/10 text-sky-200 border border-sky-500/35 text-xs font-bold flex items-center gap-1 transition cursor-pointer"
+                        className="min-h-[40px] sm:min-h-[36px] px-2.5 py-1.5 rounded-[3px] fluent-acrylic-subpanel hover:bg-white/10 text-sky-200 border-sky-500/35 text-xs font-bold flex items-center gap-1 transition cursor-pointer"
                         title="Duyệt câu hỏi vào luồng cộng đồng"
                       >
                         <Check className="w-3.5 h-3.5" />
@@ -527,7 +527,7 @@ export const AdminQAManager: React.FC<AdminQAManagerProps> = ({ gameState }) => 
                       <button
                         type="button"
                         onClick={() => handleMarkAnswered(q.id)}
-                        className="min-h-[40px] sm:min-h-[36px] px-2.5 py-1.5 rounded-[2px] bg-[#100526] hover:bg-white/10 text-emerald-200 border border-emerald-500/35 text-xs font-bold flex items-center gap-1 transition cursor-pointer"
+                        className="min-h-[40px] sm:min-h-[36px] px-2.5 py-1.5 rounded-[3px] fluent-acrylic-subpanel hover:bg-white/10 text-emerald-200 border-emerald-500/35 text-xs font-bold flex items-center gap-1 transition cursor-pointer"
                         title="Đánh dấu đã được trả lời xong"
                       >
                         <CheckCircle2 className="w-3.5 h-3.5" />
@@ -540,7 +540,7 @@ export const AdminQAManager: React.FC<AdminQAManagerProps> = ({ gameState }) => 
                       <button
                         type="button"
                         onClick={() => handleReject(q.id)}
-                        className="min-w-[40px] min-h-[40px] sm:min-w-[36px] sm:min-h-[36px] px-2 py-1.5 rounded-[2px] bg-[#100526] hover:bg-white/10 text-white/55 hover:text-rose-300 border border-white/10 text-xs transition cursor-pointer flex items-center justify-center"
+                        className="min-w-[40px] min-h-[40px] sm:min-w-[36px] sm:min-h-[36px] px-2 py-1.5 rounded-[3px] fluent-acrylic-subpanel hover:bg-white/10 text-white/55 hover:text-rose-300 text-xs transition cursor-pointer flex items-center justify-center"
                         title="Từ chối câu hỏi"
                       >
                         <XCircle className="w-3.5 h-3.5" />
@@ -551,7 +551,7 @@ export const AdminQAManager: React.FC<AdminQAManagerProps> = ({ gameState }) => 
                     <button
                       type="button"
                       onClick={() => setDeleteTargetQuestionId(q.id)}
-                      className="min-w-[40px] min-h-[40px] sm:min-w-[36px] sm:min-h-[36px] px-2 py-1.5 rounded-[2px] bg-[#100526] hover:bg-white/10 text-white/45 hover:text-rose-300 border border-white/10 text-xs transition cursor-pointer flex items-center justify-center"
+                      className="min-w-[40px] min-h-[40px] sm:min-w-[36px] sm:min-h-[36px] px-2 py-1.5 rounded-[3px] fluent-acrylic-subpanel hover:bg-white/10 text-white/45 hover:text-rose-300 text-xs transition cursor-pointer flex items-center justify-center"
                       title="Xóa vĩnh viễn"
                     >
                       <Trash2 className="w-3.5 h-3.5" />

@@ -149,16 +149,16 @@ export const EmergencyPollProjector: React.FC<EmergencyPollProjectorProps> = ({
       id="emergency-poll-projector-stage"
       className="w-full max-w-[96vw] xl:max-w-7xl mx-auto space-y-3 sm:space-y-4 animate-fadeIn py-1 sm:py-2 px-2 sm:px-4"
     >
-      {/* Compact Cinematic Banner */}
-      <div className="fluent-box border border-rose-500/40 rounded-[2px] p-3.5 sm:p-4 shadow-xl text-white flex items-center justify-between relative overflow-hidden flex-wrap gap-3 fluent-acrylic-surface">
+      {/* Compact Broadcast Banner */}
+      <div className="fluent-acrylic-panel border border-rose-500/40 rounded-[4px] p-3.5 sm:p-4 text-white flex items-center justify-between relative overflow-hidden flex-wrap gap-3">
         <div className="flex items-center gap-3 relative z-10">
-          <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-[2px] bg-rose-500/20 border border-rose-400/40 text-rose-300 flex items-center justify-center shadow-inner animate-pulse shrink-0">
+          <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-[3px] bg-rose-500/20 border border-rose-400/40 text-rose-300 flex items-center justify-center shrink-0">
             <AlertOctagon className="w-6 h-6 sm:w-7 sm:h-7" />
           </div>
           <div>
             <div className="flex items-center gap-2">
               <span className="px-2.5 py-0.5 rounded-[2px] bg-rose-900/60 text-[10px] sm:text-xs font-mono font-black uppercase tracking-widest border border-rose-500/40 text-rose-200">
-                🔴 KHẢO SÁT TỨC THÌ TRỰC TIẾP
+                KHẢO SÁT TỨC THÌ TRỰC TIẾP
               </span>
               <span className="text-xs sm:text-sm font-bold text-rose-200/80 hidden sm:inline">
                 Góc nhìn trực tiếp từ hội trường
@@ -172,23 +172,23 @@ export const EmergencyPollProjector: React.FC<EmergencyPollProjectorProps> = ({
 
         {/* Countdown Timer Badge */}
         {poll.time_limit > 0 && poll.status === 'ACTIVE' && !isTimeUp && (
-          <div className="flex items-center gap-2 px-4 py-2 rounded-[2px] fluent-box-nested border border-amber-400 font-mono font-black text-xl sm:text-2xl shadow-lg">
-            <Clock className="w-6 h-6 text-amber-400 animate-spin" />
-            <span className={timeLeft <= 5 ? 'text-rose-400 animate-pulse text-2xl sm:text-3xl' : 'text-white'}>
+          <div className="flex items-center gap-2 px-4 py-2 rounded-[3px] fluent-acrylic-subpanel border border-amber-400/70 font-mono font-black text-xl sm:text-2xl tabular-nums">
+            <Clock className="w-6 h-6 text-amber-400" />
+            <span className={timeLeft <= 5 ? 'text-rose-400 text-2xl sm:text-3xl' : 'text-white'}>
               {timeLeft}s
             </span>
           </div>
         )}
 
         {isLocked && !isRevealed && (
-          <div className="px-4 py-2 rounded-[2px] bg-amber-950/60 border border-amber-400 text-amber-200 font-mono font-black text-sm sm:text-base flex items-center gap-2">
+          <div className="px-4 py-2 rounded-[3px] bg-amber-950/60 border border-amber-400 text-amber-200 font-mono font-black text-sm sm:text-base flex items-center gap-2">
             <Lock className="w-5 h-5" />
             {isTimeUp ? 'HẾT GIỜ (ĐÃ KHÓA BÌNH CHỌN)' : 'ĐÃ KHÓA BÌNH CHỌN'}
           </div>
         )}
 
         {isRevealed && (
-          <div className="px-4 py-2 rounded-[2px] bg-emerald-950/60 border border-emerald-400 text-emerald-200 font-mono font-black text-sm sm:text-base flex items-center gap-2">
+          <div className="px-4 py-2 rounded-[3px] bg-emerald-950/60 border border-emerald-400 text-emerald-200 font-mono font-black text-sm sm:text-base flex items-center gap-2">
             <Sparkles className="w-5 h-5" />
             KẾT QUẢ CUỐI CÙNG
           </div>
@@ -196,28 +196,28 @@ export const EmergencyPollProjector: React.FC<EmergencyPollProjectorProps> = ({
       </div>
 
       {/* Main Widescreen Stage Card (2-Column Split: Question Left, Options Right) */}
-      <div className="fluent-question-box p-4 sm:p-6 lg:p-7 shadow-2xl">
+      <div className="fluent-acrylic-panel rounded-[4px] border border-white/12 p-4 sm:p-6 lg:p-7 shadow-2xl">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-8 items-stretch">
           
           {/* LEFT COLUMN: Question, Context & Live Status */}
-          <div className="lg:col-span-5 flex flex-col justify-between space-y-4 fluent-box-nested rounded-[2px] p-4 sm:p-5 shadow-inner">
+          <div className="lg:col-span-5 flex flex-col justify-between space-y-4 fluent-acrylic-subpanel rounded-[3px] p-4 sm:p-5">
             <div className="space-y-3">
               {/* Source & Live Votes Badge */}
               <div className="flex items-center justify-between text-xs font-mono uppercase tracking-widest text-rose-300 font-bold flex-wrap gap-2">
-                <span className={`px-2.5 py-1 rounded-[2px] text-xs font-bold border flex items-center gap-1.5 shadow ${sourceConfig.badgeBg} ${sourceConfig.border} ${sourceConfig.text}`}>
+                <span className={`px-2.5 py-1 rounded-[2px] text-xs font-bold border flex items-center gap-1.5 ${sourceConfig.badgeBg} ${sourceConfig.border} ${sourceConfig.text}`}>
                   <SourceIcon className="w-3.5 h-3.5" />
                   <span>{poll.source_name || sourceConfig.label}</span>
                 </span>
 
-                <span className="flex items-center gap-1.5 text-[#F7CAC9] font-bold">
+                <span className="flex items-center gap-1.5 text-[#F7CAC9] font-bold tabular-nums">
                   <Users className="w-3.5 h-3.5" />
                   {totalVotes} / {activeCount} Khán giả
                 </span>
               </div>
 
               {poll.context_note && (
-                <div className="px-2.5 py-1 rounded-[2px] bg-white/10 border border-white/10 text-xs text-purple-200/90 italic">
-                  💬 {poll.context_note}
+                <div className="px-2.5 py-1.5 rounded-[2px] bg-white/5 border border-white/10 text-xs text-purple-200/90 italic">
+                  {poll.context_note}
                 </div>
               )}
 
@@ -234,12 +234,12 @@ export const EmergencyPollProjector: React.FC<EmergencyPollProjectorProps> = ({
 
             {/* Status / Dominant Winner Box */}
             {isRevealed && dominantOption ? (
-              <div className="p-3 sm:p-3.5 rounded-[2px] fluent-box border border-purple-400/50 space-y-1 animate-fadeIn shadow-lg">
+              <div className="p-3 sm:p-3.5 rounded-[3px] fluent-acrylic-panel border border-purple-400/50 space-y-1 animate-fadeIn">
                 <div className="text-[10px] font-mono uppercase tracking-widest text-purple-200 font-bold flex items-center gap-1.5">
                   <Award className="w-3.5 h-3.5 text-amber-400" />
                   <span>KẾT QUẢ DẪN ĐẦU</span>
                 </div>
-                <div className="text-sm sm:text-base lg:text-lg font-black text-white leading-tight">
+                <div className="text-sm sm:text-base lg:text-lg font-black text-white leading-tight tabular-nums">
                   {isDominantTie ? (
                     <span className="text-amber-300">KẾT QUẢ CÂN BẰNG GIỮA CÁC ĐÁP ÁN!</span>
                   ) : (
@@ -250,18 +250,18 @@ export const EmergencyPollProjector: React.FC<EmergencyPollProjectorProps> = ({
                 </div>
               </div>
             ) : (
-              <div className="p-3 sm:p-3.5 rounded-[2px] fluent-box border border-white/10 flex items-center justify-between gap-3">
+              <div className="p-3 sm:p-3.5 rounded-[3px] bg-[#0D0420]/70 border border-white/10 flex items-center justify-between gap-3">
                 <div>
                   <span className="text-[10px] font-mono uppercase text-white/50 font-bold block">
                     TRẠNG THÁI BÌNH CHỌN
                   </span>
                   <p className="text-xs sm:text-sm font-bold text-amber-300 mt-0.5">
                     {poll.status === 'ACTIVE'
-                      ? '🟢 Đang nhận bình chọn từ khán phòng...'
-                      : '🔒 Đã khóa bình chọn (Chờ công bố)'}
+                      ? 'Đang nhận bình chọn từ khán phòng...'
+                      : 'Đã khóa bình chọn (Chờ công bố)'}
                   </p>
                 </div>
-                <div className="w-3 h-3 rounded-full bg-emerald-400 animate-ping shrink-0" />
+                <div className={`w-2.5 h-2.5 rounded-[2px] shrink-0 ${poll.status === 'ACTIVE' ? 'bg-emerald-400' : 'bg-amber-400'}`} />
               </div>
             )}
           </div>
@@ -271,8 +271,6 @@ export const EmergencyPollProjector: React.FC<EmergencyPollProjectorProps> = ({
             <div className={`grid gap-2.5 sm:gap-3.5 ${
               stats.length <= 2
                 ? 'grid-cols-1'
-                : stats.length <= 4
-                ? 'grid-cols-1 sm:grid-cols-2'
                 : 'grid-cols-1 sm:grid-cols-2'
             }`}>
               {stats.map((item) => {
@@ -281,17 +279,17 @@ export const EmergencyPollProjector: React.FC<EmergencyPollProjectorProps> = ({
                 return (
                   <div
                     key={item.key}
-                    className={`p-3.5 sm:p-4 rounded-[2px] border flex flex-col justify-between space-y-2.5 shadow-xl transition-all relative overflow-hidden ${
+                    className={`p-3.5 sm:p-4 rounded-[3px] border flex flex-col justify-between space-y-2.5 shadow-xl transition-all relative overflow-hidden ${
                       isCorrect && isRevealed
-                        ? 'bg-emerald-950/40 border-emerald-400 ring-2 ring-emerald-400'
-                        : 'fluent-box-nested border-white/15 hover:border-white/30'
+                        ? 'bg-emerald-950/45 border-emerald-400 ring-1 ring-emerald-400/70'
+                        : 'fluent-acrylic-subpanel border-white/15 hover:border-white/30'
                     }`}
                   >
                     {/* Badge + Option Text + Vote count */}
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-start gap-3 sm:gap-4 min-w-0">
                         <span
-                          className="w-12 h-12 sm:w-14 sm:h-14 lg:w-16 lg:h-16 rounded-[2px] font-mono font-black text-2xl sm:text-3xl lg:text-4xl flex items-center justify-center shadow shrink-0 mt-0.5"
+                          className="w-12 h-12 sm:w-14 sm:h-14 lg:w-16 lg:h-16 rounded-[3px] font-mono font-black text-2xl sm:text-3xl lg:text-4xl flex items-center justify-center shadow shrink-0 mt-0.5 tabular-nums"
                           style={{
                             backgroundColor: `${item.color}25`,
                             color: item.color,
@@ -313,7 +311,7 @@ export const EmergencyPollProjector: React.FC<EmergencyPollProjectorProps> = ({
                       </div>
 
                       {/* Vote Count & Percent */}
-                      <div className="text-right shrink-0">
+                      <div className="text-right shrink-0 tabular-nums">
                         <span className="text-lg sm:text-2xl font-black font-mono block leading-none" style={{ color: item.color }}>
                           {item.count}
                         </span>

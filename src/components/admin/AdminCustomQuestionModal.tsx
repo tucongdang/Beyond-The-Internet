@@ -369,14 +369,14 @@ export const AdminCustomQuestionModal: React.FC<AdminCustomQuestionModalProps> =
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-[2px] bg-[#100526] border border-white/15 text-white/75 hover:text-white text-xs font-medium cursor-pointer"
+            className="fluent-acrylic-subpanel min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-[3px] border border-white/15 text-white/75 hover:text-white text-xs font-medium cursor-pointer"
           >
             Hủy
           </button>
           <button
             type="submit"
             form="form-custom-question-bti"
-            className="min-h-[44px] sm:min-h-[38px] px-5 py-2 rounded-[2px] bg-[#F7CAC9] hover:bg-[#f2b8b6] text-[#190839] font-black uppercase text-xs tracking-wider transition cursor-pointer"
+            className="min-h-[44px] sm:min-h-[38px] px-5 py-2 rounded-[3px] bg-[#F7CAC9] hover:bg-[#f2b8b6] text-[#190839] font-black uppercase text-xs tracking-wider transition cursor-pointer"
           >
             Lưu Câu Hỏi Vào Ngân Hàng
           </button>
@@ -406,7 +406,7 @@ export const AdminCustomQuestionModal: React.FC<AdminCustomQuestionModalProps> =
               onChange={(e) => setCustomQuestionId(e.target.value)}
               required
               placeholder="KD-01, TT-01, VD-01..."
-              className="w-full bg-[#100526] border border-white/10 focus:border-blue-500 rounded-[2px] px-3 py-2 text-white font-mono font-bold"
+              className="fluent-input w-full rounded-[3px] px-3 py-2 font-mono font-bold text-xs"
             />
           </div>
 
@@ -429,10 +429,10 @@ export const AdminCustomQuestionModal: React.FC<AdminCustomQuestionModalProps> =
                   setCustomCorrectKey('a:Đ,b:S,c:S,d:Đ');
                 }
               }}
-              className={`w-full bg-[#100526] border rounded-[2px] px-3 py-2 text-white font-medium transition ${
+              className={`fluent-select w-full rounded-[3px] px-3 py-2 font-medium text-xs transition ${
                 isVcnvRoundName
-                  ? 'border-cyan-500/50 bg-cyan-950/40 text-cyan-200 cursor-not-allowed'
-                  : 'border-white/10 focus:border-blue-500'
+                  ? '!border-cyan-500/50 !bg-cyan-950/40 !text-cyan-200 cursor-not-allowed'
+                  : ''
               }`}
             >
               <option value="MULTIPLE_CHOICE">Trắc nghiệm linh hoạt 2 - 4 lựa chọn (Khởi động / Về đích)</option>
@@ -461,7 +461,7 @@ export const AdminCustomQuestionModal: React.FC<AdminCustomQuestionModalProps> =
                 max={180}
                 value={customTimeLimit}
                 onChange={(e) => setCustomTimeLimit(Number(e.target.value))}
-                className="w-20 bg-[#100526] border border-white/10 focus:border-blue-500 rounded-[2px] px-3 py-2 text-white font-mono font-bold tabular-nums text-center"
+                className="fluent-input w-20 rounded-[3px] px-3 py-2 font-mono font-bold tabular-nums text-center text-xs"
               />
               <div className="flex flex-wrap gap-1 flex-1">
                 {[5, 15, 20, 30, 60, 90].map((sec) => (
@@ -469,10 +469,10 @@ export const AdminCustomQuestionModal: React.FC<AdminCustomQuestionModalProps> =
                     key={sec}
                     type="button"
                     onClick={() => setCustomTimeLimit(sec)}
-                    className={`min-h-[32px] px-2 py-1 rounded-[2px] text-[10px] font-mono font-bold tabular-nums cursor-pointer ${
+                    className={`min-h-[32px] px-2 py-1 rounded-[2px] text-[10px] font-mono font-bold tabular-nums cursor-pointer border ${
                       customTimeLimit === sec
-                        ? 'bg-blue-600 text-white'
-                        : 'bg-[#100526] text-white/60 hover:text-white'
+                        ? 'bg-blue-600 text-white border-blue-400/50'
+                        : 'bg-white/5 border-white/10 text-white/60 hover:text-white'
                     }`}
                   >
                     {sec}s
@@ -510,7 +510,7 @@ export const AdminCustomQuestionModal: React.FC<AdminCustomQuestionModalProps> =
                   }
                 }
               }}
-              className="w-full bg-[#100526] border border-white/10 focus:border-blue-500 rounded-[2px] px-3 py-2 text-white font-medium"
+              className="fluent-select w-full rounded-[3px] px-3 py-2 font-medium text-xs"
             >
               <option value="Vòng 1: Khởi động chung">🎯 Vòng 1: Khởi động chung (Mã KDC / KD)</option>
               <option value="Vòng 2: Vượt chướng ngại vật">🧩 Vòng 2: Vượt chướng ngại vật (Mã VCNV)</option>
@@ -539,7 +539,7 @@ export const AdminCustomQuestionModal: React.FC<AdminCustomQuestionModalProps> =
                   }
                 }}
                 placeholder="Nhập tên vòng tùy chỉnh (VD: Vòng Phụ, Vòng Khán Giả...)"
-                className="w-full bg-[#100526] border border-blue-500/60 focus:border-blue-400 rounded-[2px] px-3 py-2 text-white font-medium"
+                className="fluent-input w-full rounded-[3px] px-3 py-2 font-medium text-xs"
               />
             )}
           </div>
@@ -553,7 +553,7 @@ export const AdminCustomQuestionModal: React.FC<AdminCustomQuestionModalProps> =
             onChange={(e) => setCustomQuestionText(e.target.value)}
             placeholder="Nhập nội dung câu hỏi chi tiết..."
             required
-            className="w-full bg-[#100526] border border-white/10 focus:border-blue-500 rounded-[2px] px-3 py-2 text-white"
+            className="fluent-textarea w-full rounded-[3px] px-3 py-2 text-xs"
           />
         </div>
 
@@ -564,7 +564,7 @@ export const AdminCustomQuestionModal: React.FC<AdminCustomQuestionModalProps> =
               <select
                 value={customMediaType}
                 onChange={(e) => setCustomMediaType(e.target.value as 'NONE' | 'IMAGE' | 'AUDIO' | 'VIDEO')}
-                className="w-full bg-[#100526] border border-white/10 focus:border-blue-500 rounded-[2px] px-3 py-2 text-white"
+                className="fluent-select w-full rounded-[3px] px-3 py-2 text-xs"
               >
                 <option value="NONE">Không đính kèm</option>
                 <option value="IMAGE">Hình ảnh</option>
@@ -580,13 +580,13 @@ export const AdminCustomQuestionModal: React.FC<AdminCustomQuestionModalProps> =
                   value={customMediaUrl}
                   onChange={(e) => setCustomMediaUrl(e.target.value)}
                   placeholder={`Nhập link ${customMediaType.toLowerCase()}...`}
-                  className="w-full bg-[#100526] border border-white/10 focus:border-blue-500 rounded-[2px] px-3 py-2 text-white"
+                  className="fluent-input w-full rounded-[3px] px-3 py-2 text-xs"
                 />
               </div>
             )}
             {(customMediaType === 'VIDEO' || customMediaType === 'AUDIO') && (
               <div className="sm:col-span-2 flex items-center gap-2 pt-1">
-                <label className="inline-flex items-center gap-2 text-xs font-semibold text-amber-300 cursor-pointer bg-[#100526] border border-amber-500/30 px-3.5 py-2 rounded-[2px]">
+                <label className="fluent-acrylic-subpanel inline-flex items-center gap-2 text-xs font-semibold text-amber-300 cursor-pointer border border-amber-500/30 px-3.5 py-2 rounded-[3px]">
                   <input
                     type="checkbox"
                     checked={customMediaAutoplay}
@@ -601,10 +601,10 @@ export const AdminCustomQuestionModal: React.FC<AdminCustomQuestionModalProps> =
         )}
 
         {customRoundType === 'VCNV' ? (
-          <div className="p-4 bg-[#100526] border border-cyan-500/30 rounded-[2px] space-y-3">
-            <div className="text-cyan-300 font-mono font-bold flex items-center justify-between text-xs">
+          <div className="fluent-acrylic-subpanel p-4 border border-cyan-500/30 rounded-[3px] space-y-3">
+            <div className="text-cyan-300 font-mono font-bold flex items-center justify-between text-xs border-b border-white/10 pb-2.5">
               <span>Nội Dung Gói Vượt Chướng Ngại Vật (VCNV)</span>
-              <span className="text-[10px] text-cyan-200 bg-[#100526] px-2 py-0.5 rounded-[2px] border border-cyan-500/30">Gói VCNV</span>
+              <span className="text-[10px] text-cyan-200 bg-white/5 px-2 py-0.5 rounded-[2px] border border-cyan-500/30">Gói VCNV</span>
             </div>
 
             <div>
@@ -615,7 +615,7 @@ export const AdminCustomQuestionModal: React.FC<AdminCustomQuestionModalProps> =
                 onChange={(e) => setCustomCorrectKey(e.target.value)}
                 placeholder="DEEPFAKE..."
                 required
-                className="w-full bg-[#100526] border border-amber-500/40 rounded-[2px] px-3 py-1.5 text-amber-300 font-mono font-bold uppercase"
+                className="fluent-input w-full rounded-[3px] px-3 py-1.5 !text-amber-300 font-mono font-bold uppercase text-xs"
               />
             </div>
 
@@ -627,28 +627,28 @@ export const AdminCustomQuestionModal: React.FC<AdminCustomQuestionModalProps> =
                   value={customOptionA}
                   onChange={(e) => setCustomOptionA(e.target.value)}
                   placeholder="Hàng ngang 1..."
-                  className="bg-[#100526] border border-white/10 rounded-[2px] px-3 py-1.5 text-white font-mono uppercase"
+                  className="fluent-input rounded-[3px] px-3 py-1.5 font-mono uppercase text-xs"
                 />
                 <input
                   type="text"
                   value={customOptionB}
                   onChange={(e) => setCustomOptionB(e.target.value)}
                   placeholder="Hàng ngang 2..."
-                  className="bg-[#100526] border border-white/10 rounded-[2px] px-3 py-1.5 text-white font-mono uppercase"
+                  className="fluent-input rounded-[3px] px-3 py-1.5 font-mono uppercase text-xs"
                 />
                 <input
                   type="text"
                   value={customOptionC}
                   onChange={(e) => setCustomOptionC(e.target.value)}
                   placeholder="Hàng ngang 3..."
-                  className="bg-[#100526] border border-white/10 rounded-[2px] px-3 py-1.5 text-white font-mono uppercase"
+                  className="fluent-input rounded-[3px] px-3 py-1.5 font-mono uppercase text-xs"
                 />
                 <input
                   type="text"
                   value={customOptionD}
                   onChange={(e) => setCustomOptionD(e.target.value)}
                   placeholder="Hàng ngang 4..."
-                  className="bg-[#100526] border border-white/10 rounded-[2px] px-3 py-1.5 text-white font-mono uppercase"
+                  className="fluent-input rounded-[3px] px-3 py-1.5 font-mono uppercase text-xs"
                 />
               </div>
             </div>
@@ -660,12 +660,12 @@ export const AdminCustomQuestionModal: React.FC<AdminCustomQuestionModalProps> =
                 value={customOptionE}
                 onChange={(e) => setCustomOptionE(e.target.value)}
                 placeholder="Nội dung Ô Trung Tâm..."
-                className="w-full bg-[#100526] border border-white/10 rounded-[2px] px-3 py-1.5 text-amber-200 font-mono uppercase"
+                className="fluent-input w-full rounded-[3px] px-3 py-1.5 !text-amber-200 font-mono uppercase text-xs"
               />
             </div>
           </div>
         ) : (customRoundType === 'SHORT_ANSWER' || customRoundType === 'FILL_IN_BLANK') ? (
-          <div className="p-4 bg-[#100526] border border-cyan-500/30 rounded-[2px] space-y-2">
+          <div className="fluent-acrylic-subpanel p-4 border border-cyan-500/30 rounded-[3px] space-y-2">
             <label className="block text-cyan-300 font-mono font-bold">
               Từ Khóa / Chuỗi Đáp Án Đúng (Hệ thống sẽ tự so khớp không phân biệt hoa thường)
             </label>
@@ -675,16 +675,16 @@ export const AdminCustomQuestionModal: React.FC<AdminCustomQuestionModalProps> =
               onChange={(e) => setCustomCorrectKey(e.target.value)}
               required
               placeholder="Ví dụ: 1986, NGHỊ ĐỊNH 13, CẦN THƠ..."
-              className="w-full bg-[#100526] border border-cyan-500/40 focus:border-cyan-400 rounded-[2px] px-3.5 py-2 text-white font-mono font-bold uppercase"
+              className="fluent-input w-full rounded-[3px] px-3.5 py-2 font-mono font-bold uppercase text-xs"
             />
           </div>
         ) : customRoundType === 'TRUE_FALSE_4' ? (
-          <div className="p-4 bg-[#100526] border border-purple-500/30 rounded-[2px] space-y-3">
-            <div className="flex items-center justify-between">
+          <div className="fluent-acrylic-subpanel p-4 border border-purple-500/30 rounded-[3px] space-y-3">
+            <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
               <label className="text-purple-300 font-mono font-bold">
                 4 Mệnh Đề / Ý Đánh Giá Đúng - Sai (Theo Hình / Tình Huống)
               </label>
-              <span className="text-[10px] font-mono text-purple-200 bg-[#100526] px-2 py-0.5 rounded-[2px] border border-purple-500/30">
+              <span className="text-[10px] font-mono text-purple-200 bg-white/5 px-2 py-0.5 rounded-[2px] border border-purple-500/30">
                 Key format: a:Đ,b:S,c:S,d:Đ
               </span>
             </div>
@@ -718,7 +718,7 @@ export const AdminCustomQuestionModal: React.FC<AdminCustomQuestionModalProps> =
                       value={item.val}
                       onChange={(e) => item.setVal(e.target.value)}
                       placeholder={`Nội dung nhận định ${item.key}...`}
-                      className="flex-1 bg-[#100526] border border-white/10 rounded-[2px] px-3 py-1.5 text-white"
+                      className="fluent-input flex-1 rounded-[3px] px-3 py-1.5 text-xs"
                     />
                     <div className="flex rounded-[2px] overflow-hidden border border-white/10">
                       <button
@@ -727,7 +727,7 @@ export const AdminCustomQuestionModal: React.FC<AdminCustomQuestionModalProps> =
                         className={`px-2.5 py-1.5 text-xs font-mono font-bold transition cursor-pointer ${
                           currentVal === 'Đ'
                             ? 'bg-emerald-600 text-white'
-                            : 'bg-[#100526] text-white/50 hover:text-white'
+                            : 'bg-white/5 text-white/50 hover:text-white'
                         }`}
                       >
                         ĐÚNG
@@ -738,7 +738,7 @@ export const AdminCustomQuestionModal: React.FC<AdminCustomQuestionModalProps> =
                         className={`px-2.5 py-1.5 text-xs font-mono font-bold transition cursor-pointer ${
                           currentVal === 'S'
                             ? 'bg-rose-600 text-white'
-                            : 'bg-[#100526] text-white/50 hover:text-white'
+                            : 'bg-white/5 text-white/50 hover:text-white'
                         }`}
                       >
                         SAI
@@ -750,8 +750,8 @@ export const AdminCustomQuestionModal: React.FC<AdminCustomQuestionModalProps> =
             </div>
           </div>
         ) : customRoundType === 'TRUE_FALSE' ? (
-          <div className="p-4 bg-[#100526] border border-purple-500/30 rounded-[2px] space-y-3">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border border-blue-500/20 p-2.5 rounded-[2px]">
+          <div className="fluent-acrylic-subpanel p-4 border border-purple-500/30 rounded-[3px] space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/10 pb-2.5">
               <span className="text-purple-300 font-mono font-bold text-xs">
                 Cấu hình Câu hỏi Đúng / Sai
               </span>
@@ -764,7 +764,7 @@ export const AdminCustomQuestionModal: React.FC<AdminCustomQuestionModalProps> =
                   value={customOptionA}
                   onChange={(e) => setCustomOptionA(e.target.value)}
                   placeholder="Mặc định: Đúng"
-                  className="w-full bg-[#100526] border border-white/10 focus:border-purple-500 rounded-[2px] px-3 py-2 text-white"
+                  className="fluent-input w-full rounded-[3px] px-3 py-2 text-xs"
                 />
               </div>
               <div>
@@ -774,7 +774,7 @@ export const AdminCustomQuestionModal: React.FC<AdminCustomQuestionModalProps> =
                   value={customOptionB}
                   onChange={(e) => setCustomOptionB(e.target.value)}
                   placeholder="Mặc định: Sai"
-                  className="w-full bg-[#100526] border border-white/10 focus:border-purple-500 rounded-[2px] px-3 py-2 text-white"
+                  className="fluent-input w-full rounded-[3px] px-3 py-2 text-xs"
                 />
               </div>
             </div>
@@ -784,7 +784,7 @@ export const AdminCustomQuestionModal: React.FC<AdminCustomQuestionModalProps> =
                 <select
                   value={customCorrectKey}
                   onChange={(e) => setCustomCorrectKey(e.target.value)}
-                  className="w-full bg-[#100526] border border-white/10 focus:border-purple-500 rounded-[2px] px-3 py-2 text-white font-mono font-bold"
+                  className="fluent-select w-full rounded-[3px] px-3 py-2 font-mono font-bold text-xs"
                 >
                   <option value="A">Đáp án là ĐÚNG</option>
                   <option value="B">Đáp án là SAI</option>
@@ -797,14 +797,14 @@ export const AdminCustomQuestionModal: React.FC<AdminCustomQuestionModalProps> =
                   value={customCategory}
                   onChange={(e) => setCustomCategory(e.target.value)}
                   placeholder="An ninh mạng, Căn cứ pháp lý..."
-                  className="w-full bg-[#100526] border border-white/10 focus:border-blue-500 rounded-[2px] px-3 py-2 text-white"
+                  className="fluent-input w-full rounded-[3px] px-3 py-2 text-xs"
                 />
               </div>
             </div>
           </div>
         ) : (customRoundType === 'MULTIPLE_CHOICE' || customRoundType === 'IMAGE_POLL') ? (
-          <div className="space-y-3 bg-[#100526] p-3.5 rounded-[2px] border border-white/10">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-[#100526] border border-blue-500/20 p-2.5 rounded-[2px]">
+          <div className="fluent-acrylic-subpanel space-y-3 p-3.5 rounded-[3px] border border-white/10">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/10 pb-2.5">
               <span className="text-blue-300 font-mono font-bold text-xs">
                 Số lượng lựa chọn trắc nghiệm:
               </span>
@@ -821,10 +821,10 @@ export const AdminCustomQuestionModal: React.FC<AdminCustomQuestionModalProps> =
                         setCustomCorrectKey('A');
                       }
                     }}
-                    className={`min-h-[32px] px-3 py-1 rounded-[2px] font-mono text-xs font-bold transition cursor-pointer ${
+                    className={`min-h-[32px] px-3 py-1 rounded-[2px] font-mono text-xs font-bold transition cursor-pointer border ${
                       customOptionCount === num
-                        ? 'bg-blue-600 text-white'
-                        : 'bg-[#100526] text-white/60 hover:text-white'
+                        ? 'bg-blue-600 text-white border-blue-400/50'
+                        : 'bg-white/5 border-white/10 text-white/60 hover:text-white'
                     }`}
                   >
                     {num} phương án ({num === 2 ? 'A, B' : num === 3 ? 'A, B, C' : 'A, B, C, D'})
@@ -842,7 +842,7 @@ export const AdminCustomQuestionModal: React.FC<AdminCustomQuestionModalProps> =
                     onChange={(e) => setCustomOptionA(e.target.value)}
                     placeholder="Nội dung phương án A..."
                     required
-                    className="w-full bg-[#100526] border border-white/10 focus:border-blue-500 rounded-[2px] px-3 py-2 text-white"
+                    className="fluent-input w-full rounded-[3px] px-3 py-2 text-xs"
                   />
                 </div>
                 {customRoundType === 'IMAGE_POLL' && (
@@ -854,7 +854,7 @@ export const AdminCustomQuestionModal: React.FC<AdminCustomQuestionModalProps> =
                       onChange={(e) => setCustomOptionImageA(e.target.value)}
                       placeholder="https://..."
                       required
-                      className="w-full bg-[#100526] border border-blue-500/30 focus:border-blue-400 rounded-[2px] px-3 py-2 text-white text-xs"
+                      className="fluent-input w-full rounded-[3px] px-3 py-2 text-xs"
                     />
                   </div>
                 )}
@@ -868,7 +868,7 @@ export const AdminCustomQuestionModal: React.FC<AdminCustomQuestionModalProps> =
                     onChange={(e) => setCustomOptionB(e.target.value)}
                     placeholder="Nội dung phương án B..."
                     required
-                    className="w-full bg-[#100526] border border-white/10 focus:border-blue-500 rounded-[2px] px-3 py-2 text-white"
+                    className="fluent-input w-full rounded-[3px] px-3 py-2 text-xs"
                   />
                 </div>
                 {customRoundType === 'IMAGE_POLL' && (
@@ -880,7 +880,7 @@ export const AdminCustomQuestionModal: React.FC<AdminCustomQuestionModalProps> =
                       onChange={(e) => setCustomOptionImageB(e.target.value)}
                       placeholder="https://..."
                       required
-                      className="w-full bg-[#100526] border border-blue-500/30 focus:border-blue-400 rounded-[2px] px-3 py-2 text-white text-xs"
+                      className="fluent-input w-full rounded-[3px] px-3 py-2 text-xs"
                     />
                   </div>
                 )}
@@ -894,7 +894,7 @@ export const AdminCustomQuestionModal: React.FC<AdminCustomQuestionModalProps> =
                       value={customOptionC}
                       onChange={(e) => setCustomOptionC(e.target.value)}
                       placeholder="Nội dung phương án C..."
-                      className="w-full bg-[#100526] border border-white/10 focus:border-blue-500 rounded-[2px] px-3 py-2 text-white"
+                      className="fluent-input w-full rounded-[3px] px-3 py-2 text-xs"
                     />
                   </div>
                   {customRoundType === 'IMAGE_POLL' && (
@@ -906,7 +906,7 @@ export const AdminCustomQuestionModal: React.FC<AdminCustomQuestionModalProps> =
                         onChange={(e) => setCustomOptionImageC(e.target.value)}
                         placeholder="https://..."
                         required
-                        className="w-full bg-[#100526] border border-blue-500/30 focus:border-blue-400 rounded-[2px] px-3 py-2 text-white text-xs"
+                        className="fluent-input w-full rounded-[3px] px-3 py-2 text-xs"
                       />
                     </div>
                   )}
@@ -921,7 +921,7 @@ export const AdminCustomQuestionModal: React.FC<AdminCustomQuestionModalProps> =
                       value={customOptionD}
                       onChange={(e) => setCustomOptionD(e.target.value)}
                       placeholder="Nội dung phương án D..."
-                      className="w-full bg-[#100526] border border-white/10 focus:border-blue-500 rounded-[2px] px-3 py-2 text-white"
+                      className="fluent-input w-full rounded-[3px] px-3 py-2 text-xs"
                     />
                   </div>
                   {customRoundType === 'IMAGE_POLL' && (
@@ -933,7 +933,7 @@ export const AdminCustomQuestionModal: React.FC<AdminCustomQuestionModalProps> =
                         onChange={(e) => setCustomOptionImageD(e.target.value)}
                         placeholder="https://..."
                         required
-                        className="w-full bg-[#100526] border border-blue-500/30 focus:border-blue-400 rounded-[2px] px-3 py-2 text-white text-xs"
+                        className="fluent-input w-full rounded-[3px] px-3 py-2 text-xs"
                       />
                     </div>
                   )}
@@ -946,7 +946,7 @@ export const AdminCustomQuestionModal: React.FC<AdminCustomQuestionModalProps> =
                 <select
                   value={customCorrectKey}
                   onChange={(e) => setCustomCorrectKey(e.target.value)}
-                  className="w-full bg-[#100526] border border-white/10 focus:border-blue-500 rounded-[2px] px-3 py-2 text-white font-mono font-bold"
+                  className="fluent-select w-full rounded-[3px] px-3 py-2 font-mono font-bold text-xs"
                 >
                   <option value="A">Phương án A</option>
                   <option value="B">Phương án B</option>
@@ -961,21 +961,21 @@ export const AdminCustomQuestionModal: React.FC<AdminCustomQuestionModalProps> =
                   value={customCategory}
                   onChange={(e) => setCustomCategory(e.target.value)}
                   placeholder="An ninh mạng, Căn cứ pháp lý..."
-                  className="w-full bg-[#100526] border border-white/10 focus:border-blue-500 rounded-[2px] px-3 py-2 text-white"
+                  className="fluent-input w-full rounded-[3px] px-3 py-2 text-xs"
                 />
               </div>
             </div>
           </div>
         ) : customRoundType === 'SEQUENCING' ? (
-          <div className="space-y-3 bg-[#100526] p-3.5 rounded-[2px] border border-white/10">
-            <div className="p-2.5 bg-[#100526] border border-amber-500/20 rounded-[2px] text-amber-300 font-mono text-xs flex flex-wrap items-center justify-between gap-2">
+          <div className="fluent-acrylic-subpanel space-y-3 p-3.5 rounded-[3px] border border-white/10">
+            <div className="pb-2.5 border-b border-white/10 text-amber-300 font-mono text-xs flex flex-wrap items-center justify-between gap-2">
               <span className="flex items-center gap-1.5 font-bold">
                 🧩 Thiết lập danh sách các mục (từ 4 đến 10) và Trình tự chuẩn
               </span>
-              <span className="bg-[#100526] px-2 py-0.5 rounded-[2px] text-[10px] font-bold">Khởi động &amp; Tăng tốc</span>
+              <span className="bg-white/5 border border-amber-500/20 px-2 py-0.5 rounded-[2px] text-[10px] font-bold">Khởi động &amp; Tăng tốc</span>
             </div>
 
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-[#100526] border border-white/10 p-2.5 rounded-[2px]">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-white/10">
               <span className="text-white/70 font-mono font-bold text-xs">
                 Số lượng mục sắp xếp (4 ➔ 10 mục):
               </span>
@@ -989,10 +989,10 @@ export const AdminCustomQuestionModal: React.FC<AdminCustomQuestionModalProps> =
                       const keys = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'].slice(0, num);
                       setCustomCorrectKey(keys.join('-'));
                     }}
-                    className={`min-h-[32px] px-2.5 py-1 rounded-[2px] font-mono text-xs font-bold tabular-nums transition cursor-pointer ${
+                    className={`min-h-[32px] px-2.5 py-1 rounded-[2px] font-mono text-xs font-bold tabular-nums transition cursor-pointer border ${
                       customOptionCount === num
-                        ? 'bg-amber-500 text-slate-950'
-                        : 'bg-[#100526] text-white/60 hover:text-white'
+                        ? 'bg-amber-500 text-slate-950 border-amber-300'
+                        : 'bg-white/5 border-white/10 text-white/60 hover:text-white'
                     }`}
                   >
                     {num} mục
@@ -1023,7 +1023,7 @@ export const AdminCustomQuestionModal: React.FC<AdminCustomQuestionModalProps> =
                       value={val}
                       onChange={(e) => set(e.target.value)}
                       placeholder={`Nội dung mục ${key}...`}
-                      className="w-full bg-[#100526] border border-white/10 focus:border-amber-400 rounded-[2px] px-3 py-2 text-white text-xs sm:text-sm"
+                      className="fluent-input w-full rounded-[3px] px-3 py-2 text-xs sm:text-sm"
                     />
                   </div>
                 ))}
@@ -1037,7 +1037,7 @@ export const AdminCustomQuestionModal: React.FC<AdminCustomQuestionModalProps> =
                   value={customCorrectKey}
                   onChange={(e) => setCustomCorrectKey(e.target.value.toUpperCase())}
                   placeholder="A-B-C-D"
-                  className="flex-1 bg-[#100526] border border-amber-500/40 focus:border-amber-400 rounded-[2px] px-3.5 py-2 text-amber-300 font-mono font-bold uppercase text-sm"
+                  className="fluent-input flex-1 rounded-[3px] px-3.5 py-2 !text-amber-300 font-mono font-bold uppercase text-sm"
                 />
                 <div className="flex gap-1.5">
                   <button
@@ -1046,7 +1046,7 @@ export const AdminCustomQuestionModal: React.FC<AdminCustomQuestionModalProps> =
                       const keys = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'].slice(0, customOptionCount);
                       setCustomCorrectKey(keys.join('-'));
                     }}
-                    className="px-2.5 py-1.5 bg-[#100526] text-amber-300 rounded-[2px] font-mono text-[10px] font-bold border border-amber-500/30 cursor-pointer"
+                    className="px-2.5 py-1.5 bg-white/5 text-amber-300 rounded-[2px] font-mono text-[10px] font-bold border border-amber-500/30 cursor-pointer"
                   >
                     Chuẩn {['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'].slice(0, customOptionCount).join('-')}
                   </button>
@@ -1056,7 +1056,7 @@ export const AdminCustomQuestionModal: React.FC<AdminCustomQuestionModalProps> =
                       const keys = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'].slice(0, customOptionCount).reverse();
                       setCustomCorrectKey(keys.join('-'));
                     }}
-                    className="px-2.5 py-1.5 bg-[#100526] text-white rounded-[2px] font-mono text-[10px] border border-white/10 cursor-pointer"
+                    className="px-2.5 py-1.5 bg-white/5 text-white rounded-[2px] font-mono text-[10px] border border-white/10 cursor-pointer"
                   >
                     Đảo {['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'].slice(0, customOptionCount).reverse().join('-')}
                   </button>
@@ -1074,7 +1074,7 @@ export const AdminCustomQuestionModal: React.FC<AdminCustomQuestionModalProps> =
                   value={customOptionA}
                   onChange={(e) => setCustomOptionA(e.target.value)}
                   placeholder="Nội dung phương án A..."
-                  className="w-full bg-[#100526] border border-white/10 focus:border-blue-500 rounded-[2px] px-3 py-2 text-white"
+                  className="fluent-input w-full rounded-[3px] px-3 py-2 text-xs"
                 />
               </div>
               <div>
@@ -1084,7 +1084,7 @@ export const AdminCustomQuestionModal: React.FC<AdminCustomQuestionModalProps> =
                   value={customOptionB}
                   onChange={(e) => setCustomOptionB(e.target.value)}
                   placeholder="Nội dung phương án B..."
-                  className="w-full bg-[#100526] border border-white/10 focus:border-blue-500 rounded-[2px] px-3 py-2 text-white"
+                  className="fluent-input w-full rounded-[3px] px-3 py-2 text-xs"
                 />
               </div>
               <div>
@@ -1094,7 +1094,7 @@ export const AdminCustomQuestionModal: React.FC<AdminCustomQuestionModalProps> =
                   value={customOptionC}
                   onChange={(e) => setCustomOptionC(e.target.value)}
                   placeholder="Nội dung phương án C..."
-                  className="w-full bg-[#100526] border border-white/10 focus:border-blue-500 rounded-[2px] px-3 py-2 text-white"
+                  className="fluent-input w-full rounded-[3px] px-3 py-2 text-xs"
                 />
               </div>
               <div>
@@ -1104,7 +1104,7 @@ export const AdminCustomQuestionModal: React.FC<AdminCustomQuestionModalProps> =
                   value={customOptionD}
                   onChange={(e) => setCustomOptionD(e.target.value)}
                   placeholder="Nội dung phương án D..."
-                  className="w-full bg-[#100526] border border-white/10 focus:border-blue-500 rounded-[2px] px-3 py-2 text-white"
+                  className="fluent-input w-full rounded-[3px] px-3 py-2 text-xs"
                 />
               </div>
             </div>
@@ -1118,7 +1118,7 @@ export const AdminCustomQuestionModal: React.FC<AdminCustomQuestionModalProps> =
                     value={customOptionE}
                     onChange={(e) => setCustomOptionE(e.target.value)}
                     placeholder="Nội dung phương án E..."
-                    className="w-full bg-[#100526] border border-white/10 focus:border-blue-500 rounded-[2px] px-3 py-2 text-white"
+                    className="fluent-input w-full rounded-[3px] px-3 py-2 text-xs"
                   />
                 </div>
                 <div>
@@ -1128,7 +1128,7 @@ export const AdminCustomQuestionModal: React.FC<AdminCustomQuestionModalProps> =
                     value={customOptionF}
                     onChange={(e) => setCustomOptionF(e.target.value)}
                     placeholder="Nội dung phương án F..."
-                    className="w-full bg-[#100526] border border-white/10 focus:border-blue-500 rounded-[2px] px-3 py-2 text-white"
+                    className="fluent-input w-full rounded-[3px] px-3 py-2 text-xs"
                   />
                 </div>
               </div>
@@ -1140,7 +1140,7 @@ export const AdminCustomQuestionModal: React.FC<AdminCustomQuestionModalProps> =
                 <select
                   value={customCorrectKey}
                   onChange={(e) => setCustomCorrectKey(e.target.value)}
-                  className="w-full bg-[#100526] border border-white/10 focus:border-blue-500 rounded-[2px] px-3 py-2 text-white font-mono font-bold"
+                  className="fluent-select w-full rounded-[3px] px-3 py-2 font-mono font-bold text-xs"
                 >
                   <option value="A">Phương án A</option>
                   <option value="B">Phương án B</option>
@@ -1162,7 +1162,7 @@ export const AdminCustomQuestionModal: React.FC<AdminCustomQuestionModalProps> =
                   value={customCategory}
                   onChange={(e) => setCustomCategory(e.target.value)}
                   placeholder="An ninh mạng, Pháp luật, Kỹ thuật..."
-                  className="w-full bg-[#100526] border border-white/10 focus:border-blue-500 rounded-[2px] px-3 py-2 text-white"
+                  className="fluent-input w-full rounded-[3px] px-3 py-2 text-xs"
                 />
               </div>
             </div>
@@ -1178,7 +1178,7 @@ export const AdminCustomQuestionModal: React.FC<AdminCustomQuestionModalProps> =
             value={customExplanation}
             onChange={(e) => setCustomExplanation(e.target.value)}
             placeholder="Căn cứ pháp lý, chuẩn kỹ thuật hoặc bài học rút ra..."
-            className="w-full bg-[#100526] border border-white/10 focus:border-blue-500 rounded-[2px] px-3 py-2 text-white"
+            className="fluent-textarea w-full rounded-[3px] px-3 py-2 text-xs"
           />
         </div>
       </form>

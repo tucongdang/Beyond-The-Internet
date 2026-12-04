@@ -240,7 +240,7 @@ export const AudienceDesktopSidebar: React.FC<AudienceDesktopSidebarProps> = Rea
           >
             <Keyboard className="w-4 h-4 shrink-0" />
             {isQuestionActive && (
-              <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400 border border-[#0D0420]" />
+              <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-[2px] bg-emerald-400 border border-[#0D0420]" />
             )}
           </button>
 
@@ -297,16 +297,16 @@ export const AudienceDesktopSidebar: React.FC<AudienceDesktopSidebarProps> = Rea
         <>
           {/* Backdrop click to close on tablet viewports */}
           <div 
-            className="hidden sm:block fixed inset-0 bg-black/50 backdrop-blur-sm z-[45] xl:bg-transparent xl:pointer-events-none transition-opacity cursor-pointer"
+            className="hidden sm:block fixed inset-0 bg-black/55 backdrop-blur-[24px] z-[45] xl:bg-transparent xl:backdrop-blur-none xl:pointer-events-none transition-opacity cursor-pointer"
             onClick={() => setIsOpen(false)}
           />
 
           <div
             id="audience-floating-tab-panel"
-            className="hidden sm:flex fixed right-0 top-14 bottom-0 w-[85vw] sm:w-[360px] lg:w-[400px] max-w-full z-[46] rounded-l-[2px] fluent-box bg-[#160832] border-y border-l border-white/15 shadow-2xl flex-col overflow-hidden animate-slideInRight"
+            className="hidden sm:flex fixed right-0 top-14 bottom-0 w-[85vw] sm:w-[360px] lg:w-[400px] max-w-full z-[46] rounded-l-[4px] fluent-acrylic-panel bg-[#12062A]/88 backdrop-blur-[24px] saturate-150 border-y border-l border-white/15 shadow-2xl flex-col overflow-hidden animate-slideInRight"
           >
             {/* Header: Tabs selector and Close button */}
-            <div className="p-3.5 pb-2.5 border-b border-white/15 fluent-box-nested bg-[#100526] flex flex-col gap-2">
+            <div className="p-3.5 pb-2.5 border-b border-white/15 fluent-box-nested bg-[#100526]/80 flex flex-col gap-2">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <div className="p-1.5 rounded-[2px] fluent-box text-[#F7CAC9] border border-[#F7CAC9]/30">
@@ -362,7 +362,7 @@ export const AudienceDesktopSidebar: React.FC<AudienceDesktopSidebarProps> = Rea
                   <Keyboard className="w-3.5 h-3.5 shrink-0" />
                   <span className="truncate">{localLanguage !== 'vi' ? 'Keys' : 'Phím Tắt'}</span>
                   {isQuestionActive && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 absolute top-1 right-1" />
+                    <span className="w-1.5 h-1.5 rounded-[2px] bg-emerald-400 absolute top-1 right-1" />
                   )}
                 </button>
 
@@ -422,7 +422,7 @@ export const AudienceDesktopSidebar: React.FC<AudienceDesktopSidebarProps> = Rea
                             <h4 className="font-extrabold text-sm text-white truncate max-w-[150px]">
                               {user?.name || (localLanguage !== 'vi' ? 'Audience' : 'Khán Giả')}
                             </h4>
-                            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" title={t("sidebar_connecting", localLanguage)} />
+                            <span className="w-2 h-2 rounded-[2px] bg-emerald-400 animate-pulse shrink-0" title={t("sidebar_connecting", localLanguage)} />
                           </div>
                           <p className="text-[11px] font-mono text-[#F7CAC9]/80 truncate">
                             MSSV / ID: <strong className="text-white">{user ? getUserDisplayUid(user) : 'N/A'}</strong>

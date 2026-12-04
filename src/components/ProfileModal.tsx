@@ -726,10 +726,10 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
         bodyClassName="p-0"
       >
         {/* Avatar Section */}
-        <div className="p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4 border-b border-white/10 bg-[#100526]">
+        <div className="p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4 border-b border-white/10 fluent-acrylic-subpanel !rounded-none">
           <div className="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
             <div className="relative group shrink-0">
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-[2px] bg-[#160832] border border-white/15 flex items-center justify-center overflow-hidden">
+              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-[3px] fluent-acrylic-subpanel flex items-center justify-center overflow-hidden">
                 <img
                   src={`https://api.dicebear.com/7.x/bottts/svg?seed=${avatarSeed}&backgroundColor=transparent`}
                   alt="Avatar"
@@ -754,7 +754,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 <span className="px-2.5 py-0.5 rounded-[2px] text-[10px] sm:text-xs font-mono font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
                   MSSV: {user.mssv}
                 </span>
-                <span className="px-2.5 py-0.5 rounded-[2px] text-[10px] sm:text-xs font-mono font-semibold bg-[#160832] text-[#B6A6D8] border border-white/15">
+                <span className="px-2.5 py-0.5 rounded-[2px] text-[10px] sm:text-xs font-mono font-semibold fluent-acrylic-subpanel text-[#B6A6D8]">
                   UID: {getUserDisplayUid(user)}
                 </span>
                 {user.teamName && (
@@ -768,7 +768,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 
           {/* Quick Stats Summary on Desktop Header */}
           {!isWaitingRoom && (
-            <div className="hidden md:flex items-center gap-4 shrink-0 bg-[#160832] border border-white/10 p-2.5 px-4 rounded-[2px] font-mono tabular-nums">
+            <div className="hidden md:flex items-center gap-4 shrink-0 fluent-acrylic-subpanel p-2.5 px-4 rounded-[3px] font-mono tabular-nums">
               <div className="text-right">
                 <div className="text-[10px] text-[#B6A6D8] uppercase font-bold tracking-wider">{t("profile_total_score", localLanguage)}</div>
                 <div className="text-lg font-black text-[#F7CAC9]">{scoreState.totalScore}</div>
@@ -786,7 +786,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
         </div>
 
         {/* Tabs */}
-        <div className="flex px-4 sm:px-6 pt-2.5 gap-1.5 border-b border-white/10 bg-[#0D0420] overflow-x-auto custom-scrollbar">
+        <div className="flex px-4 sm:px-6 pt-2.5 gap-1.5 border-b border-white/10 bg-[#0D0420]/70 overflow-x-auto custom-scrollbar">
           {!isWaitingRoom && (
             <button
               type="button"
@@ -796,9 +796,9 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 vibrateTap();
                 setTab('stats');
               }}
-              className={`min-h-[40px] px-3.5 py-2 rounded-t-[2px] text-xs font-bold font-mono uppercase tracking-wider flex items-center gap-1.5 transition cursor-pointer shrink-0 border-b-2 ${
+              className={`min-h-[40px] px-3.5 py-2 rounded-t-[3px] text-xs font-bold font-mono uppercase tracking-wider flex items-center gap-1.5 transition cursor-pointer shrink-0 border-b-2 ${
                 tab === 'stats'
-                  ? 'bg-[#160832] text-[#F7CAC9] border-[#F7CAC9]'
+                  ? 'bg-white/[0.08] text-[#F7CAC9] border-[#F7CAC9]'
                   : 'border-transparent text-[#B6A6D8] hover:bg-white/5 hover:text-white'
               }`}
             >
@@ -815,9 +815,9 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 vibrateTap();
                 setTab('history');
               }}
-              className={`min-h-[40px] px-3.5 py-2 rounded-t-[2px] text-xs font-bold font-mono uppercase tracking-wider flex items-center gap-1.5 transition cursor-pointer shrink-0 border-b-2 ${
+              className={`min-h-[40px] px-3.5 py-2 rounded-t-[3px] text-xs font-bold font-mono uppercase tracking-wider flex items-center gap-1.5 transition cursor-pointer shrink-0 border-b-2 ${
                 tab === 'history'
-                  ? 'bg-[#160832] text-[#F7CAC9] border-[#F7CAC9]'
+                  ? 'bg-white/[0.08] text-[#F7CAC9] border-[#F7CAC9]'
                   : 'border-transparent text-[#B6A6D8] hover:bg-white/5 hover:text-white'
               }`}
             >
@@ -837,9 +837,9 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               vibrateTap();
               setTab('edit');
             }}
-            className={`min-h-[40px] px-3.5 py-2 rounded-t-[2px] text-xs font-bold font-mono uppercase tracking-wider flex items-center gap-1.5 transition cursor-pointer shrink-0 border-b-2 ${
+            className={`min-h-[40px] px-3.5 py-2 rounded-t-[3px] text-xs font-bold font-mono uppercase tracking-wider flex items-center gap-1.5 transition cursor-pointer shrink-0 border-b-2 ${
               tab === 'edit'
-                ? 'bg-[#160832] text-[#F7CAC9] border-[#F7CAC9]'
+                ? 'bg-white/[0.08] text-[#F7CAC9] border-[#F7CAC9]'
                 : 'border-transparent text-[#B6A6D8] hover:bg-white/5 hover:text-white'
             }`}
           >
@@ -853,9 +853,9 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               vibrateTap();
               setTab('settings');
             }}
-            className={`min-h-[40px] px-3.5 py-2 rounded-t-[2px] text-xs font-bold font-mono uppercase tracking-wider flex items-center gap-1.5 transition cursor-pointer shrink-0 border-b-2 ${
+            className={`min-h-[40px] px-3.5 py-2 rounded-t-[3px] text-xs font-bold font-mono uppercase tracking-wider flex items-center gap-1.5 transition cursor-pointer shrink-0 border-b-2 ${
               tab === 'settings'
-                ? 'bg-[#160832] text-[#F7CAC9] border-[#F7CAC9]'
+                ? 'bg-white/[0.08] text-[#F7CAC9] border-[#F7CAC9]'
                 : 'border-transparent text-[#B6A6D8] hover:bg-white/5 hover:text-white'
             }`}
           >
@@ -869,11 +869,11 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           {!isWaitingRoom && tab === 'stats' && (
             <div className="space-y-5">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 tabular-nums">
-                <div className="bg-[#100526] border border-[#F7CAC9]/30 rounded-[2px] p-4 text-center">
+                <div className="fluent-acrylic-subpanel border-[#F7CAC9]/30 rounded-[3px] p-4 text-center">
                   <div className="text-[#F7CAC9] text-[10px] sm:text-xs font-mono font-bold uppercase tracking-wider mb-1">{t("profile_total_score", localLanguage)}</div>
                   <div className="text-3xl sm:text-4xl font-black text-white font-mono">{scoreState.totalScore}</div>
                 </div>
-                <div className="bg-[#100526] border border-emerald-500/30 rounded-[2px] p-4 text-center">
+                <div className="fluent-acrylic-subpanel border-emerald-500/30 rounded-[3px] p-4 text-center">
                   <div className="text-emerald-400 text-[10px] sm:text-xs font-mono font-bold uppercase tracking-wider mb-1">{t("profile_correct_answers", localLanguage)}</div>
                   <div className="text-3xl sm:text-4xl font-black text-white font-mono">
                     {scoreState.correctAnswersCount}
@@ -885,23 +885,23 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               <div className="space-y-2.5">
                 <h4 className="text-xs font-bold text-[#B6A6D8] uppercase tracking-widest font-mono">{t("profile_score_breakdown", localLanguage)}</h4>
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 tabular-nums">
-                  <div className="p-3.5 bg-[#100526] rounded-[2px] border border-white/10 text-center space-y-1">
+                <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-white/10 fluent-acrylic-subpanel rounded-[3px] tabular-nums">
+                  <div className="p-3.5 text-center space-y-1">
                     <span className="text-xs text-[#B6A6D8] font-medium block truncate">{t("prof_stat_kd", localLanguage)}</span>
                     <span className="text-base sm:text-lg font-bold text-[#F7CAC9] font-mono block">+{scoreState.scoreBreakdown.round1}</span>
                   </div>
 
-                  <div className="p-3.5 bg-[#100526] rounded-[2px] border border-white/10 text-center space-y-1">
+                  <div className="p-3.5 text-center space-y-1">
                     <span className="text-xs text-[#B6A6D8] font-medium block truncate">{t("prof_stat_vcnv", localLanguage)}</span>
                     <span className="text-base sm:text-lg font-bold text-[#F7CAC9] font-mono block">+{scoreState.scoreBreakdown.round2}</span>
                   </div>
 
-                  <div className="p-3.5 bg-[#100526] rounded-[2px] border border-white/10 text-center space-y-1">
+                  <div className="p-3.5 text-center space-y-1">
                     <span className="text-xs text-[#B6A6D8] font-medium block truncate">{t("prof_stat_tt", localLanguage)}</span>
                     <span className="text-base sm:text-lg font-bold text-[#F7CAC9] font-mono block">+{scoreState.scoreBreakdown.round3}</span>
                   </div>
 
-                  <div className="p-3.5 bg-[#100526] rounded-[2px] border border-white/10 text-center space-y-1">
+                  <div className="p-3.5 text-center space-y-1">
                     <span className="text-xs text-[#B6A6D8] font-medium block truncate">{t("prof_stat_vd", localLanguage)}</span>
                     <span className="text-base sm:text-lg font-bold text-[#F7CAC9] font-mono block">+{scoreState.scoreBreakdown.round4}</span>
                   </div>
@@ -914,7 +914,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           {!isWaitingRoom && tab === 'history' && (
             <div className="space-y-4 animate-fadeIn">
               {/* Summary Header Card */}
-              <div className="p-4 sm:p-5 rounded-[2px] bg-[#100526] border border-[#F7CAC9]/30">
+              <div className="p-4 sm:p-5 rounded-[3px] fluent-acrylic-subpanel border-[#F7CAC9]/30">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2 mb-1">
@@ -947,7 +947,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                       fetchFirestoreRoundHistory();
                     }}
                     disabled={firestoreHistoryLoading}
-                    className="self-start sm:self-auto min-h-[36px] px-3 py-1.5 rounded-[2px] bg-[#160832] hover:bg-white/10 text-white font-mono text-xs font-bold transition border border-white/15 cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
+                    className="self-start sm:self-auto min-h-[36px] px-3 py-1.5 rounded-[3px] bg-white/[0.06] hover:bg-white/10 text-white font-mono text-xs font-bold transition border border-white/15 cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
                     title={localLanguage !== 'vi' ? 'Refresh latest scoreboard' : 'Cập nhật lại bảng điểm mới nhất'}
                   >
                     <RefreshCw className={`w-3.5 h-3.5 ${firestoreHistoryLoading ? 'animate-spin text-sky-300' : 'text-[#F7CAC9]'}`} />
@@ -956,24 +956,24 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 </div>
 
                 {/* Aggregate Stats Row */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-4 pt-3 border-t border-white/10 tabular-nums">
-                  <div className="p-2.5 rounded-[2px] bg-[#160832] border border-white/10 text-center">
+                <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-white/10 mt-4 pt-3 border-t border-white/10 tabular-nums">
+                  <div className="p-2 text-center">
                     <div className="text-[10px] font-mono text-[#B6A6D8] uppercase">{localLanguage !== 'vi' ? 'Rounds' : 'Vòng Thi'}</div>
                     <div className="text-xl font-black text-[#F7CAC9] font-mono">{participatedRoundsList.length}</div>
                   </div>
-                  <div className="p-2.5 rounded-[2px] bg-[#160832] border border-white/10 text-center">
+                  <div className="p-2 text-center">
                     <div className="text-[10px] font-mono text-[#B6A6D8] uppercase">{localLanguage !== 'vi' ? 'Answered' : 'Câu Đã Nộp'}</div>
                     <div className="text-xl font-black text-sky-300 font-mono">
                       {participatedRoundsList.reduce((acc, r) => acc + r.items.length, 0)}
                     </div>
                   </div>
-                  <div className="p-2.5 rounded-[2px] bg-[#160832] border border-white/10 text-center">
+                  <div className="p-2 text-center">
                     <div className="text-[10px] font-mono text-[#B6A6D8] uppercase">{localLanguage !== 'vi' ? 'Total Points' : 'Tổng Điểm Vòng'}</div>
                     <div className="text-xl font-black text-emerald-400 font-mono">
                       +{participatedRoundsList.reduce((acc, r) => acc + r.totalPoints, 0)}
                     </div>
                   </div>
-                  <div className="p-2.5 rounded-[2px] bg-[#160832] border border-white/10 text-center">
+                  <div className="p-2 text-center">
                     <div className="text-[10px] font-mono text-[#B6A6D8] uppercase">{localLanguage !== 'vi' ? 'Avg Speed' : 'Tốc Độ TB'}</div>
                     <div className="text-xl font-black text-white font-mono">
                       {participatedRoundsList.length > 0
@@ -1070,7 +1070,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                     return (
                       <div
                         key={round.roundKey}
-                        className="rounded-[2px] bg-[#100526] border border-white/10 hover:border-white/20 transition overflow-hidden"
+                        className="rounded-[3px] fluent-acrylic-subpanel hover:border-white/20 transition overflow-hidden"
                       >
                         {/* Round Summary Header (Accessible Accordion Trigger) */}
                         <button
@@ -1081,10 +1081,10 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                             vibrateTap();
                             setExpandedRoundKey(isExpanded ? null : round.roundKey);
                           }}
-                          className="w-full text-left p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer hover:bg-white/[0.03] transition"
+                          className="w-full min-h-[44px] text-left p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer hover:bg-white/[0.03] transition"
                         >
                           <div className="flex items-center gap-3">
-                            <div className="w-9 h-9 rounded-[2px] bg-[#160832] border border-[#F7CAC9]/30 flex items-center justify-center font-mono font-black text-xs text-[#F7CAC9] shrink-0 tabular-nums">
+                            <div className="w-9 h-9 rounded-[2px] bg-white/[0.06] border border-[#F7CAC9]/30 flex items-center justify-center font-mono font-black text-xs text-[#F7CAC9] shrink-0 tabular-nums">
                               {round.roundBadge}
                             </div>
                             <div>
@@ -1098,7 +1098,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                               </div>
                               <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-[#B6A6D8] mt-0.5 tabular-nums">
                                 <span>{localLanguage !== 'vi' ? `${round.correctCount}/${round.items.length} correct` : `${round.correctCount}/${round.items.length} câu đúng`}</span>
-                                <span className="text-white/20">•</span>
+                                <span className="text-white/20">·</span>
                                 <span className="flex items-center gap-1 text-sky-300">
                                   <Clock className="w-3 h-3 text-sky-400" />
                                   <span>{localLanguage !== 'vi' ? 'Last completed:' : 'Hoàn thành:'} {round.formattedLastCompleted}</span>
@@ -1117,7 +1117,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                               </div>
                             </div>
                             <span
-                              className="p-1.5 rounded-[2px] bg-[#160832] border border-white/10 text-[#B6A6D8]"
+                              className="p-1.5 rounded-[2px] bg-white/[0.06] border border-white/10 text-[#B6A6D8]"
                               aria-hidden="true"
                             >
                               {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
@@ -1125,20 +1125,20 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                           </div>
                         </button>
 
-                        {/* Collapsible Questions Detail List */}
+                        {/* Collapsible Questions Detail List (De-sandwiched 1px rows) */}
                         {isExpanded && (
-                          <div className="border-t border-white/10 p-3 sm:p-4 bg-[#0D0420] space-y-2.5">
-                            <div className="text-[11px] font-mono uppercase tracking-wider text-[#B6A6D8] font-bold mb-2">
+                          <div className="border-t border-white/10 px-3 sm:px-4 py-2 bg-[#0D0420]/45 divide-y divide-white/10">
+                            <div className="text-[11px] font-mono uppercase tracking-wider text-[#B6A6D8] font-bold py-2">
                               {localLanguage !== 'vi' ? 'Round Questions Detail' : 'Chi Tiết Từng Câu Hỏi Trong Vòng:'}
                             </div>
                             {round.items.map((it, idx) => (
                               <div
                                 key={it.questionId || idx}
-                                className="p-3 rounded-[2px] bg-[#160832] border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs font-mono tabular-nums"
+                                className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs font-mono tabular-nums"
                               >
-                                <div className="space-y-1 flex-1">
-                                  <div className="flex items-center gap-2">
-                                    <span className="px-1.5 py-0.5 rounded-[2px] bg-[#100526] text-[#F7CAC9] border border-white/15 font-bold text-[10px]">
+                                <div className="space-y-1 flex-1 min-w-0">
+                                  <div className="flex items-center gap-2 flex-wrap">
+                                    <span className="px-1.5 py-0.5 rounded-[2px] bg-white/[0.06] text-[#F7CAC9] border border-white/15 font-bold text-[10px]">
                                       {it.questionId}
                                     </span>
                                     {it.isCorrect ? (
@@ -1152,7 +1152,8 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                                         <span>{localLanguage !== 'vi' ? 'Incorrect' : 'Chưa Đúng'}</span>
                                       </span>
                                     )}
-                                    <span className="text-[10px] text-white/40">
+                                    <span className="text-white/25">·</span>
+                                    <span className="text-[10px] text-white/45">
                                       {it.formattedTime}
                                     </span>
                                   </div>
@@ -1167,7 +1168,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                                     </span>
                                     {it.correctKey && (
                                       <>
-                                        <span className="text-white/20">•</span>
+                                        <span className="text-white/20">·</span>
                                         <span className="text-[#B6A6D8]">
                                           {localLanguage !== 'vi' ? 'Correct:' : 'Đáp án chuẩn:'} <strong className="text-emerald-300 font-bold">{it.correctKey}</strong>
                                         </span>
@@ -1175,7 +1176,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                                     )}
                                     {it.latencySec > 0 && (
                                       <>
-                                        <span className="text-white/20">•</span>
+                                        <span className="text-white/20">·</span>
                                         <span className="text-sky-300/90">
                                           {localLanguage !== 'vi' ? 'Speed:' : 'Phản hồi:'} {it.latencySec}s
                                         </span>
@@ -1186,7 +1187,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 
                                 <div className="text-left sm:text-right shrink-0">
                                   <span className={`px-2 py-0.5 rounded-[2px] font-bold text-xs ${
-                                    it.pointsEarned > 0 ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' : 'bg-[#100526] text-white/45 border border-white/10'
+                                    it.pointsEarned > 0 ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' : 'bg-white/[0.04] text-white/45 border border-white/10'
                                   }`}>
                                     {it.pointsEarned > 0 ? `+${it.pointsEarned}đ` : '0đ'}
                                   </span>
@@ -1204,11 +1205,11 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 
           {tab === 'edit' && (
             <form onSubmit={handleSave} className="space-y-4">
-              <div className="bg-[#100526] border border-[#F7CAC9]/30 rounded-[2px] p-3.5 space-y-2">
+              <div className="fluent-acrylic-subpanel border-[#F7CAC9]/30 rounded-[3px] p-3.5 space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <label className="text-xs font-bold text-[#F7CAC9] uppercase tracking-wider flex items-center gap-1.5 font-mono">
                     <span>{t("prof_uid", localLanguage)}</span>
-                    <span className="px-1.5 py-0.5 rounded-[2px] bg-[#160832] border border-white/15 text-[10px] text-[#B6A6D8]">
+                    <span className="px-1.5 py-0.5 rounded-[2px] bg-white/[0.06] border border-white/15 text-[10px] text-[#B6A6D8]">
                       {localLanguage !== 'vi' ? 'Fixed' : 'Cố Định'}
                     </span>
                   </label>
@@ -1219,12 +1220,12 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                       soundFx.playClick();
                       vibrateTap();
                     }}
-                    className="min-h-[32px] px-2.5 py-1 bg-[#F7CAC9] hover:bg-[#FDE2E1] text-[#190839] rounded-[2px] text-[11px] font-bold font-mono transition cursor-pointer"
+                    className="min-h-[32px] px-2.5 py-1 bg-[#F7CAC9] hover:bg-[#FDE2E1] text-[#190839] rounded-[3px] text-[11px] font-bold font-mono transition cursor-pointer"
                   >
                     {localLanguage !== 'vi' ? 'Copy Code' : 'Sao Chép Mã'}
                   </button>
                 </div>
-                <div className="text-sm font-mono font-bold text-white bg-[#160832] border border-white/10 px-3 py-2 rounded-[2px] tracking-wider select-all tabular-nums">
+                <div className="text-sm font-mono font-bold text-white bg-[#0D0420]/70 border border-white/10 px-3 py-2 rounded-[3px] tracking-wider select-all tabular-nums">
                   {getUserDisplayUid(user)}
                 </div>
                 <p className="text-[11px] text-[#B6A6D8] leading-tight">
@@ -1239,7 +1240,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                     type="text"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="w-full px-3 py-2.5 bg-[#100526] border border-white/15 focus:border-[#F7CAC9] rounded-[2px] text-sm text-white outline-none transition"
+                    className="w-full px-3 py-2.5 fluent-input rounded-[3px] text-sm"
                     required
                   />
                 </div>
@@ -1250,7 +1251,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                     type="text"
                     value={mssv}
                     onChange={(e) => setMssv(e.target.value)}
-                    className="w-full px-3 py-2.5 bg-[#100526] border border-white/15 focus:border-[#F7CAC9] rounded-[2px] text-sm text-white font-mono outline-none transition tabular-nums"
+                    className="w-full px-3 py-2.5 fluent-input rounded-[3px] text-sm font-mono tabular-nums"
                     required
                   />
                 </div>
@@ -1264,7 +1265,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                     value={teamName}
                     onChange={(e) => setTeamName(e.target.value)}
                     placeholder={localLanguage !== 'vi' ? 'e.g. Contestant 1, Minh Anh...' : 'VD: Thí sinh 1, Minh Anh...'}
-                    className="w-full px-3 py-2.5 bg-[#100526] border border-white/15 focus:border-[#F7CAC9] rounded-[2px] text-sm text-white font-mono outline-none transition placeholder:text-white/35"
+                    className="w-full px-3 py-2.5 fluent-input rounded-[3px] text-sm font-mono"
                   />
                 </div>
 
@@ -1276,7 +1277,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                       vibrateSelection();
                       setGender(e.target.value);
                     }}
-                    className="w-full px-3 py-2.5 bg-[#100526] border border-white/15 focus:border-[#F7CAC9] rounded-[2px] text-sm text-white outline-none transition cursor-pointer"
+                    className="w-full px-3 py-2.5 fluent-select rounded-[3px] text-sm cursor-pointer"
                   >
                     <option value="" disabled>{t("prof_gender_select", localLanguage)}</option>
                     <option value="1">Nam (1)</option>
@@ -1292,7 +1293,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                     maxLength={4}
                     value={birthYear}
                     onChange={(e) => setBirthYear(e.target.value.replace(/\D/g, ''))}
-                    className="w-full px-3 py-2.5 bg-[#100526] border border-white/15 focus:border-[#F7CAC9] rounded-[2px] text-sm text-white font-mono outline-none transition tabular-nums"
+                    className="w-full px-3 py-2.5 fluent-input rounded-[3px] text-sm font-mono tabular-nums"
                   />
                 </div>
               </div>
@@ -1300,7 +1301,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               <button
                 type="submit"
                 disabled={isSaving}
-                className="w-full min-h-[44px] mt-4 bg-[#F7CAC9] hover:bg-[#FDE2E1] text-[#190839] font-bold py-3 px-4 rounded-[2px] uppercase text-xs font-mono tracking-wider flex items-center justify-center gap-2 cursor-pointer transition disabled:opacity-50"
+                className="w-full min-h-[44px] mt-4 bg-[#F7CAC9] hover:bg-[#FDE2E1] text-[#190839] font-bold py-3 px-4 rounded-[3px] uppercase text-xs font-mono tracking-wider flex items-center justify-center gap-2 cursor-pointer transition disabled:opacity-50"
               >
                 {isSaving ? (
                   <div className="w-4 h-4 border-2 border-[#190839]/30 border-t-[#190839] rounded-full animate-spin" />
@@ -1317,7 +1318,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           {tab === 'settings' && (
             <div className="space-y-4">
               {/* Settings Sub-Tab Navigation Bar */}
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5 p-1.5 bg-[#100526] rounded-[2px] border border-white/10">
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5 p-1.5 fluent-acrylic-subpanel rounded-[3px]">
                 <button
                   type="button"
                   onClick={() => {
@@ -1418,7 +1419,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               {settingsSubTab === 'visual' && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
                   {/* Language Settings Card */}
-                  <div className="p-3.5 rounded-[2px] bg-[#100526] border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="p-3.5 rounded-[3px] fluent-acrylic-subpanel flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5">
                       <div className="w-8 h-8 rounded-[2px] bg-[#160832] text-sky-300 border border-white/15 flex items-center justify-center shrink-0">
                         <Globe className="w-4 h-4" />
@@ -1452,10 +1453,10 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                   </div>
 
                   {/* High Contrast / Pure Black Mode Settings Card */}
-                  <div className="p-3.5 rounded-[2px] bg-[#100526] border border-white/10 space-y-3">
+                  <div className="p-3.5 rounded-[3px] fluent-acrylic-subpanel space-y-3">
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-[2px] bg-[#160832] text-amber-300 border border-white/15 flex items-center justify-center shrink-0">
+                        <div className="w-8 h-8 rounded-[2px] bg-white/[0.06] text-amber-300 border border-white/15 flex items-center justify-center shrink-0">
                           <Contrast className="w-4 h-4" />
                         </div>
                         <div>
@@ -1488,10 +1489,10 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                   </div>
 
                   {/* Haptic Vibration Settings Card */}
-                  <div className="md:col-span-2 p-3.5 rounded-[2px] bg-[#100526] border border-white/10 space-y-3">
+                  <div className="md:col-span-2 p-3.5 rounded-[3px] fluent-acrylic-subpanel space-y-3">
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-[2px] bg-[#160832] text-[#F7CAC9] border border-white/15 flex items-center justify-center shrink-0">
+                        <div className="w-8 h-8 rounded-[2px] bg-white/[0.06] text-[#F7CAC9] border border-white/15 flex items-center justify-center shrink-0">
                           <Smartphone className="w-4 h-4" />
                         </div>
                         <div>
@@ -1535,7 +1536,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                             <Vibrate className="w-3.5 h-3.5 text-[#F7CAC9]" />
                             <span>{localLanguage !== 'vi' ? 'Touch Vibration Feel' : 'Độ Rung Phản Hồi Khi Bấm'}</span>
                           </div>
-                          <span className="text-[10px] font-mono font-bold text-[#F7CAC9] px-2 py-0.5 bg-[#160832] rounded-[2px] border border-[#F7CAC9]/30 tabular-nums">
+                          <span className="text-[10px] font-mono font-bold text-[#F7CAC9] px-2 py-0.5 bg-white/[0.06] rounded-[2px] border border-[#F7CAC9]/30 tabular-nums">
                             {hapticIntensity === 'Soft'
                               ? (localLanguage !== 'vi' ? 'Soft (55%)' : 'Soft (Dịu Nhẹ)')
                               : hapticIntensity === 'Strong'
@@ -1577,10 +1578,10 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                                   key={level}
                                   type="button"
                                   onClick={() => handleSelectHapticIntensity(level)}
-                                  className={`min-h-[36px] py-1.5 px-2 rounded-[2px] border text-xs font-mono font-bold transition flex items-center justify-center gap-1 cursor-pointer ${
+                                  className={`min-h-[38px] py-1.5 px-2 rounded-[3px] border text-xs font-mono font-bold transition flex items-center justify-center gap-1 cursor-pointer ${
                                     isSelected
                                       ? 'bg-[#F7CAC9] text-[#190839] border-[#F7CAC9]'
-                                      : 'bg-[#160832] hover:bg-white/10 text-[#B6A6D8] hover:text-white border-white/10'
+                                      : 'bg-white/[0.04] hover:bg-white/10 text-[#B6A6D8] hover:text-white border-white/10'
                                   }`}
                                 >
                                   <Vibrate className={`w-3 h-3 ${isSelected ? 'text-[#190839]' : 'text-white/45'}`} />
@@ -1598,7 +1599,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                           <button
                             type="button"
                             onClick={handleTestVibrate}
-                            className="min-h-[34px] px-3 py-1.5 rounded-[2px] bg-[#160832] hover:bg-white/10 border border-[#F7CAC9]/40 text-[#F7CAC9] text-xs font-bold font-mono flex items-center gap-1.5 transition cursor-pointer"
+                            className="min-h-[36px] px-3 py-1.5 rounded-[3px] bg-white/[0.05] hover:bg-white/10 border border-[#F7CAC9]/40 text-[#F7CAC9] text-xs font-bold font-mono flex items-center gap-1.5 transition cursor-pointer"
                           >
                             <Sparkles className="w-3.5 h-3.5" />
                             <span>{t("profile_haptic_test", localLanguage)}</span>
@@ -1614,7 +1615,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               {settingsSubTab === 'audio' && (
                 <div className="space-y-4">
                   {/* Sound FX Volume Card */}
-                  <div className="p-3.5 rounded-[2px] bg-[#100526] border border-white/10 space-y-3">
+                  <div className="p-3.5 rounded-[3px] fluent-acrylic-subpanel space-y-3">
                     <div className="flex items-center justify-between text-xs">
                       <div className="flex items-center gap-2">
                         {sfxEnabled && sfxVolume > 0 ? (
@@ -1625,13 +1626,13 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                         <span className="font-mono text-white font-bold">{t("audio_sfx_title", localLanguage)}</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-mono text-[#F7CAC9] px-1.5 py-0.5 bg-[#160832] rounded-[2px] border border-white/15 tabular-nums">
+                        <span className="text-[10px] font-mono text-[#F7CAC9] px-1.5 py-0.5 bg-white/[0.06] rounded-[2px] border border-white/15 tabular-nums">
                           {sfxEnabled ? `${Math.round(sfxVolume * 100)}%` : 'MUTE'}
                         </span>
                         <button
                           type="button"
                           onClick={handleToggleSfx}
-                          className="min-h-[28px] text-[10px] font-mono px-2.5 py-0.5 rounded-[2px] border border-white/15 bg-[#160832] hover:bg-white/10 text-white transition cursor-pointer"
+                          className="min-h-[30px] text-[10px] font-mono px-2.5 py-0.5 rounded-[2px] border border-white/15 bg-white/[0.05] hover:bg-white/10 text-white transition cursor-pointer"
                         >
                           {sfxEnabled ? 'Tắt' : 'Bật'}
                         </button>
@@ -1661,13 +1662,13 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                   </div>
 
                   {/* Sound Pack Card */}
-                  <div className="p-3.5 rounded-[2px] bg-[#100526] border border-white/10 space-y-3">
+                  <div className="p-3.5 rounded-[3px] fluent-acrylic-subpanel space-y-3">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5 font-mono text-white font-bold text-xs">
                         <Music className="w-4 h-4 text-[#F7CAC9]" />
                         <span>{t("sound_pack_title", localLanguage)}</span>
                       </div>
-                      <span className="text-[10px] font-mono text-[#F7CAC9] px-2 py-0.5 bg-[#160832] rounded-[2px] border border-[#F7CAC9]/30">
+                      <span className="text-[10px] font-mono text-[#F7CAC9] px-2 py-0.5 bg-white/[0.06] rounded-[2px] border border-[#F7CAC9]/30">
                         {SOUND_PACKS.find(p => p.id === selectedSoundPack)?.iconEmoji} {localLanguage !== 'vi' ? SOUND_PACKS.find(p => p.id === selectedSoundPack)?.nameEn : SOUND_PACKS.find(p => p.id === selectedSoundPack)?.nameVi}
                       </span>
                     </div>
@@ -1683,10 +1684,10 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                           <div
                             key={pack.id}
                             onClick={() => handleSelectSoundPack(pack.id)}
-                            className={`relative p-3 rounded-[2px] border transition cursor-pointer flex flex-col justify-between select-none ${
+                            className={`relative p-3 rounded-[3px] border transition cursor-pointer flex flex-col justify-between select-none ${
                               isSelected
-                                ? 'bg-[#160832] border-[#F7CAC9]'
-                                : 'bg-[#0D0420] hover:bg-[#160832] border-white/10 hover:border-white/20'
+                                ? 'bg-[#F7CAC9]/10 border-[#F7CAC9]'
+                                : 'bg-white/[0.03] hover:bg-white/[0.07] border-white/10 hover:border-white/20'
                             }`}
                           >
                             <div className="flex items-start justify-between gap-2 mb-2">
@@ -1716,7 +1717,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                                   soundFx.previewSoundPack(pack.id, true);
                                   vibrateSuccess();
                                 }}
-                                className="flex-1 min-h-[32px] py-1.5 px-2 rounded-[2px] bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-[10px] font-mono flex items-center justify-center gap-1 transition cursor-pointer"
+                                className="flex-1 min-h-[34px] py-1.5 px-2 rounded-[2px] bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-[10px] font-mono flex items-center justify-center gap-1 transition cursor-pointer"
                                 title={localLanguage !== 'vi' ? 'Preview correct answer sound' : 'Nghe thử âm thanh câu đúng'}
                               >
                                 <Play className="w-3 h-3 text-emerald-400 shrink-0" />
@@ -1730,7 +1731,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                                   soundFx.previewSoundPack(pack.id, false);
                                   vibrateError();
                                 }}
-                                className="flex-1 min-h-[32px] py-1.5 px-2 rounded-[2px] bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-[10px] font-mono flex items-center justify-center gap-1 transition cursor-pointer"
+                                className="flex-1 min-h-[34px] py-1.5 px-2 rounded-[2px] bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-[10px] font-mono flex items-center justify-center gap-1 transition cursor-pointer"
                                 title={localLanguage !== 'vi' ? 'Preview incorrect answer sound' : 'Nghe thử âm thanh câu chưa đúng'}
                               >
                                 <Play className="w-3 h-3 text-rose-400 shrink-0" />
@@ -1749,7 +1750,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               {settingsSubTab === 'voice' && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
                   {/* Left: AI Voice Volume, Pitch & Engine */}
-                  <div className="p-3.5 rounded-[2px] bg-[#100526] border border-white/10 space-y-3.5">
+                  <div className="p-3.5 rounded-[3px] fluent-acrylic-subpanel space-y-3.5">
                     {/* Volume Slider */}
                     <div className="space-y-2">
                       <div className="flex items-center justify-between text-xs">
@@ -1773,7 +1774,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                               aiExplanationService.setTtsVolume(nextVal);
                               vibrateTap();
                             }}
-                            className="min-h-[28px] text-[10px] font-mono px-2.5 py-0.5 rounded-[2px] border border-white/15 bg-[#160832] hover:bg-white/10 text-white transition cursor-pointer"
+                            className="min-h-[30px] text-[10px] font-mono px-2.5 py-0.5 rounded-[2px] border border-white/15 bg-white/[0.05] hover:bg-white/10 text-white transition cursor-pointer"
                           >
                             {ttsVolume > 0 ? 'Tắt' : 'Bật'}
                           </button>
@@ -1976,7 +1977,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                   </div>
 
                   {/* Right: Subtitles, Smart Audio, Auto Read Toggles */}
-                  <div className="p-3.5 rounded-[2px] bg-[#100526] border border-white/10 space-y-3.5">
+                  <div className="p-3.5 rounded-[3px] fluent-acrylic-subpanel space-y-3.5">
                     {/* Live Subtitles */}
                     <div className="flex items-center justify-between gap-3">
                       <div>
@@ -2049,7 +2050,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               {settingsSubTab === 'privacy' && (
                 <div className="space-y-4 text-left">
                   {/* Status Banner */}
-                  <div className="p-3.5 rounded-[2px] border border-emerald-500/30 bg-emerald-950/20 flex items-start gap-3">
+                  <div className="p-3.5 rounded-[3px] border border-emerald-500/30 bg-emerald-950/20 flex items-start gap-3">
                     <div className="w-8 h-8 rounded-[2px] bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 flex items-center justify-center shrink-0 mt-0.5">
                       <ShieldCheck className="w-4 h-4" />
                     </div>
@@ -2071,7 +2072,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                   {/* Actions Grid */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {/* View Privacy Policy Card */}
-                    <div className="p-3.5 rounded-[2px] bg-[#100526] border border-white/10 space-y-2.5">
+                    <div className="p-3.5 rounded-[3px] fluent-acrylic-subpanel space-y-2.5">
                       <div className="flex items-center gap-2 text-white font-bold text-xs font-mono">
                         <FileText className="w-4 h-4 text-[#F7CAC9]" />
                         <span>{localLanguage !== 'vi' ? 'Privacy Policy' : 'Chính Sách Bảo Mật'}</span>
@@ -2088,7 +2089,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                           vibrateTap();
                           setShowPrivacyModal(true);
                         }}
-                        className="w-full min-h-[38px] py-2 px-3 rounded-[2px] bg-[#160832] hover:bg-[#F7CAC9] hover:text-[#190839] border border-[#F7CAC9]/40 text-[#F7CAC9] font-mono text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
+                        className="w-full min-h-[40px] py-2 px-3 rounded-[3px] bg-white/[0.05] hover:bg-[#F7CAC9] hover:text-[#190839] border border-[#F7CAC9]/40 text-[#F7CAC9] font-mono text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
                       >
                         <ShieldCheck className="w-3.5 h-3.5" />
                         <span>{localLanguage !== 'vi' ? 'View Privacy Policy' : 'Xem Chính Sách Quyền Riêng Tư'}</span>
@@ -2096,7 +2097,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                     </div>
 
                     {/* View Terms of Service Card */}
-                    <div className="p-3.5 rounded-[2px] bg-[#100526] border border-white/10 space-y-2.5">
+                    <div className="p-3.5 rounded-[3px] fluent-acrylic-subpanel space-y-2.5">
                       <div className="flex items-center gap-2 text-white font-bold text-xs font-mono">
                         <Scale className="w-4 h-4 text-[#F7CAC9]" />
                         <span>{localLanguage !== 'vi' ? 'Contest Terms & Integrity' : 'Điều Lệ & Quy Chế Thi Đấu'}</span>
@@ -2113,7 +2114,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                           vibrateTap();
                           setShowTermsModal(true);
                         }}
-                        className="w-full min-h-[38px] py-2 px-3 rounded-[2px] bg-[#160832] hover:bg-[#F7CAC9] hover:text-[#190839] border border-[#F7CAC9]/40 text-[#F7CAC9] font-mono text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
+                        className="w-full min-h-[40px] py-2 px-3 rounded-[3px] bg-white/[0.05] hover:bg-[#F7CAC9] hover:text-[#190839] border border-[#F7CAC9]/40 text-[#F7CAC9] font-mono text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer"
                       >
                         <Scale className="w-3.5 h-3.5" />
                         <span>{localLanguage !== 'vi' ? 'View Contest Terms' : 'Xem Điều Lệ Thi Đấu'}</span>
@@ -2122,7 +2123,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                   </div>
 
                   {/* Open Standalone Policy Page */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-[2px] bg-[#100526] border border-white/10 text-xs font-mono">
+                  <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-[3px] fluent-acrylic-subpanel text-xs font-mono">
                     <span className="text-[#B6A6D8]">Trang tra cứu văn bản pháp lý chính thức:</span>
                     <a
                       href="/policy"
@@ -2136,7 +2137,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                   </div>
 
                   {/* EU GDPR Cookie Settings Button */}
-                  <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-[2px] bg-[#100526] border border-sky-500/30 text-xs font-mono">
+                  <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-[3px] fluent-acrylic-subpanel border-sky-500/30 text-xs font-mono">
                     <div className="flex items-center gap-2.5">
                       <Cookie className="w-4 h-4 text-sky-300 shrink-0" />
                       <div>
@@ -2155,14 +2156,14 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                         vibrateTap();
                         window.dispatchEvent(new CustomEvent('bti-open-cookie-settings'));
                       }}
-                      className="min-h-[36px] px-3 py-1.5 rounded-[2px] bg-[#160832] hover:bg-sky-500/20 border border-sky-500/40 text-sky-200 text-xs font-bold transition cursor-pointer"
+                      className="min-h-[38px] px-3 py-1.5 rounded-[3px] bg-white/[0.05] hover:bg-sky-500/20 border border-sky-500/40 text-sky-200 text-xs font-bold transition cursor-pointer"
                     >
                       {localLanguage !== 'vi' ? 'Configure' : 'Cài Đặt Cookie'}
                     </button>
                   </div>
 
                   {/* Right to Erasure / Data Deletion Box (Article 4 Law 91/2025 & Article 5 Decree 356/2025) */}
-                  <div className="p-3.5 rounded-[2px] border border-rose-500/30 bg-rose-950/20 space-y-3">
+                  <div className="p-3.5 rounded-[3px] border border-rose-500/30 bg-rose-950/20 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2 text-rose-300 font-bold text-xs font-mono">
                         <Trash2 className="w-4 h-4 text-rose-400" />

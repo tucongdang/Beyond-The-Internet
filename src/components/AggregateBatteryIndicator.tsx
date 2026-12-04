@@ -358,7 +358,7 @@ export const AggregateBatteryIndicator: React.FC<AggregateBatteryIndicatorProps>
         <div className="relative flex items-center justify-center">
           <BatteryCharging className={`w-4 h-4 ${visuals.iconColor}`} />
           {criticalCount > 0 && (
-            <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-rose-500 animate-ping" />
+            <span className="absolute -top-1 -right-1 w-2 h-2 rounded-[2px] bg-rose-500 animate-ping" />
           )}
         </div>
 
@@ -449,9 +449,9 @@ export const AggregateBatteryIndicator: React.FC<AggregateBatteryIndicatorProps>
                   </span>
                 </div>
 
-                <div className="w-full h-3 bg-slate-800 rounded-full overflow-hidden p-[1px] border border-white/10">
+                <div className="w-full h-3 bg-slate-800 rounded-[2px] overflow-hidden p-[1px] border border-white/10">
                   <div
-                    className={`h-full rounded-full transition-all duration-500 ${
+                    className={`h-full rounded-[2px] transition-all duration-500 ${
                       avgPercent === null
                         ? 'bg-slate-600'
                         : avgPercent <= 20

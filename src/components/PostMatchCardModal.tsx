@@ -309,30 +309,34 @@ export const PostMatchCardModal: React.FC<PostMatchCardModalProps> = ({
         </div>
 
         {/* Footer Actions */}
-        <div className="fluent-dialog-footer shrink-0 p-4 border-t border-white/10 bg-white/5 flex items-center justify-between gap-2.5">
+        <div className="fluent-dialog-footer shrink-0 p-4 border-t border-white/10 bg-[#100526] flex items-center justify-between gap-2.5">
           <button
+            type="button"
             onClick={onClose}
-            className="px-3.5 py-2 rounded-[2px] bg-white/10 hover:bg-white/20 text-xs font-semibold transition text-white cursor-pointer"
+            className="min-h-[44px] px-3.5 py-2 rounded-[2px] bg-white/10 hover:bg-white/20 text-xs font-semibold transition text-white cursor-pointer whitespace-nowrap"
           >
             Đóng
           </button>
 
           <button
+            type="button"
             onClick={handleShare}
             disabled={!dataUrl}
-            className="flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-[2px] bg-white/15 hover:bg-white/25 text-white font-bold text-xs border border-white/20 transition cursor-pointer"
+            className="min-h-[44px] flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-[2px] bg-white/15 hover:bg-white/25 text-white font-bold text-xs border border-white/20 transition cursor-pointer whitespace-nowrap"
           >
-            {isShared ? <Check className="w-4 h-4 text-emerald-400" /> : <Share2 className="w-4 h-4" />}
-            {isShared ? 'Đã chia sẻ' : 'Chia sẻ'}
+            {isShared ? <Check className="w-4 h-4 text-emerald-400 shrink-0" /> : <Share2 className="w-4 h-4 shrink-0" />}
+            <span>{isShared ? 'Đã chia sẻ' : 'Chia sẻ'}</span>
           </button>
 
           <button
+            type="button"
+            id="btn-download-achievement-png"
             onClick={handleDownload}
             disabled={!dataUrl}
-            className="flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-[2px] bg-gradient-to-r from-amber-500 to-rose-500 hover:from-amber-400 hover:to-rose-400 text-white font-bold text-xs shadow-lg transition active:scale-[0.98] cursor-pointer"
+            className="min-h-[44px] flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-[2px] bg-[#F59E0B] hover:bg-amber-400 text-[#0D0420] font-extrabold text-xs transition active:scale-[0.98] cursor-pointer whitespace-nowrap"
           >
-            <Download className="w-4 h-4" />
-            Tải Ảnh HD (PNG)
+            <Download className="w-4 h-4 shrink-0" />
+            <span>Tải Bằng Khen Điện Tử (PNG)</span>
           </button>
         </div>
       </div>

@@ -434,7 +434,7 @@ export const OfflineModePanel: React.FC<OfflineModePanelProps> = ({
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <span
-                  className={`w-2 h-2 rounded-full shrink-0 ${
+                  className={`w-2 h-2 rounded-[2px] shrink-0 ${
                     swStatus.active && swStatus.shellReady
                       ? 'bg-emerald-400'
                       : swStatus.registered
@@ -444,19 +444,19 @@ export const OfflineModePanel: React.FC<OfflineModePanelProps> = ({
                 />
                 <span className="text-[11px] font-mono font-bold text-white">
                   {isEn
-                    ? 'Service Worker • Cache & Background Sync'
-                    : 'Service Worker • Bộ Nhớ Đệm & Đồng Bộ Nền'}
+                    ? 'Service Worker · Cache & Background Sync'
+                    : 'Service Worker · Bộ Nhớ Đệm & Đồng Bộ Nền'}
                 </span>
               </div>
-              <p className="text-[10px] font-mono text-white/60 mt-0.5">
+              <p className="text-[10px] font-mono text-white/60 mt-0.5 tabular-nums">
                 {swStatus.active && swStatus.shellReady
                   ? isEn
-                    ? `Active • ${swStatus.cachedFonts} font(s) • ${swStatus.nonCriticalCached} SWR media/assets (${swStatus.totalCached} total cached)`
-                    : `Đang hoạt động • ${swStatus.cachedFonts} font • ${swStatus.nonCriticalCached} tài nguyên SWR (${swStatus.totalCached} mục đã lưu)`
+                    ? `Active · ${swStatus.cachedFonts} font(s) · ${swStatus.nonCriticalCached} SWR media/assets (${swStatus.totalCached} total cached)`
+                    : `Đang hoạt động · ${swStatus.cachedFonts} font · ${swStatus.nonCriticalCached} tài nguyên SWR (${swStatus.totalCached} mục đã lưu)`
                   : swStatus.registered
                   ? isEn
-                    ? 'Service Worker registered • Caching shell & fonts...'
-                    : 'Đã đăng ký Service Worker • Đang lưu tài nguyên...'
+                    ? 'Service Worker registered · Caching shell & fonts...'
+                    : 'Đã đăng ký Service Worker · Đang lưu tài nguyên...'
                   : isEn
                   ? 'Initializing Cache API...'
                   : 'Đang khởi tạo bộ nhớ đệm Cache API...'}
@@ -472,14 +472,14 @@ export const OfflineModePanel: React.FC<OfflineModePanelProps> = ({
                 vibrateTap();
                 void refreshOfflineAssetCache();
               }}
-              className="px-2.5 py-1 rounded-[2px] bg-white/10 hover:bg-white/15 border border-white/15 text-[10px] font-mono font-bold text-white/90 flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
+              className="min-h-[36px] px-2.5 py-1 rounded-[2px] bg-white/10 hover:bg-white/15 border border-white/15 text-[10px] font-mono font-bold text-white/90 flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
             >
               <RefreshCw className={`w-3 h-3 ${swStatus.isRefreshing ? 'animate-spin' : ''}`} />
               <span>{isEn ? 'Refresh Cache' : 'Làm Mới Cache'}</span>
             </button>
           </div>
 
-          <div className="pt-2 border-t border-white/10 flex items-center justify-between gap-2 flex-wrap text-[10px] font-mono">
+          <div className="pt-2 border-t border-white/10 flex items-center justify-between gap-2 flex-wrap text-[10px] font-mono tabular-nums">
             <span className="text-white/60">
               {isEn ? 'SW Background Sync Queue:' : 'Hàng đợi Background Sync:'}{' '}
               <strong
@@ -490,7 +490,7 @@ export const OfflineModePanel: React.FC<OfflineModePanelProps> = ({
               </strong>
               {swStatus.lastBgSyncAt ? (
                 <span className="text-white/40 ml-2">
-                  • {isEn ? 'Last:' : 'Gần nhất:'} {formatTimestamp(swStatus.lastBgSyncAt)}
+                  · {isEn ? 'Last:' : 'Gần nhất:'} {formatTimestamp(swStatus.lastBgSyncAt)}
                 </span>
               ) : null}
             </span>

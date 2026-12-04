@@ -72,12 +72,12 @@ export const AudienceStandbyView: React.FC<AudienceStandbyViewProps> = React.mem
       data-stage-focus={isStageFocus ? 'true' : 'false'}
       className="max-w-7xl 2xl:max-w-[104rem] w-full mx-auto px-2.5 py-3 sm:px-5 sm:py-6 text-white relative"
     >
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 items-stretch">
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 items-stretch min-h-[440px]">
         {/* LEFT Broadcast Monitor: Tournament Status & Contestant Telemetry */}
-        <div className="md:col-span-6 lg:col-span-5 bg-[#160832] border border-white/15 rounded-[2px] p-4 sm:p-6 text-center md:text-left flex flex-col justify-between">
+        <div className="md:col-span-6 lg:col-span-5 fluent-acrylic-panel rounded-[4px] border border-white/15 p-4 sm:p-6 text-center md:text-left flex flex-col justify-between">
           <div>
             <div className="flex flex-col md:flex-row items-center gap-4 mb-5">
-              <div className="w-14 h-14 sm:w-16 sm:h-16 shrink-0 flex items-center justify-center rounded-[2px] border border-[#F7CAC9]/30 bg-[#100526]">
+              <div className="w-14 h-14 sm:w-16 sm:h-16 shrink-0 flex items-center justify-center rounded-[3px] fluent-acrylic-subpanel border border-[#F7CAC9]/30">
                 <Radio className="w-7 h-7 text-[#F7CAC9]" />
               </div>
 
@@ -106,7 +106,7 @@ export const AudienceStandbyView: React.FC<AudienceStandbyViewProps> = React.mem
               &ldquo;{t('view_listen_mc', localLanguage)}&rdquo;
             </p>
 
-            <div className="rounded-[2px] bg-[#100526] border border-white/10 divide-y divide-white/10 text-left text-xs text-[#B6A6D8]">
+            <div className="rounded-[3px] fluent-acrylic-subpanel border border-white/12 divide-y divide-white/10 text-left text-xs text-[#B6A6D8]">
               <div className="px-3.5 py-2.5 flex items-center justify-between gap-2">
                 <span>{t('standby_authenticated', localLanguage)}</span>
                 <span className="font-bold text-white truncate">{user.name}</span>
@@ -117,8 +117,8 @@ export const AudienceStandbyView: React.FC<AudienceStandbyViewProps> = React.mem
               </div>
               <div className="px-3.5 py-2.5 flex items-center justify-between gap-2">
                 <span>{t('standby_device_status', localLanguage)}</span>
-                <span className="text-emerald-400 font-medium flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400" /> {t('standby_ready_to_receive', localLanguage)}
+                <span className="text-emerald-400 font-semibold font-mono">
+                  {t('standby_ready_to_receive', localLanguage)}
                 </span>
               </div>
               <div className="px-3.5 py-2 flex items-center justify-between gap-2">
@@ -134,14 +134,13 @@ export const AudienceStandbyView: React.FC<AudienceStandbyViewProps> = React.mem
                       vibrateTap();
                       onToggleWakeLock();
                     }}
-                    className={`min-h-[44px] sm:min-h-[36px] px-3 py-1 rounded-[2px] text-[11px] font-bold font-mono tabular-nums transition flex items-center gap-1.5 cursor-pointer ${
+                    className={`min-h-[44px] sm:min-h-[36px] px-3 py-1 rounded-[2px] text-[11px] font-bold font-mono tabular-nums transition active:scale-[0.98] flex items-center gap-1.5 cursor-pointer ${
                       isWakeLockLocked
                         ? 'bg-amber-500/15 text-amber-300 border border-amber-500/40'
-                        : 'bg-[#160832] text-white/60 hover:text-white border border-white/15'
+                        : 'bg-[#100526] text-white/70 hover:text-white border border-white/15'
                     }`}
                     title={isWakeLockLocked ? t('view_wakelock_on', localLanguage) : t('view_wakelock_off', localLanguage)}
                   >
-                    <span className={`w-1.5 h-1.5 rounded-full ${isWakeLockLocked ? 'bg-amber-400' : 'bg-white/40'}`} />
                     {isWakeLockLocked ? t('view_on', localLanguage) : t('view_off', localLanguage)}
                   </button>
                 ) : (
@@ -150,7 +149,7 @@ export const AudienceStandbyView: React.FC<AudienceStandbyViewProps> = React.mem
               </div>
               {!isStageFocus && (
                 <div className="p-2.5">
-                  <BatteryIndicator showDetails={true} className="!p-2 !bg-[#160832] !rounded-[2px] !border-white/10" />
+                  <BatteryIndicator showDetails={true} className="!p-2 !bg-[#160832]/90 !rounded-[2px] !border-white/10" />
                 </div>
               )}
             </div>
@@ -167,7 +166,7 @@ export const AudienceStandbyView: React.FC<AudienceStandbyViewProps> = React.mem
                 soundFx.playClick();
                 onOpenShareModal();
               }}
-              className="w-full sm:w-auto min-h-[44px] py-2.5 px-4 rounded-[2px] bg-[#100526] hover:bg-white/10 border border-[#F7CAC9]/40 text-[#FCEEEC] font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer whitespace-nowrap shrink-0"
+              className="w-full sm:w-auto min-h-[44px] py-2.5 px-4 rounded-[3px] fluent-acrylic-subpanel hover:bg-white/10 border border-[#F7CAC9]/40 text-[#FCEEEC] font-bold text-xs flex items-center justify-center gap-2 transition active:scale-[0.98] cursor-pointer whitespace-nowrap shrink-0"
             >
               <QrCode className="w-4 h-4 text-[#F7CAC9]" />
               <span>{t('standby_invite', localLanguage)}</span>

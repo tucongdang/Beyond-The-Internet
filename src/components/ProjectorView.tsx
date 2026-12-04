@@ -669,16 +669,33 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
     }
   }, [gameState.status, gameState.question_id, gameState.media_autoplay, gameState.server_start_time]);
 
-  // Projector Visual/Audio Effects (Confetti, Fireworks, Fanfare)
+  // Projector Visual/Audio Effects (Confetti, Fireworks, Soundboard Cues)
   const prevEffectRef = useRef<number>(Date.now() - 2000);
   useEffect(() => {
     if (gameState.projector_effect) {
       const effect = gameState.projector_effect;
       if (effect.timestamp > prevEffectRef.current) {
         prevEffectRef.current = effect.timestamp;
-        
-        if (effect.type === 'CONFETTI' || effect.type === 'FIREWORKS') {
-          soundFx.playReveal(true);
+
+        if (effect.type === 'APPLAUSE') {
+          soundFx.playApplause();
+          return;
+        }
+        if (effect.type === 'SUSPENSE') {
+          soundFx.playSuspenseDrone();
+          return;
+        }
+        if (effect.type === 'TING') {
+          soundFx.playDirectorPad('TING');
+          return;
+        }
+        if (effect.type === 'BUZZER' || effect.type === 'ALARM') {
+          soundFx.playDirectorPad('BUZZER');
+          return;
+        }
+
+        if (effect.type === 'CONFETTI' || effect.type === 'FIREWORKS' || effect.type === 'VICTORY') {
+          soundFx.playVictoryFanfare();
           vibrateGrandCelebration();
 
           // Big central celebratory burst
@@ -686,7 +703,7 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
             particleCount: 120,
             spread: 90,
             origin: { x: 0.5, y: 0.55 },
-            colors: ['#ffb703', '#fb8500', '#8338ec', '#ff006e', '#06d6a0', '#ffd166', '#ffffff']
+            colors: ['#F59E0B', '#FBBF24', '#E2E8F0', '#F7CAC9', '#10B981', '#FFFFFF']
           });
 
           // Continuous dual-side cannons for 4 seconds
@@ -698,14 +715,14 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
               angle: 60,
               spread: 60,
               origin: { x: 0, y: 0.75 },
-              colors: ['#ffb703', '#fb8500', '#8338ec', '#ff006e', '#06d6a0', '#ffffff']
+              colors: ['#F59E0B', '#FBBF24', '#E2E8F0', '#F7CAC9', '#FFFFFF']
             });
             confetti({
               particleCount: 6,
               angle: 120,
               spread: 60,
               origin: { x: 1, y: 0.75 },
-              colors: ['#ffb703', '#fb8500', '#8338ec', '#ff006e', '#06d6a0', '#ffffff']
+              colors: ['#F59E0B', '#FBBF24', '#E2E8F0', '#F7CAC9', '#FFFFFF']
             });
             if (Date.now() < end) {
               requestAnimationFrame(frame);
@@ -1027,7 +1044,7 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
       badge: 'bg-emerald-950 text-emerald-300 border border-emerald-500/30'
     };
     if (percentage <= 70) return {
-      bg: 'bg-amber-950/40 backdrop-blur-md border-amber-500/50 text-amber-300',
+      bg: 'bg-amber-950/45 backdrop-blur-[24px] saturate-150 border-amber-500/50 text-amber-300',
       glow: 'shadow-[0_0_20px_rgba(245,158,11,0.25)]',
       badge: 'bg-amber-950 text-amber-200 border border-amber-500/40'
     };
@@ -1173,7 +1190,7 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
         onClick={handleUserActivity}
       >
         {/* --- EXACT AUDIENCE BACKGROUND (Sync with AudienceView & App.tsx) --- */}
-        <div className="fixed inset-0 z-0 bg-[#190839]/50 backdrop-blur-md pointer-events-none">
+        <div className="fixed inset-0 z-0 bg-[#190839]/50 backdrop-blur-[24px] pointer-events-none">
           <div className="absolute top-1/4 -left-1/4 w-[50vw] h-[50vw] bg-[#F7CAC9]/10 rounded-full blur-[120px] pointer-events-none" />
           <div className="absolute bottom-1/4 -right-1/4 w-[50vw] h-[50vw] bg-[#3E1D74]/30 rounded-full blur-[120px] pointer-events-none" />
         </div>
@@ -1203,7 +1220,7 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
       {/* Toast Notification for Scale / Stage Changes */}
       {scaleToast && (
         <div className="fixed top-5 left-1/2 -translate-x-1/2 z-[9999] pointer-events-none animate-fadeIn">
-          <div className="px-4 py-2 rounded-[3px] bg-[#140628]/95 border border-purple-500/50 shadow-2xl backdrop-blur-xl text-white font-mono text-xs sm:text-sm font-bold flex items-center gap-2">
+          <div className="px-4 py-2 rounded-[3px] bg-[#140628]/90 border border-purple-500/50 shadow-2xl backdrop-blur-[24px] saturate-150 text-white font-mono text-xs sm:text-sm font-bold flex items-center gap-2">
             <SlidersHorizontal className="w-4 h-4 text-purple-300" />
             <span>{scaleToast.text}</span>
           </div>
@@ -1249,7 +1266,7 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
       onClick={handleUserActivity}
     >
       {/* --- EXACT AUDIENCE BACKGROUND (Sync with AudienceView & App.tsx) --- */}
-      <div className="fixed inset-0 z-0 bg-[#190839]/50 backdrop-blur-md pointer-events-none">
+      <div className="fixed inset-0 z-0 bg-[#190839]/50 backdrop-blur-[24px] pointer-events-none">
         <div className="absolute top-1/4 -left-1/4 w-[50vw] h-[50vw] bg-[#F7CAC9]/10 rounded-full blur-[120px] pointer-events-none" />
         <div className="absolute bottom-1/4 -right-1/4 w-[50vw] h-[50vw] bg-[#3E1D74]/30 rounded-full blur-[120px] pointer-events-none" />
       </div>
@@ -1307,7 +1324,7 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
 
       {/* Audience Light Show Stage Indicator (Fluent UI Non-Overlapping Bar) */}
       {gameState.audience_light_show?.active && !isVirtual && (
-        <div className={`relative z-10 w-full ${stageWidthClass} mx-auto my-1 px-4 py-2 rounded-[3px] bg-[#1a0828]/95 backdrop-blur-xl border border-amber-400/50 text-amber-300 font-mono text-xs flex items-center justify-between gap-3`}>
+        <div className={`relative z-10 w-full ${stageWidthClass} mx-auto my-1 px-4 py-2 rounded-[3px] bg-[#1a0828]/88 backdrop-blur-[24px] saturate-150 border border-amber-400/50 text-amber-300 font-mono text-xs flex items-center justify-between gap-3`}>
           <div className="flex items-center gap-2.5">
             <Sparkles className="w-4 h-4 text-amber-300 shrink-0" />
             <span className="font-bold uppercase tracking-wider text-amber-200">
@@ -1401,7 +1418,7 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
           /* Dedicated Stage Visual for Round 2: Vượt Chướng Ngại Vật */
           !isVcnvOpened ? (
             /* Standby Stage Visual (Matching Client Landing) */
-            <div className="text-center max-w-2xl mx-auto space-y-5 bg-[#241148]/85 backdrop-blur-xl border border-[#3E1D74] rounded-[4px] p-8 sm:p-12 shadow-2xl animate-fadeIn flex-1 min-h-0 flex flex-col justify-center items-center my-auto">
+            <div className="text-center max-w-2xl mx-auto space-y-5 bg-[#241148]/85 backdrop-blur-[24px] saturate-150 border border-[#3E1D74] rounded-[4px] p-8 sm:p-12 shadow-2xl animate-fadeIn flex-1 min-h-0 flex flex-col justify-center items-center my-auto">
               <div className="w-16 h-16 rounded-[3px] bg-gradient-horizon flex items-center justify-center shadow-lg">
                 <Radio className="w-8 h-8 text-white" />
               </div>
@@ -1421,7 +1438,7 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
           ) : (
             <div className="w-full mx-auto space-y-4 sm:space-y-6 animate-fadeIn flex-1 min-h-0 flex flex-col justify-center my-auto">
               <div className="flex items-center justify-between">
-                <span className="px-4 py-1 rounded-[2px] text-xs font-mono uppercase tracking-wider bg-[#F7CAC9]/20 backdrop-blur-md text-[#F7CAC9] border border-[#F7CAC9]/40 font-bold flex items-center gap-2">
+                <span className="px-4 py-1 rounded-[2px] text-xs font-mono uppercase tracking-wider bg-[#F7CAC9]/20 backdrop-blur-[24px] saturate-150 text-[#F7CAC9] border border-[#F7CAC9]/40 font-bold flex items-center gap-2">
                   <LayoutGrid className="w-4 h-4" /> VÒNG 2: VƯỢT CHƯỚNG NGẠI VẬT
                 </span>
 
@@ -1521,7 +1538,7 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
 
                   {/* Stage Info & Live Guidance Box */}
                   {!gameState.vcnv_summary_active && gameState.vcnv_risk_status !== 'REVEALED' && (
-                    <div className="p-4 sm:p-5 rounded-[2px] bg-[#241148]/40 border border-[#3E1D74] shadow-xl backdrop-blur-md space-y-2.5 text-left">
+                    <div className="p-4 sm:p-5 rounded-[3px] bg-[#241148]/45 border border-[#3E1D74] shadow-xl backdrop-blur-[24px] saturate-150 space-y-2.5 text-left">
                       <div className="flex items-center gap-2 text-[#F7CAC9] font-mono text-xs font-bold uppercase tracking-wider">
                         <Sparkles className="w-4 h-4 text-[#F7CAC9]" />
                         <span>QUY TẮC BÌNH CHỌN VÒNG 2</span>
@@ -1651,10 +1668,10 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
                       return (
                         <div
                           key={idx}
-                          className={`py-3 sm:py-3.5 lg:py-4 px-4 sm:px-5 rounded-[2px] border-2 transition-all flex items-center justify-between shadow-lg ${
+                          className={`py-3 sm:py-3.5 lg:py-4 px-4 sm:px-5 rounded-[3px] border-2 transition-all flex items-center justify-between shadow-lg ${
                             isOpen
-                              ? 'bg-[#F7CAC9]/15 backdrop-blur-md border-[#F7CAC9] text-[#FCEEEC] ring-2 ring-[#F7CAC9]/30'
-                              : 'bg-[#241148]/40 backdrop-blur-md border-[#3E1D74] text-[#B6A6D8]/50'
+                              ? 'bg-[#F7CAC9]/15 backdrop-blur-[24px] saturate-150 border-[#F7CAC9] text-[#FCEEEC] ring-2 ring-[#F7CAC9]/30'
+                              : 'bg-[#241148]/45 backdrop-blur-[24px] saturate-150 border-[#3E1D74] text-[#B6A6D8]/50'
                           }`}
                         >
                           <div className="text-left">
@@ -1667,7 +1684,7 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
                           </div>
                           <div
                             className={`w-9 h-9 sm:w-11 sm:h-11 shrink-0 rounded-[2px] flex items-center justify-center font-bold font-mono text-sm sm:text-base ${
-                              isOpen ? 'bg-[#F7CAC9]/20 backdrop-blur-md text-[#F7CAC9]' : 'bg-[#0D0420]/50 backdrop-blur-md border border-[#3E1D74]/50 text-[#B6A6D8]'
+                              isOpen ? 'bg-[#F7CAC9]/20 backdrop-blur-[24px] saturate-150 text-[#F7CAC9]' : 'bg-[#0D0420]/55 backdrop-blur-[24px] saturate-150 border border-[#3E1D74]/50 text-[#B6A6D8]'
                             }`}
                           >
                             {isOpen ? 'MỞ' : '?'}
@@ -1707,7 +1724,7 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
           )
         ) : gameState.status === 'STANDBY' ? (
           /* Standby Stage Visual */
-          <div className="text-center max-w-3xl mx-auto space-y-5 bg-[#241148]/60 backdrop-blur-md border border-[#3E1D74] rounded-[4px] p-8 sm:p-12 lg:p-16 min-h-[45vh] md:min-h-[56vh] flex flex-col justify-center items-center shadow-2xl my-auto">
+          <div className="text-center max-w-3xl mx-auto space-y-5 bg-[#241148]/60 backdrop-blur-[24px] saturate-150 border border-[#3E1D74] rounded-[4px] p-8 sm:p-12 lg:p-16 min-h-[45vh] md:min-h-[56vh] flex flex-col justify-center items-center shadow-2xl my-auto">
             <div className="w-16 h-16 rounded-[3px] bg-[#F7CAC9]/15 border border-[#F7CAC9]/30 flex items-center justify-center mx-auto text-[#F7CAC9]">
               <Shield className="w-8 h-8" />
             </div>
@@ -1775,10 +1792,10 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
               
               {/* LEFT Column: Question Bento Card */}
               <div className={isLongQuestion ? "col-span-1 md:col-span-12 flex flex-col" : "md:col-span-5 flex flex-col h-full min-h-0"}>
-                <div className={`fluent-question-box p-6 sm:p-7 lg:p-8 xl:p-9 shadow-2xl flex flex-col justify-between relative h-full flex-1 min-h-0 rounded-[3px] border border-white/10 backdrop-blur-2xl`}>
+                <div className={`fluent-question-box p-6 sm:p-7 lg:p-8 xl:p-9 shadow-2xl flex flex-col justify-between relative h-full flex-1 min-h-0 rounded-[4px] border border-white/10 backdrop-blur-[24px] saturate-150`}>
                   <div className="flex items-center justify-between gap-3 border-b border-white/10 pb-3 mb-3 relative z-10 shrink-0">
                     <span className="text-[11px] sm:text-xs text-[#F7CAC9] font-mono tracking-wider font-bold flex items-center gap-1.5 uppercase">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#F7CAC9]" />
+                      <span className="w-1.5 h-1.5 rounded-[2px] bg-[#F7CAC9]" />
                       <span>{gameState.round_name || 'Câu Hỏi'} · {gameState.question_id}</span>
                     </span>
                     <span className="text-[10px] sm:text-[11px] font-mono text-white/60 tracking-wider">
@@ -1787,7 +1804,7 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
                   </div>
                   {gameState.round_type === 'BLIND_POLL' && gameState.status === 'ACTIVE' ? (
                     <div className="text-center py-4 my-auto relative z-10 flex-1 flex flex-col justify-center items-center">
-                      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-[2px] text-xs font-mono uppercase tracking-widest bg-[#F7CAC9]/20 backdrop-blur-md text-[#F7CAC9] border border-[#3E1D74]/80 mb-2">
+                      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-[2px] text-xs font-mono uppercase tracking-widest bg-[#F7CAC9]/20 backdrop-blur-[24px] saturate-150 text-[#F7CAC9] border border-[#3E1D74]/80 mb-2">
                         <Sparkles className="w-3.5 h-3.5" /> Tình Huống Khảo Thí (Blind Poll)
                       </div>
                       <h2 className="text-lg lg:text-xl font-medium text-white/90 leading-relaxed">
@@ -2219,7 +2236,7 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
       {/* MODAL: Audience QR Code Display (Sync with Admin Portal) */}
       {gameState.show_qr && (
         <div className="fluent-dialog-overlay animate-fadeIn">
-          <div className="max-w-md w-full bg-[#190839]/90 backdrop-blur-xl border border-blue-500/35 rounded-[4px] p-8 text-center text-[#e5e5e5] shadow-2xl relative overflow-hidden">
+          <div className="max-w-md w-full bg-[#190839]/88 backdrop-blur-[24px] saturate-150 border border-blue-500/35 rounded-[4px] p-8 text-center text-[#e5e5e5] shadow-2xl relative overflow-hidden">
             <div className="w-14 h-14 bg-blue-500/15 rounded-[3px] flex items-center justify-center text-blue-300 mx-auto mb-4 border border-blue-500/25">
               <QrCode className="w-7 h-7" />
             </div>
@@ -2314,7 +2331,7 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
       )}
 
       {gameState.projector_dimmed && !isVirtual && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-[24px] saturate-150/85 z-[9999] pointer-events-none transition-opacity duration-1000 backdrop-blur-sm animate-fadeIn" />
+        <div className="fixed inset-0 bg-black/75 backdrop-blur-[24px] saturate-150 z-[9999] pointer-events-none transition-opacity duration-1000 animate-fadeIn" />
       )}
 
       {/* Realtime Featured Audience Q&A Overlay */}
@@ -2336,7 +2353,7 @@ export const ProjectorView: React.FC<ProjectorViewProps> = React.memo(({
       {/* Toast Notification for Scale / Stage Changes */}
       {scaleToast && (
         <div className="fixed top-5 left-1/2 -translate-x-1/2 z-[9999] pointer-events-none animate-fadeIn">
-          <div className="px-4 py-2 rounded-[3px] bg-[#140628]/95 border border-purple-500/50 shadow-2xl backdrop-blur-xl text-white font-mono text-xs sm:text-sm font-bold flex items-center gap-2">
+          <div className="px-4 py-2 rounded-[3px] bg-[#140628]/90 border border-purple-500/50 shadow-2xl backdrop-blur-[24px] saturate-150 text-white font-mono text-xs sm:text-sm font-bold flex items-center gap-2">
             <SlidersHorizontal className="w-4 h-4 text-purple-300" />
             <span>{scaleToast.text}</span>
           </div>

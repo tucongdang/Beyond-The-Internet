@@ -74,7 +74,7 @@ export const AdminWorkspaceNav: React.FC<AdminWorkspaceNavProps> = React.memo(({
   return (
     <div className="space-y-1.5">
       {/* Tier 1: 5 Broadcast Workspaces */}
-      <div className="rounded-[2px] p-1 bg-[#0d051b] border border-white/10 flex flex-wrap items-center justify-between gap-2">
+      <div className="fluent-acrylic-panel rounded-[4px] p-1 border border-white/10 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1">
           {[
             { id: 'DASHBOARD', label: '01. TỔNG QUAN', hasLiveActivity: false },
@@ -120,7 +120,7 @@ export const AdminWorkspaceNav: React.FC<AdminWorkspaceNavProps> = React.memo(({
                 <span>{ws.label}</span>
                 {ws.hasLiveActivity && (
                   <span
-                    className="w-1.5 h-1.5 rounded-full bg-emerald-400"
+                    className="w-1.5 h-1.5 rounded-[2px] bg-emerald-400"
                     aria-hidden="true"
                   />
                 )}
@@ -138,7 +138,7 @@ export const AdminWorkspaceNav: React.FC<AdminWorkspaceNavProps> = React.memo(({
               syncService.updateGameState({ show_summary: nextState });
               onTriggerHudToast('SUMMARY', nextState ? 'Đã mở Bảng Xếp Hạng trên màn chiếu' : 'Đã đóng BXH');
             }}
-            className={`min-h-[36px] px-3 py-1 rounded-[2px] text-[11px] font-mono font-bold transition flex items-center gap-1.5 cursor-pointer border whitespace-nowrap ${
+            className={`min-h-[36px] px-3 py-1 rounded-[3px] text-[11px] font-mono font-bold transition flex items-center gap-1.5 cursor-pointer border whitespace-nowrap ${
               gameState.show_summary
                 ? 'bg-amber-500 text-slate-950 border-amber-300'
                 : 'bg-white/[0.04] text-amber-300 border-amber-500/35 hover:bg-amber-400/10'
@@ -152,7 +152,7 @@ export const AdminWorkspaceNav: React.FC<AdminWorkspaceNavProps> = React.memo(({
       </div>
 
       {/* Tier 2: Sub-tabs within Selected Workspace */}
-      <div className="fluent-box rounded-[2px] p-1 flex flex-wrap items-center gap-1 border border-white/10 bg-[#140826]">
+      <div className="fluent-acrylic-subpanel rounded-[3px] p-1 flex flex-wrap items-center gap-1 border border-white/10">
         {activeWorkspace === 'DASHBOARD' && (
           <div className="flex flex-wrap items-center justify-between gap-2 px-2 py-0.5 w-full text-xs font-mono text-white/65">
             <div className="flex items-center gap-2">

@@ -66,9 +66,9 @@ export const MatchBreakAudienceOverlay: React.FC<MatchBreakAudienceOverlayProps>
   };
 
   return (
-    <div className="p-5 sm:p-6 rounded-[2px] bg-[#160832] border border-amber-400/40 text-center space-y-4 animate-fadeIn my-auto max-w-lg mx-auto w-full">
+    <div className="p-5 sm:p-6 fluent-acrylic-panel rounded-[4px] border border-amber-400/40 text-center space-y-4 animate-fadeIn my-auto max-w-lg mx-auto w-full">
       {/* Header Badge */}
-      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-[2px] bg-[#100526] border border-amber-400/35 text-amber-300 font-mono text-xs font-bold uppercase tracking-wider">
+      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-[2px] fluent-acrylic-subpanel border border-amber-400/35 text-amber-300 font-mono text-xs font-bold uppercase tracking-wider">
         <Coffee className="w-3.5 h-3.5" />
         <span>{matchBreak.title || 'TẠM DỪNG GIẢI LAO'}</span>
       </div>
@@ -107,7 +107,7 @@ export const MatchBreakAudienceOverlay: React.FC<MatchBreakAudienceOverlayProps>
       </div>
 
       {/* Tip Box */}
-      <div className="p-3 rounded-[2px] bg-[#100526] border border-white/10 text-[11px] text-[#E2DBEC] font-mono flex items-center justify-center gap-2">
+      <div className="p-3 rounded-[3px] fluent-acrylic-subpanel border border-white/10 text-[11px] text-[#E2DBEC] font-mono flex items-center justify-center gap-2">
         <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
         <span>Bạn giữ nguyên màn hình nhé, vòng thi kế tiếp sẽ tự động mở ngay khi hết giờ nghỉ!</span>
       </div>
@@ -118,7 +118,7 @@ export const MatchBreakAudienceOverlay: React.FC<MatchBreakAudienceOverlayProps>
           type="button"
           onClick={handleSendCheer}
           disabled={cheerSent}
-          className={`w-full min-h-[44px] py-2.5 px-4 rounded-[2px] font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition cursor-pointer ${
+          className={`w-full min-h-[48px] py-2.5 px-4 rounded-[3px] font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition cursor-pointer ${
             cheerSent
               ? 'bg-emerald-500/20 border border-emerald-400/40 text-emerald-300'
               : 'bg-[#F7CAC9] hover:bg-[#FCEEEC] text-[#190839]'

@@ -272,7 +272,7 @@ export const AudienceActiveView: React.FC<AudienceActiveViewProps> = React.memo(
         </div>
       ) : showMiniTip ? (
         <div className="fixed bottom-[calc(68px+env(safe-area-inset-bottom,0px))] sm:bottom-24 right-4 sm:right-6 z-50 animate-slideUp">
-          <div className="flex items-start gap-3 bg-[#160832]/95 sm:backdrop-blur-xl border border-[#F7CAC9]/35 text-[#F5EFF9] p-4 rounded-[2px] shadow-2xl max-w-xs sm:max-w-sm relative">
+          <div className="flex items-start gap-3 bg-[#160832]/90 backdrop-blur-[24px] saturate-150 border border-[#F7CAC9]/35 text-[#F5EFF9] p-4 rounded-[3px] shadow-2xl max-w-xs sm:max-w-sm relative">
             <div className="bg-[#F7CAC9]/15 p-2 rounded-[2px] shrink-0 mt-0.5">
               <HelpCircle className="w-5 h-5 text-[#F7CAC9]" />
             </div>
@@ -312,7 +312,7 @@ export const AudienceActiveView: React.FC<AudienceActiveViewProps> = React.memo(
           id="audience-tab-warning"
           className="fixed top-[calc(4.5rem+env(safe-area-inset-top,0px))] sm:top-20 left-1/2 -translate-x-1/2 z-[95] w-[92%] max-w-lg animate-fadeIn shadow-2xl"
         >
-          <div className="p-4 rounded-[2px] border bg-rose-950/95 border-rose-500 text-rose-100 flex items-start gap-3 sm:backdrop-blur-2xl shadow-2xl">
+          <div className="p-4 rounded-[3px] border bg-rose-950/90 border-rose-500 text-rose-100 flex items-start gap-3 backdrop-blur-[24px] saturate-150 shadow-2xl">
             <div className="p-2 rounded-[2px] bg-rose-500/20 text-rose-400 shrink-0 mt-0.5">
               <AlertTriangle className="w-5 h-5 text-rose-400" />
             </div>
@@ -345,10 +345,10 @@ export const AudienceActiveView: React.FC<AudienceActiveViewProps> = React.memo(
       ) : seqToast ? (
         <div className="fixed top-[calc(4.5rem+env(safe-area-inset-top,0px))] sm:top-20 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-lg animate-fadeIn shadow-2xl pointer-events-auto">
           <div
-            className={`p-4 rounded-[2px] border sm:backdrop-blur-2xl flex items-start gap-3 transition-all shadow-2xl ${
+            className={`p-4 rounded-[3px] border backdrop-blur-[24px] saturate-150 flex items-start gap-3 transition-all shadow-2xl ${
               seqToast.type === 'error'
-                ? 'bg-rose-950/95 border-rose-500 text-rose-100'
-                : 'bg-amber-950/95 border-amber-400 text-amber-100'
+                ? 'bg-rose-950/90 border-rose-500 text-rose-100'
+                : 'bg-amber-950/90 border-amber-400 text-amber-100'
             }`}
           >
             <div
@@ -386,7 +386,7 @@ export const AudienceActiveView: React.FC<AudienceActiveViewProps> = React.memo(
             style={{ position: 'fixed', opacity: 1 }}
             className="fixed top-[calc(4.5rem+env(safe-area-inset-top,0px))] sm:top-20 left-1/2 -translate-x-1/2 z-[110] w-[calc(100%-2rem)] max-w-lg opacity-100 pointer-events-auto"
           >
-            <div className="flex items-center gap-2.5 bg-[#100526] border border-amber-400/50 text-amber-200 px-4 py-2.5 rounded-[2px] shadow-2xl text-xs font-semibold sm:backdrop-blur-md">
+            <div className="flex items-center gap-2.5 bg-[#100526]/90 border border-amber-400/50 text-amber-200 px-4 py-2.5 rounded-[3px] shadow-2xl text-xs font-semibold backdrop-blur-[24px] saturate-150">
               <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" />
               <span className="flex-1 leading-snug">{offlineNotice}</span>
               <button
@@ -444,7 +444,7 @@ export const AudienceActiveView: React.FC<AudienceActiveViewProps> = React.memo(
               <div
                 key={questionRevealKey}
                 ref={audienceQuestionBoxRef}
-                className={`fluent-question-box ${
+                className={`fluent-question-box fluent-acrylic-panel rounded-[4px] ${
                   isStageFocus ? 'p-4 sm:p-6 lg:p-8 border-white/30' : 'p-3.5 sm:p-6 lg:p-7 xl:p-8'
                 } flex flex-col justify-center relative group animate-fadeIn ${
                   isLongQuestion ? 'min-h-[120px] md:min-h-[160px] w-full' : 'min-h-[140px] md:min-h-[280px] h-full'
@@ -502,7 +502,7 @@ export const AudienceActiveView: React.FC<AudienceActiveViewProps> = React.memo(
                           <div
                             role="menu"
                             aria-label="Danh sách ngôn ngữ hiển thị"
-                            className="absolute right-0 top-full mt-1.5 w-60 py-1 rounded-[4px] bg-[#160832] sm:backdrop-blur-xl border border-white/20 shadow-2xl z-50 text-left animate-fadeIn max-h-72 overflow-y-auto"
+                            className="absolute right-0 top-full mt-1.5 w-60 py-1 rounded-[4px] bg-[#160832]/90 backdrop-blur-[24px] saturate-150 border border-white/20 shadow-2xl z-50 text-left animate-fadeIn max-h-72 overflow-y-auto"
                           >
                             <div className="px-3 py-1.5 text-[10px] font-mono font-bold text-[#F7CAC9] border-b border-white/10 uppercase tracking-wider flex items-center justify-between sticky top-0 bg-[#160832] z-10">
                               <span>Ngôn ngữ hiển thị</span>
@@ -789,7 +789,7 @@ export const AudienceActiveView: React.FC<AudienceActiveViewProps> = React.memo(
                         <div
                           key={`${questionRevealKey}-${key}`}
                           style={{ '--option-index': idx } as React.CSSProperties}
-                          className="p-3.5 sm:p-4 rounded-[2px] fluent-box-nested space-y-2.5 animate-audience-option-in"
+                          className="p-3.5 sm:p-4 rounded-[3px] fluent-acrylic-subpanel space-y-2.5 animate-audience-option-in"
                         >
                           <div className="flex items-start gap-2.5">
                             <span className="w-6 h-6 rounded-[2px] bg-[#F7CAC9]/20 text-[#FCEEEC] font-mono font-bold text-xs flex items-center justify-center shrink-0 border border-[#F7CAC9]/30">
@@ -805,7 +805,7 @@ export const AudienceActiveView: React.FC<AudienceActiveViewProps> = React.memo(
                           </div>
 
                           <div
-                            className="grid grid-cols-2 gap-2 pt-1"
+                            className="grid grid-cols-2 gap-2.5 pt-1"
                             role="group"
                             aria-label={`Lựa chọn đúng sai cho ý ${key}`}
                           >
@@ -820,10 +820,10 @@ export const AudienceActiveView: React.FC<AudienceActiveViewProps> = React.memo(
                                   onToggleTf(key, 'Đ');
                                 }
                               }}
-                              className={`min-h-[44px] py-2 px-3 rounded-[2px] font-bold font-mono text-xs transition border flex items-center justify-center gap-1.5 hover-effect focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 cursor-pointer ${
+                              className={`min-h-[48px] sm:min-h-[44px] py-2.5 px-3 rounded-[3px] font-bold font-mono text-xs transition active:scale-[0.98] border flex items-center justify-center gap-1.5 hover-effect focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 cursor-pointer ${
                                 currentChoice === 'Đ'
                                   ? 'bg-emerald-500 text-[#0D0420] border-emerald-400 shadow-md shadow-emerald-500/30 font-black'
-                                  : 'fluent-box-nested text-[#B6A6D8] border-white/10 hover:border-white/20'
+                                  : 'fluent-acrylic-subpanel text-[#B6A6D8] border-white/10 hover:border-white/25'
                               }`}
                             >
                               <CheckCircle2 className="w-3.5 h-3.5" />{' '}
@@ -841,10 +841,10 @@ export const AudienceActiveView: React.FC<AudienceActiveViewProps> = React.memo(
                                   onToggleTf(key, 'S');
                                 }
                               }}
-                              className={`min-h-[44px] py-2 px-3 rounded-[2px] font-bold font-mono text-xs transition border flex items-center justify-center gap-1.5 hover-effect focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 cursor-pointer ${
+                              className={`min-h-[48px] sm:min-h-[44px] py-2.5 px-3 rounded-[3px] font-bold font-mono text-xs transition active:scale-[0.98] border flex items-center justify-center gap-1.5 hover-effect focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 cursor-pointer ${
                                 currentChoice === 'S'
                                   ? 'bg-rose-500 text-white border-rose-400 shadow-md shadow-rose-500/30 font-black'
-                                  : 'fluent-box-nested text-[#B6A6D8] border-white/10 hover:border-white/20'
+                                  : 'fluent-acrylic-subpanel text-[#B6A6D8] border-white/10 hover:border-white/25'
                               }`}
                             >
                               <XCircle className="w-3.5 h-3.5" />{' '}
@@ -871,7 +871,7 @@ export const AudienceActiveView: React.FC<AudienceActiveViewProps> = React.memo(
                         onSubmitTf();
                       }
                     }}
-                    className={`w-full min-h-[48px] mt-4 py-3 sm:py-4 rounded-[2px] font-black text-sm sm:text-base transition-colors flex items-center justify-center gap-2 hover-effect focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 cursor-pointer ${
+                    className={`w-full min-h-[48px] mt-4 py-3.5 sm:py-4 rounded-[3px] font-black text-sm sm:text-base transition-all active:scale-[0.98] flex items-center justify-center gap-2 hover-effect focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 cursor-pointer ${
                       hasVotedThisQuestion
                         ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 cursor-not-allowed'
                         : 'bg-[#F7CAC9] hover:bg-white text-[#0D0420] disabled:opacity-50'
@@ -929,7 +929,7 @@ export const AudienceActiveView: React.FC<AudienceActiveViewProps> = React.memo(
                             }
                           }}
                           style={{ '--option-index': idx } as React.CSSProperties}
-                          className={`p-3 fluent-box-nested rounded-[2px] flex items-center justify-between gap-3 shadow-md transition-all cursor-grab active:cursor-grabbing hover:border-[#F7CAC9] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F7CAC9] animate-audience-option-in ${
+                          className={`p-3.5 fluent-acrylic-subpanel rounded-[3px] flex items-center justify-between gap-3 transition-all cursor-grab active:cursor-grabbing hover:border-[#F7CAC9] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F7CAC9] animate-audience-option-in ${
                             draggedIdx === idx
                               ? 'border-amber-400 bg-white/15 opacity-60 scale-[0.98]'
                               : 'border-white/10'
@@ -972,7 +972,7 @@ export const AudienceActiveView: React.FC<AudienceActiveViewProps> = React.memo(
                               }}
                               disabled={idx === 0}
                               aria-label={`${t('view_move_up', localLanguage)}: ${optKey}`}
-                              className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-[2px] bg-white/10 hover:bg-[#F7CAC9] hover:text-[#0D0420] text-white disabled:opacity-20 flex items-center justify-center font-bold text-sm transition hover-effect focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F7CAC9] cursor-pointer"
+                              className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-[2px] bg-white/10 hover:bg-[#F7CAC9] hover:text-[#0D0420] text-white disabled:opacity-20 flex items-center justify-center font-bold text-sm transition active:scale-95 hover-effect focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F7CAC9] cursor-pointer"
                               title={t('view_move_up', localLanguage)}
                             >
                               ▲
@@ -988,7 +988,7 @@ export const AudienceActiveView: React.FC<AudienceActiveViewProps> = React.memo(
                               }}
                               disabled={idx === seqItems.length - 1}
                               aria-label={`${t('view_move_down', localLanguage)}: ${optKey}`}
-                              className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-[2px] bg-white/10 hover:bg-[#F7CAC9] hover:text-[#0D0420] text-white disabled:opacity-20 flex items-center justify-center font-bold text-sm transition hover-effect focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F7CAC9] cursor-pointer"
+                              className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-[2px] bg-white/10 hover:bg-[#F7CAC9] hover:text-[#0D0420] text-white disabled:opacity-20 flex items-center justify-center font-bold text-sm transition active:scale-95 hover-effect focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F7CAC9] cursor-pointer"
                               title={t('view_move_down', localLanguage)}
                             >
                               ▼
@@ -999,7 +999,7 @@ export const AudienceActiveView: React.FC<AudienceActiveViewProps> = React.memo(
                     })}
                   </div>
 
-                  <div className="p-3 fluent-box-nested rounded-[2px] flex items-center justify-between text-xs font-mono">
+                  <div className="p-3 fluent-acrylic-subpanel rounded-[3px] flex items-center justify-between text-xs font-mono">
                     <span className="text-[#B6A6D8]">{t('view_your_seq', localLanguage)}</span>
                     <span className="text-[#F7CAC9] font-black text-sm tracking-wider">
                       {seqItems.join(' ➔ ')}
@@ -1017,7 +1017,7 @@ export const AudienceActiveView: React.FC<AudienceActiveViewProps> = React.memo(
                         onSequencingSubmit();
                       }
                     }}
-                    className={`w-full min-h-[48px] py-3.5 sm:py-4 rounded-[2px] font-black text-sm sm:text-base transition-colors flex items-center justify-center gap-2 hover-effect focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 cursor-pointer ${
+                    className={`w-full min-h-[48px] py-3.5 sm:py-4 rounded-[3px] font-black text-sm sm:text-base transition-all active:scale-[0.98] flex items-center justify-center gap-2 hover-effect focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 cursor-pointer ${
                       hasVotedThisQuestion
                         ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 cursor-not-allowed'
                         : 'bg-[#F7CAC9] hover:bg-white text-[#0D0420] shadow-lg shadow-[#F7CAC9]/20'
@@ -1052,7 +1052,7 @@ export const AudienceActiveView: React.FC<AudienceActiveViewProps> = React.memo(
                           : t('view_enter_short', localLanguage)}
                       </label>
                     </div>
-                    <div className="flex gap-2">
+                    <div className="flex flex-col sm:flex-row gap-2.5">
                       <input
                         type="text"
                         aria-label={
@@ -1071,7 +1071,7 @@ export const AudienceActiveView: React.FC<AudienceActiveViewProps> = React.memo(
                           if (shortAnswerTranslation.text) onClearShortAnswerTranslation();
                         }}
                         disabled={hasVotedThisQuestion}
-                        className={`flex-1 min-h-[44px] fluent-box-nested text-white px-4 py-3 rounded-[2px] font-mono text-base outline-none uppercase transition-all ${
+                        className={`flex-1 min-h-[48px] fluent-acrylic-subpanel text-white px-4 py-3 rounded-[3px] font-mono text-base outline-none uppercase transition-all ${
                           hasVotedThisQuestion
                             ? 'border-emerald-500/50 bg-emerald-900/20 text-emerald-100 opacity-80 cursor-not-allowed'
                             : 'focus:ring-2 focus:ring-[#F7CAC9] focus:border-[#F7CAC9]'
@@ -1081,7 +1081,7 @@ export const AudienceActiveView: React.FC<AudienceActiveViewProps> = React.memo(
                         type="submit"
                         disabled={hasVotedThisQuestion}
                         aria-label={t('view_send', localLanguage)}
-                        className={`min-h-[44px] font-bold px-5 sm:px-6 rounded-[2px] flex items-center gap-2 transition hover-effect focus:outline-none cursor-pointer ${
+                        className={`min-h-[48px] font-black px-5 sm:px-6 rounded-[3px] flex items-center justify-center gap-2 transition active:scale-[0.98] hover-effect focus:outline-none cursor-pointer ${
                           hasVotedThisQuestion
                             ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 cursor-not-allowed'
                             : 'bg-[#F7CAC9] hover:bg-white text-[#0D0420] focus-visible:ring-2 focus-visible:ring-amber-400'
@@ -1208,12 +1208,12 @@ export const AudienceActiveView: React.FC<AudienceActiveViewProps> = React.memo(
                         }}
                         disabled={hasVotedThisQuestion}
                         style={{ '--option-index': idx } as React.CSSProperties}
-                        className={`relative flex-1 w-full min-h-[84px] sm:max-w-xs px-4 py-7 sm:py-10 rounded-[2px] border-2 transition-all duration-150 active:scale-[0.98] overflow-hidden shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 animate-audience-option-in cursor-pointer ${
+                        className={`relative flex-1 w-full min-h-[84px] sm:max-w-xs px-4 py-7 sm:py-10 rounded-[3px] border-2 transition-all duration-150 active:scale-[0.98] overflow-hidden shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 animate-audience-option-in cursor-pointer ${
                           isSelected
                             ? isOptionA
                               ? 'border-emerald-400 bg-emerald-500/20'
                               : 'border-rose-400 bg-rose-500/20'
-                            : 'border-white/10 bg-[#100526] hover:border-white/30 hover:bg-white/5'
+                            : 'border-white/10 fluent-acrylic-subpanel hover:border-white/30 hover:bg-white/5'
                         } ${hasVotedThisQuestion && !isSelected ? 'opacity-40 grayscale' : ''} ${
                           isTimeExpired && isCorrectAnswer ? 'ring-4 ring-amber-400 border-amber-400' : ''
                         }`}
@@ -1287,7 +1287,7 @@ export const AudienceActiveView: React.FC<AudienceActiveViewProps> = React.memo(
                         }}
                         disabled={hasVotedThisQuestion || isEliminated}
                         style={{ '--option-index': idx } as React.CSSProperties}
-                        className={`relative text-left min-h-[64px] p-3.5 sm:p-4 rounded-[2px] border-2 transition-all duration-150 active:scale-[0.98] flex flex-col gap-3 overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F7CAC9] animate-audience-option-in cursor-pointer ${
+                        className={`relative text-left min-h-[64px] p-3.5 sm:p-4 rounded-[3px] border-2 transition-all duration-150 active:scale-[0.98] flex flex-col gap-3 overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F7CAC9] animate-audience-option-in cursor-pointer ${
                           isEliminated
                             ? 'border-rose-500/30 opacity-40 grayscale bg-rose-900/20'
                             : isSelected
@@ -1297,8 +1297,8 @@ export const AudienceActiveView: React.FC<AudienceActiveViewProps> = React.memo(
                             : isCorrectAnswer && isTimeExpired
                             ? 'border-emerald-500 bg-emerald-900/40 ring-2 ring-emerald-500 shadow-[0_0_20px_rgba(16,185,129,0.3)]'
                             : hasVotedThisQuestion
-                            ? 'border-white/5 opacity-50 grayscale bg-[#100526]'
-                            : 'border-white/10 hover:border-white/30 bg-[#100526] hover:bg-white/5'
+                            ? 'border-white/5 opacity-50 grayscale fluent-acrylic-subpanel'
+                            : 'border-white/10 hover:border-white/30 fluent-acrylic-subpanel hover:bg-white/5'
                         }`}
                       >
                         {gameState.option_images?.[key] && (
@@ -1350,7 +1350,7 @@ export const AudienceActiveView: React.FC<AudienceActiveViewProps> = React.memo(
               ) : (
                 /* Options Grid */
                 <div
-                  className={`grid grid-cols-1 sm:grid-cols-2 ${isLongQuestion ? 'lg:grid-cols-4' : ''} gap-3.5 sm:gap-4 pt-1`}
+                  className={`grid grid-cols-1 sm:grid-cols-2 ${isLongQuestion ? 'lg:grid-cols-4' : ''} gap-3 sm:gap-4 pt-1`}
                   role="group"
                   aria-label="Danh sách phương án trắc nghiệm"
                 >
@@ -1388,7 +1388,7 @@ export const AudienceActiveView: React.FC<AudienceActiveViewProps> = React.memo(
                           }
                         }}
                         style={{ '--option-index': idx } as React.CSSProperties}
-                        className={`relative w-full min-h-[64px] sm:min-h-[72px] p-4 sm:p-5 rounded-[2px] text-left flex items-start gap-3.5 select-none overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F7CAC9] transition-all duration-200 cursor-pointer animate-audience-option-in ${
+                        className={`relative w-full min-h-[64px] sm:min-h-[72px] p-4 sm:p-5 rounded-[3px] text-left flex items-start gap-3.5 select-none overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F7CAC9] transition-all duration-200 cursor-pointer animate-audience-option-in ${
                           isEliminated
                             ? 'opacity-30 fluent-box-nested line-through cursor-not-allowed border-white/5'
                             : isCorrectAnswer && (gameState.status === 'REVEAL' || isTimeExpired)
@@ -1471,7 +1471,7 @@ export const AudienceActiveView: React.FC<AudienceActiveViewProps> = React.memo(
 
             {/* User current choice confirmation footer */}
             {hasVotedThisQuestion && (
-              <div className="p-3.5 rounded-[2px] fluent-box-nested text-xs text-[#FCEEEC] flex flex-col sm:flex-row sm:items-center justify-between mt-2 shadow-inner gap-2">
+              <div className="p-3.5 rounded-[3px] fluent-acrylic-subpanel text-xs text-[#FCEEEC] flex flex-col sm:flex-row sm:items-center justify-between mt-2 gap-2">
                 <div className="flex flex-col gap-1.5">
                   <span className="flex items-center gap-2">
                     {isPendingSync ? (

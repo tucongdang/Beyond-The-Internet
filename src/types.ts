@@ -312,7 +312,11 @@ export interface GameState {
   audience_light_show?: AudienceLightShowState | null;
   grand_finale?: GrandFinaleState | null;
   announcer_overlay?: AnnouncerOverlay | null;
-  projector_effect?: { type: 'CONFETTI' | 'ALARM' | 'FIREWORKS' | 'TING', timestamp: number, message?: string } | null;
+  projector_effect?: {
+    type: 'CONFETTI' | 'ALARM' | 'FIREWORKS' | 'TING' | 'APPLAUSE' | 'SUSPENSE' | 'VICTORY' | 'BUZZER';
+    timestamp: number;
+    message?: string;
+  } | null;
   round_name: string;
   round_type: RoundType;
   question_id: string;

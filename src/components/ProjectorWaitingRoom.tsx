@@ -198,14 +198,14 @@ export const ProjectorWaitingRoom: React.FC<ProjectorWaitingRoomProps> = React.m
   return (
     <div
       id="projector-waiting-room"
-      className="w-full h-full min-h-[100dvh] flex flex-col justify-between p-4 sm:p-6 lg:p-8 bg-[#0D0420] text-[#F5EFF9] relative overflow-hidden select-none animate-fadeIn"
+      className="w-full h-full min-h-[100dvh] flex flex-col justify-between p-4 sm:p-6 lg:p-8 fluent-mica-canvas text-[#F5EFF9] relative overflow-hidden select-none animate-fadeIn"
     >
       {(isBreakActive || (schedule?.status === 'SCHEDULED' && !isTimeReached)) && (
         <RotatingSplitBackground durationSeconds={10} darkColor="#190839" lightColor="#F7CAC9" opacity={0.08} isFixed={true} />
       )}
 
-      {/* Flat Top Stage Bar */}
-      <header className="relative z-10 w-full flex flex-wrap items-center justify-between gap-4 shrink-0 px-4 py-3 sm:px-6 border border-white/10 rounded-[2px] bg-[#160832]">
+      {/* Fluent Acrylic Stage Header Bar (3px radius) */}
+      <header className="relative z-10 w-full flex flex-wrap items-center justify-between gap-4 shrink-0 px-4 py-3 sm:px-6 rounded-[3px] fluent-acrylic-subpanel">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-[2px] bg-[#F7CAC9] flex items-center justify-center text-[#190839] shrink-0">
             {isConcluded ? (
@@ -216,7 +216,7 @@ export const ProjectorWaitingRoom: React.FC<ProjectorWaitingRoomProps> = React.m
           </div>
           <div>
             <div className="text-[10px] sm:text-xs font-mono font-bold tracking-[0.18em] text-[#F7CAC9] uppercase">
-              {isConcluded ? 'LỄ BẾ MẠC & VINH DANH CHUNG CUỘC' : 'MÀN CHIẾU SÂN KHẤU CHÍNH · BTI 2027'}
+              {isConcluded ? 'Lễ Bế Mạc & Vinh Danh Chung Cuộc' : 'Màn Chiếu Sân Khấu Chính · BTI 2027'}
             </div>
             <h1 className="text-sm sm:text-lg font-black text-white tracking-tight flex items-center gap-2">
               <span>{eventTitle}</span>
@@ -233,25 +233,24 @@ export const ProjectorWaitingRoom: React.FC<ProjectorWaitingRoomProps> = React.m
         </div>
 
         {/* Unboxed Stage Telemetry */}
-        <div className="flex flex-wrap items-center gap-4 text-xs font-mono">
+        <div className="flex flex-wrap items-center gap-3.5 text-xs font-mono">
           <div className="flex items-center gap-1.5 text-[#E2D9F3] tabular-nums">
             <Users className="w-4 h-4 text-[#F7CAC9]" />
             <span>Khán giả:</span>
             <strong className="text-amber-300 font-bold text-sm">{activeCount}</strong>
           </div>
 
-          <span className="hidden md:inline text-white/20">·</span>
+          <span className="hidden md:inline text-white/25" aria-hidden="true">·</span>
 
           <div className="hidden md:flex items-center gap-1.5 text-emerald-400 tabular-nums">
             <Wifi className="w-3.5 h-3.5" />
             <span>{currentPing.latency} ms · Trực tiếp</span>
           </div>
 
-          <span className="text-white/20">·</span>
+          <span className="text-white/25" aria-hidden="true">·</span>
 
-          <div className={`font-bold uppercase tracking-wider inline-flex items-center gap-1.5 ${stageToneClass}`}>
-            <span className="w-1.5 h-1.5 rounded-full bg-current" />
-            <span>{stageLabel}</span>
+          <div className={`font-bold uppercase tracking-wider ${stageToneClass}`}>
+            {stageLabel}
           </div>
         </div>
       </header>
@@ -259,20 +258,20 @@ export const ProjectorWaitingRoom: React.FC<ProjectorWaitingRoomProps> = React.m
       {/* Main Center Stage Body */}
       {isConcluded ? (
         <main className="relative z-10 flex-1 my-auto w-full max-w-5xl mx-auto flex flex-col items-center justify-center text-center py-8 sm:py-12 animate-fadeIn">
-          <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-[2px] bg-[#160832] border border-amber-400/45 flex items-center justify-center mb-6">
+          <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-[4px] fluent-acrylic-panel border-amber-400/45 flex items-center justify-center mb-6">
             <Trophy className="w-12 h-12 sm:w-14 sm:h-14 text-amber-300" />
           </div>
 
           <div className="inline-flex items-center gap-2 text-xs font-mono font-bold tracking-widest uppercase text-amber-300 mb-3">
             <Award className="w-4 h-4 text-amber-300" />
-            <span>LỄ BẾ MẠC & TỔNG KẾT CHUNG CUỘC · BTI 2027</span>
+            <span>Lễ Bế Mạc &amp; Tổng Kết Chung Cuộc · BTI 2027</span>
           </div>
 
-          <h2 className="text-3xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight mb-5">
+          <h2 className="text-3xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight mb-5 [text-wrap:balance]">
             SỰ KIỆN ĐÃ KHÉP LẠI <span className="text-[#F7CAC9]">THÀNH CÔNG RỰC RỠ</span>
           </h2>
 
-          <div className="max-w-2xl mx-auto p-6 rounded-[2px] border border-white/10 bg-[#160832]">
+          <div className="max-w-2xl mx-auto p-6 rounded-[4px] fluent-acrylic-panel">
             <p className="text-base sm:text-lg text-[#F5EFF9]/90 font-medium leading-relaxed italic">
               &ldquo;{schedule?.concluding_message || 'Ban Tổ Chức trân trọng cảm ơn toàn thể quý thầy cô, đại biểu và các bạn khán giả đã tham gia và cổ vũ nhiệt tình!'}&rdquo;
             </p>
@@ -284,12 +283,12 @@ export const ProjectorWaitingRoom: React.FC<ProjectorWaitingRoomProps> = React.m
           <div className="lg:col-span-7 flex flex-col justify-center space-y-5 sm:space-y-6 text-left">
             <div className="text-xs font-mono font-bold tracking-widest uppercase text-amber-300">
               {isBreakActive
-                ? 'ĐANG TẠM NGHỈ GIỮA TRẬN · ĐẾM NGƯỢC HỘI Ý'
+                ? 'Đang Tạm Nghỉ Giữa Trận · Đếm Ngược Hội Ý'
                 : isPanicMode
-                ? 'CHẾ ĐỘ TẠM NGHỈ · VUI LÒNG CHỜ HIỆU LỆNH TỪ MC'
+                ? 'Chế Độ Tạm Nghỉ · Vui Lòng Chờ Hiệu Lệnh Từ MC'
                 : schedule?.status === 'SCHEDULED' && !isTimeReached
-                ? 'ĐẾM NGƯỢC GIỜ G KHAI MẠC ĐẤU TRƯỜNG'
-                : 'ĐẤU TRƯỜNG HỌC THUẬT THỜI GIAN THỰC'}
+                ? 'Đếm Ngược Giờ G Khai Mạc Đấu Trường'
+                : 'Đấu Trường Học Thuật Thời Gian Thực'}
             </div>
 
             <div>
@@ -298,14 +297,17 @@ export const ProjectorWaitingRoom: React.FC<ProjectorWaitingRoomProps> = React.m
                   <Trophy className="w-4 h-4 text-amber-400" />
                   <span>{schedule.match_name}</span>
                   {schedule.match_subtitle && (
-                    <span className="text-white/70 border-l border-white/20 pl-2 font-normal lowercase first-letter:uppercase">
-                      {schedule.match_subtitle}
-                    </span>
+                    <>
+                      <span className="text-white/25" aria-hidden="true">·</span>
+                      <span className="text-white/75 font-normal lowercase first-letter:uppercase">
+                        {schedule.match_subtitle}
+                      </span>
+                    </>
                   )}
                 </div>
               )}
               {isBreakActive && matchBreak?.title ? (
-                <h2 className="text-3xl sm:text-5xl lg:text-6xl font-black text-amber-300 tracking-tight leading-tight">
+                <h2 className="text-3xl sm:text-5xl lg:text-6xl font-black text-amber-300 tracking-tight leading-tight [text-wrap:balance]">
                   {matchBreak.title}
                 </h2>
               ) : (
@@ -313,27 +315,27 @@ export const ProjectorWaitingRoom: React.FC<ProjectorWaitingRoomProps> = React.m
                   <BrandLogo variant="square" size="xl" />
                 </div>
               )}
-              <p className="text-sm sm:text-base lg:text-lg text-[#B6A6D8] mt-3 font-normal leading-relaxed">
+              <p className="text-sm sm:text-base lg:text-lg text-[#B6A6D8] mt-3 font-normal leading-relaxed max-w-2xl">
                 {isBreakActive ? (matchBreak?.subtitle || 'Trận đấu đang tạm dừng ít phút. Các thí sinh và khán giả vui lòng giữ nguyên vị trí.') : briefingNote}
               </p>
             </div>
 
             {/* Unboxed Event Meta Line */}
             <div className="flex flex-wrap items-center gap-4 font-mono text-xs sm:text-sm text-[#E2D9F3]">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 tabular-nums">
                 <Calendar className="w-4 h-4 text-amber-400 shrink-0" />
                 <span>{formattedScheduledDate.timeStr} · {formattedScheduledDate.dateStr}</span>
               </div>
-              <span className="text-white/25">·</span>
+              <span className="text-white/25" aria-hidden="true">·</span>
               <div className="flex items-center gap-2 text-sky-300">
                 <MapPin className="w-4 h-4 text-sky-400 shrink-0" />
                 <span className="truncate max-w-xs">{eventLocation}</span>
               </div>
             </div>
 
-            {/* Flat Digital LED Countdown */}
+            {/* Fluent Acrylic Digital LED Countdown (4px container, 2px digit tiles) */}
             {isBreakActive && (matchBreak?.duration_seconds || 0) > 0 ? (
-              <div className="w-full p-4 sm:p-5 rounded-[2px] border border-amber-400/50 bg-[#160832]">
+              <div className="w-full p-4 sm:p-5 rounded-[4px] fluent-acrylic-panel border-amber-400/50">
                 <div className="flex items-center justify-between mb-3 border-b border-white/10 pb-2">
                   <div className="flex items-center gap-2 text-xs font-mono text-amber-300 uppercase font-bold tracking-wider">
                     <Clock className="w-4 h-4 text-amber-400" />
@@ -345,7 +347,7 @@ export const ProjectorWaitingRoom: React.FC<ProjectorWaitingRoomProps> = React.m
                 </div>
 
                 <div className="flex items-center justify-center gap-4 sm:gap-6 text-center py-2">
-                  <div className="p-4 sm:p-5 rounded-[2px] bg-[#100526] border border-white/10 flex-1 max-w-[180px]">
+                  <div className="p-4 sm:p-5 rounded-[2px] fluent-acrylic-subpanel flex-1 max-w-[180px]">
                     <div className="text-4xl sm:text-6xl lg:text-7xl font-black font-mono text-amber-300 tracking-tight tabular-nums">
                       {String(breakCountdown.mins).padStart(2, '0')}
                     </div>
@@ -356,7 +358,7 @@ export const ProjectorWaitingRoom: React.FC<ProjectorWaitingRoomProps> = React.m
 
                   <span className="text-3xl sm:text-5xl font-mono font-bold text-amber-400">:</span>
 
-                  <div className="p-4 sm:p-5 rounded-[2px] bg-[#100526] border border-amber-400/40 flex-1 max-w-[180px]">
+                  <div className="p-4 sm:p-5 rounded-[2px] fluent-acrylic-subpanel border-amber-400/40 flex-1 max-w-[180px]">
                     <div className="text-4xl sm:text-6xl lg:text-7xl font-black font-mono text-yellow-300 tracking-tight tabular-nums">
                       {String(breakCountdown.secs).padStart(2, '0')}
                     </div>
@@ -367,7 +369,7 @@ export const ProjectorWaitingRoom: React.FC<ProjectorWaitingRoomProps> = React.m
                 </div>
               </div>
             ) : schedule?.status === 'SCHEDULED' && !isTimeReached ? (
-              <div className="w-full p-4 sm:p-5 rounded-[2px] border border-white/10 bg-[#160832]">
+              <div className="w-full p-4 sm:p-5 rounded-[4px] fluent-acrylic-panel">
                 <div className="flex items-center justify-between mb-3 border-b border-white/10 pb-2">
                   <div className="flex items-center gap-2 text-xs font-mono text-amber-300 uppercase font-bold tracking-wider">
                     <Clock className="w-4 h-4 text-amber-400" />
@@ -378,7 +380,7 @@ export const ProjectorWaitingRoom: React.FC<ProjectorWaitingRoomProps> = React.m
                   </div>
                 </div>
 
-                <div className="grid grid-cols-4 divide-x divide-white/10 border border-white/10 rounded-[2px] bg-[#100526] text-center">
+                <div className="grid grid-cols-4 divide-x divide-white/10 rounded-[2px] fluent-acrylic-subpanel text-center">
                   <div className="p-3 sm:p-4">
                     <div className="text-3xl sm:text-5xl lg:text-6xl font-black font-mono text-white tracking-tight tabular-nums">
                       {String(countdown.days).padStart(2, '0')}
@@ -406,19 +408,18 @@ export const ProjectorWaitingRoom: React.FC<ProjectorWaitingRoomProps> = React.m
                 </div>
               </div>
             ) : (
-              <div className="w-full p-4 rounded-[2px] border border-emerald-500/40 bg-[#160832] flex items-center justify-center gap-3 text-emerald-400 font-mono font-bold text-base sm:text-lg">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0" />
+              <div className="w-full p-4 rounded-[3px] fluent-acrylic-subpanel border-emerald-500/40 flex items-center justify-center gap-3 text-emerald-400 font-mono font-bold text-base sm:text-lg">
                 <span>ĐÃ ĐẾN GIỜ KHAI MẠC · SẴN SÀNG KHỞI TRANH</span>
               </div>
             )}
           </div>
 
-          {/* Right Column: QR Code Portal (5 Cols) */}
+          {/* Right Column: QR Code Portal (Fluent Acrylic 4px) */}
           <div className="lg:col-span-5 flex flex-col items-center justify-center">
-            <div className="w-full max-w-sm p-6 sm:p-7 rounded-[2px] border border-[#F7CAC9]/35 bg-[#160832] flex flex-col items-center text-center">
+            <div className="w-full max-w-sm p-6 sm:p-7 rounded-[4px] fluent-acrylic-panel border-[#F7CAC9]/35 flex flex-col items-center text-center">
               <div className="inline-flex items-center gap-2 text-[11px] font-mono font-bold tracking-wider uppercase text-[#F7CAC9] mb-3">
                 <QrCode className="w-3.5 h-3.5 text-[#F7CAC9]" />
-                <span>CỔ VŨ & BÌNH CHỌN TRỰC TIẾP</span>
+                <span>Cổ Vũ &amp; Bình Chọn Trực Tiếp</span>
               </div>
 
               <h3 className="text-lg sm:text-xl font-bold text-white mb-2">

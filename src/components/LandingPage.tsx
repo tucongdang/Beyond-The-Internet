@@ -67,13 +67,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
     : null;
 
   return (
-    <div className="w-full min-h-full bg-transparent relative flex flex-col items-center justify-start text-[#F5EFF9] px-4 py-4 sm:p-6 pb-20 select-none">
+    <div className="w-full min-h-full fluent-mica-canvas relative flex flex-col items-center justify-start text-[#F5EFF9] px-4 py-4 sm:p-6 pb-20 select-none">
       <div className="relative z-10 w-full max-w-6xl mx-auto flex flex-col items-center text-center my-auto py-2 sm:py-4">
 
         {/* Top Centered Brand Identity Header */}
         <div className="flex flex-col items-center text-center space-y-2.5 sm:space-y-3 max-w-3xl mx-auto mb-5 sm:mb-6">
           <div className="inline-flex items-center justify-center gap-2 text-xs font-mono font-bold tracking-widest text-[#F7CAC9]">
-            <span className="text-white/85 font-mono text-[11px] uppercase tracking-wider">
+            <span className="text-white/90 font-mono text-[11px] uppercase tracking-wider">
               {isEn ? 'Broadcast Live Arena · BTI 2027' : 'Đấu Trường Phát Sóng Trực Tiếp · BTI 2027'}
             </span>
           </div>
@@ -92,11 +92,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           {stageStatus && (
             <div
               data-stage-tone={stageStatus.tone}
-              className="flex items-center justify-center gap-2 text-xs font-mono text-white/65 select-none"
+              className="flex items-center justify-center gap-2 text-xs font-mono text-white/70 select-none"
             >
               <span className="text-[11px]">{isEn ? 'Arena status:' : 'Trạng thái sàn đấu:'}</span>
               <span className={`font-bold uppercase tracking-wider inline-flex items-center gap-1.5 ${stageStatus.textColorClass}`}>
-                <span className={`w-1.5 h-1.5 rounded-full ${stageStatus.dotColorClass}`} />
+                <span className={`w-1.5 h-1.5 rounded-[2px] ${stageStatus.dotColorClass}`} />
                 <span>{stageStatus.label}</span>
               </span>
             </div>
@@ -120,14 +120,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   soundFx.playClick();
                   onEnterAudience();
                 }}
-                className="group relative flex flex-col items-start text-left p-5 fluent-box rounded-[2px] border-[#F7CAC9]/45 bg-[#160832] transition-colors duration-200 hover:border-[#F7CAC9]/85 hover:bg-[#1b0b3d] active:scale-[0.99] cursor-pointer overflow-hidden justify-between"
+                className="group relative flex flex-col items-start text-left p-5 fluent-acrylic-panel rounded-[4px] border-[#F7CAC9]/45 transition-all duration-200 hover:border-[#F7CAC9]/85 active:scale-[0.99] cursor-pointer overflow-hidden justify-between"
               >
-                <div className="absolute top-0 left-0 right-0 h-[2px] bg-[#F7CAC9]/75 group-hover:bg-[#F7CAC9] transition-colors" />
-                <span className="hidden sm:inline-block absolute top-3.5 right-4 text-[11px] font-mono text-white/45 tabular-nums">
+                <div className="absolute top-0 left-0 right-0 h-[2px] bg-[#F7CAC9]/80 group-hover:bg-[#F7CAC9] transition-colors" />
+                <span className="hidden sm:inline-block absolute top-3.5 right-4 px-1.5 py-0.5 rounded-[2px] bg-white/[0.06] border border-white/10 text-[11px] font-mono text-white/60 tabular-nums">
                   [1]
                 </span>
-                <div className="flex items-start gap-4 mb-4 pr-8">
-                  <div className="w-11 h-11 shrink-0 bg-[#F7CAC9]/15 rounded-[2px] flex items-center justify-center text-[#F7CAC9] border border-[#F7CAC9]/35">
+                <div className="flex items-start gap-4 mb-4 pr-10">
+                  <div className="w-11 h-11 shrink-0 bg-[#F7CAC9]/15 rounded-[3px] flex items-center justify-center text-[#F7CAC9] border border-[#F7CAC9]/35">
                     <Users className="w-5 h-5" />
                   </div>
                   <div>
@@ -141,7 +141,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     </p>
                   </div>
                 </div>
-                <div className="w-full min-h-[44px] py-2.5 px-4 rounded-[2px] bg-[#F7CAC9] text-[#190839] font-extrabold text-xs uppercase tracking-wider inline-flex items-center justify-center gap-2 group-hover:bg-white transition-colors mt-auto">
+                <div className="w-full min-h-[44px] py-2.5 px-4 rounded-[3px] bg-[#F7CAC9] text-[#190839] font-extrabold text-xs uppercase tracking-wider inline-flex items-center justify-center gap-2 group-hover:bg-white transition-colors mt-auto">
                   <span>{isEn ? 'Enter Arena' : 'Vào Sàn Đấu Ngay'}</span>
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                 </div>
@@ -157,13 +157,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     soundFx.playClick();
                     onEnterProjector();
                   }}
-                  className="group relative flex flex-col text-left p-4 fluent-box rounded-[2px] bg-[#160832] border-white/10 transition-colors duration-200 hover:border-sky-400/60 hover:bg-[#1a0b3a] active:scale-[0.99] cursor-pointer justify-between"
+                  className="group relative flex flex-col text-left p-4 fluent-acrylic-panel rounded-[4px] transition-all duration-200 hover:border-sky-400/60 active:scale-[0.99] cursor-pointer justify-between"
                 >
-                  <span className="hidden sm:inline-block absolute top-3 right-3.5 text-[11px] font-mono text-white/40 tabular-nums">
+                  <span className="hidden sm:inline-block absolute top-3 right-3.5 px-1.5 py-0.5 rounded-[2px] bg-white/[0.06] border border-white/10 text-[11px] font-mono text-white/55 tabular-nums">
                     [2]
                   </span>
-                  <div className="flex items-start gap-3 mb-3.5 pr-7">
-                    <div className="w-10 h-10 shrink-0 bg-sky-500/15 rounded-[2px] flex items-center justify-center text-sky-300 border border-sky-400/25">
+                  <div className="flex items-start gap-3 mb-3.5 pr-9">
+                    <div className="w-10 h-10 shrink-0 bg-sky-500/15 rounded-[3px] flex items-center justify-center text-sky-300 border border-sky-400/25">
                       <Tv className="w-5 h-5" />
                     </div>
                     <div className="min-w-0">
@@ -177,7 +177,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                       </p>
                     </div>
                   </div>
-                  <div className="w-full min-h-[44px] py-2 px-3 rounded-[2px] bg-sky-500/15 border border-sky-400/30 text-sky-200 font-bold text-[11px] uppercase tracking-wider inline-flex items-center justify-center gap-1.5 group-hover:bg-sky-500/25 group-hover:text-white transition-colors mt-auto">
+                  <div className="w-full min-h-[44px] py-2 px-3 rounded-[3px] bg-sky-500/15 border border-sky-400/30 text-sky-200 font-bold text-[11px] uppercase tracking-wider inline-flex items-center justify-center gap-1.5 group-hover:bg-sky-500/25 group-hover:text-white transition-colors mt-auto">
                     <span>{isEn ? 'Open Stage View' : 'Mở Màn Chiếu'}</span>
                     <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                   </div>
@@ -191,13 +191,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     soundFx.playClick();
                     onEnterAdmin();
                   }}
-                  className="group relative flex flex-col text-left p-4 fluent-box rounded-[2px] bg-[#160832] border-white/10 transition-colors duration-200 hover:border-[#B6A6D8]/60 hover:bg-[#1a0b3a] active:scale-[0.99] cursor-pointer justify-between"
+                  className="group relative flex flex-col text-left p-4 fluent-acrylic-panel rounded-[4px] transition-all duration-200 hover:border-[#B6A6D8]/60 active:scale-[0.99] cursor-pointer justify-between"
                 >
-                  <span className="hidden sm:inline-block absolute top-3 right-3.5 text-[11px] font-mono text-white/40 tabular-nums">
+                  <span className="hidden sm:inline-block absolute top-3 right-3.5 px-1.5 py-0.5 rounded-[2px] bg-white/[0.06] border border-white/10 text-[11px] font-mono text-white/55 tabular-nums">
                     [3]
                   </span>
-                  <div className="flex items-start gap-3 mb-3.5 pr-7">
-                    <div className="w-10 h-10 shrink-0 bg-purple-500/15 rounded-[2px] flex items-center justify-center text-[#B6A6D8] border border-purple-400/25">
+                  <div className="flex items-start gap-3 mb-3.5 pr-9">
+                    <div className="w-10 h-10 shrink-0 bg-purple-500/15 rounded-[3px] flex items-center justify-center text-[#B6A6D8] border border-purple-400/25">
                       <Shield className="w-5 h-5" />
                     </div>
                     <div className="min-w-0">
@@ -211,7 +211,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                       </p>
                     </div>
                   </div>
-                  <div className="w-full min-h-[44px] py-2 px-3 rounded-[2px] bg-purple-500/15 border border-purple-400/30 text-[#E2D9F3] font-bold text-[11px] uppercase tracking-wider inline-flex items-center justify-center gap-1.5 group-hover:bg-purple-500/25 group-hover:text-white transition-colors mt-auto">
+                  <div className="w-full min-h-[44px] py-2 px-3 rounded-[3px] bg-purple-500/15 border border-purple-400/30 text-[#E2D9F3] font-bold text-[11px] uppercase tracking-wider inline-flex items-center justify-center gap-1.5 group-hover:bg-purple-500/25 group-hover:text-white transition-colors mt-auto">
                     <span>{isEn ? 'Control Panel' : 'Bàn Điều Khiển'}</span>
                     <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                   </div>
@@ -230,14 +230,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 soundFx.playClick();
                 onEnterAudience();
               }}
-              className="group relative flex flex-col items-center sm:items-start text-center sm:text-left p-6 sm:p-7 fluent-box rounded-[2px] border-[#F7CAC9]/45 bg-[#160832] transition-colors duration-200 hover:border-[#F7CAC9]/85 hover:bg-[#1b0b3d] active:scale-[0.99] cursor-pointer overflow-hidden h-full justify-between"
+              className="group relative flex flex-col items-center sm:items-start text-center sm:text-left p-6 sm:p-7 fluent-acrylic-panel rounded-[4px] border-[#F7CAC9]/45 transition-all duration-200 hover:border-[#F7CAC9]/85 active:scale-[0.99] cursor-pointer overflow-hidden h-full justify-between"
             >
-              <div className="absolute top-0 left-0 right-0 h-[2px] bg-[#F7CAC9]/75 group-hover:bg-[#F7CAC9] transition-colors" />
-              <span className="hidden sm:inline-block absolute top-3.5 right-4 text-[11px] font-mono text-white/45 tabular-nums">
+              <div className="absolute top-0 left-0 right-0 h-[2px] bg-[#F7CAC9]/80 group-hover:bg-[#F7CAC9] transition-colors" />
+              <span className="hidden sm:inline-block absolute top-3.5 right-4 px-1.5 py-0.5 rounded-[2px] bg-white/[0.06] border border-white/10 text-[11px] font-mono text-white/60 tabular-nums">
                 [1]
               </span>
               <div>
-                <div className="w-14 h-14 bg-[#F7CAC9]/15 rounded-[2px] flex items-center justify-center text-[#F7CAC9] mb-4 border border-[#F7CAC9]/35 mx-auto sm:mx-0">
+                <div className="w-14 h-14 bg-[#F7CAC9]/15 rounded-[3px] flex items-center justify-center text-[#F7CAC9] mb-4 border border-[#F7CAC9]/35 mx-auto sm:mx-0">
                   <Users className="w-7 h-7" />
                 </div>
                 <h2 className="text-lg sm:text-xl font-extrabold text-[#F5EFF9] mb-1.5 group-hover:text-[#F7CAC9] transition-colors">
@@ -249,7 +249,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     : 'Đồng hành giải câu hỏi cùng thí sinh, tích lũy điểm thưởng trên bảng vàng và tiếp lửa cho thí sinh yêu thích.'}
                 </p>
               </div>
-              <div className="w-full min-h-[44px] py-2.5 px-4 rounded-[2px] bg-[#F7CAC9] text-[#190839] font-extrabold text-xs uppercase tracking-wider inline-flex items-center justify-center gap-2 group-hover:bg-white transition-colors mt-auto">
+              <div className="w-full min-h-[44px] py-2.5 px-4 rounded-[3px] bg-[#F7CAC9] text-[#190839] font-extrabold text-xs uppercase tracking-wider inline-flex items-center justify-center gap-2 group-hover:bg-white transition-colors mt-auto">
                 <span>{isEn ? 'Enter Arena' : 'Vào Sàn Đấu Ngay'}</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
               </div>
@@ -264,13 +264,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   soundFx.playClick();
                   onEnterProjector();
                 }}
-                className="group relative flex flex-col text-left p-5 sm:p-6 fluent-box rounded-[2px] bg-[#160832] border-white/10 transition-colors duration-200 hover:border-sky-400/60 hover:bg-[#1a0b3a] active:scale-[0.99] cursor-pointer flex-1 justify-between"
+                className="group relative flex flex-col text-left p-5 sm:p-6 fluent-acrylic-panel rounded-[4px] transition-all duration-200 hover:border-sky-400/60 active:scale-[0.99] cursor-pointer flex-1 justify-between"
               >
-                <span className="hidden sm:inline-block absolute top-3.5 right-4 text-[11px] font-mono text-white/40 tabular-nums">
+                <span className="hidden sm:inline-block absolute top-3.5 right-4 px-1.5 py-0.5 rounded-[2px] bg-white/[0.06] border border-white/10 text-[11px] font-mono text-white/55 tabular-nums">
                   [2]
                 </span>
-                <div className="flex items-start gap-4 mb-3 pr-7">
-                  <div className="w-11 h-11 shrink-0 bg-sky-500/15 rounded-[2px] flex items-center justify-center text-sky-300 border border-sky-400/25">
+                <div className="flex items-start gap-4 mb-3 pr-9">
+                  <div className="w-11 h-11 shrink-0 bg-sky-500/15 rounded-[3px] flex items-center justify-center text-sky-300 border border-sky-400/25">
                     <Tv className="w-5 h-5" />
                   </div>
                   <div>
@@ -284,7 +284,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     </p>
                   </div>
                 </div>
-                <div className="w-full min-h-[44px] py-2 px-3 rounded-[2px] bg-sky-500/15 border border-sky-400/30 text-sky-200 font-bold text-xs uppercase tracking-wider inline-flex items-center justify-center gap-1.5 group-hover:bg-sky-500/25 group-hover:text-white transition-colors mt-2">
+                <div className="w-full min-h-[44px] py-2 px-3 rounded-[3px] bg-sky-500/15 border border-sky-400/30 text-sky-200 font-bold text-xs uppercase tracking-wider inline-flex items-center justify-center gap-1.5 group-hover:bg-sky-500/25 group-hover:text-white transition-colors mt-2">
                   <span>{isEn ? 'Open Stage View' : 'Mở Màn Chiếu'}</span>
                   <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                 </div>
@@ -298,13 +298,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   soundFx.playClick();
                   onEnterAdmin();
                 }}
-                className="group relative flex flex-col text-left p-5 sm:p-6 fluent-box rounded-[2px] bg-[#160832] border-white/10 transition-colors duration-200 hover:border-[#B6A6D8]/60 hover:bg-[#1a0b3a] active:scale-[0.99] cursor-pointer flex-1 justify-between"
+                className="group relative flex flex-col text-left p-5 sm:p-6 fluent-acrylic-panel rounded-[4px] transition-all duration-200 hover:border-[#B6A6D8]/60 active:scale-[0.99] cursor-pointer flex-1 justify-between"
               >
-                <span className="hidden sm:inline-block absolute top-3.5 right-4 text-[11px] font-mono text-white/40 tabular-nums">
+                <span className="hidden sm:inline-block absolute top-3.5 right-4 px-1.5 py-0.5 rounded-[2px] bg-white/[0.06] border border-white/10 text-[11px] font-mono text-white/55 tabular-nums">
                   [3]
                 </span>
-                <div className="flex items-start gap-4 mb-3 pr-7">
-                  <div className="w-11 h-11 shrink-0 bg-purple-500/15 rounded-[2px] flex items-center justify-center text-[#B6A6D8] border border-purple-400/25">
+                <div className="flex items-start gap-4 mb-3 pr-9">
+                  <div className="w-11 h-11 shrink-0 bg-purple-500/15 rounded-[3px] flex items-center justify-center text-[#B6A6D8] border border-purple-400/25">
                     <Shield className="w-5 h-5" />
                   </div>
                   <div>
@@ -318,7 +318,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     </p>
                   </div>
                 </div>
-                <div className="w-full min-h-[44px] py-2 px-3 rounded-[2px] bg-purple-500/15 border border-purple-400/30 text-[#E2D9F3] font-bold text-xs uppercase tracking-wider inline-flex items-center justify-center gap-1.5 group-hover:bg-purple-500/25 group-hover:text-white transition-colors mt-2">
+                <div className="w-full min-h-[44px] py-2 px-3 rounded-[3px] bg-purple-500/15 border border-purple-400/30 text-[#E2D9F3] font-bold text-xs uppercase tracking-wider inline-flex items-center justify-center gap-1.5 group-hover:bg-purple-500/25 group-hover:text-white transition-colors mt-2">
                   <span>{isEn ? 'Control Panel' : 'Bàn Điều Khiển'}</span>
                   <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                 </div>

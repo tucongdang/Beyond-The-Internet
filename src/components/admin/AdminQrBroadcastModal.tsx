@@ -368,7 +368,7 @@ export const AdminQrBroadcastModal: React.FC<AdminQrBroadcastModalProps> = React
                                   #{idx + 1}
                                 </span>
                                 <span className="text-xs font-mono font-bold text-white truncate flex items-center gap-1">
-                                  <span className="w-2 h-2 rounded-full shrink-0 border border-white/30" style={{ backgroundColor: paletteObj.dotColor }} />
+                                  <span className="w-2 h-2 rounded-[2px] shrink-0 border border-white/30" style={{ backgroundColor: paletteObj.dotColor }} />
                                   <span className="truncate">{paletteObj.labelVi}</span>
                                 </span>
                               </div>
@@ -403,7 +403,7 @@ export const AdminQrBroadcastModal: React.FC<AdminQrBroadcastModalProps> = React
                           <div className="shrink-0 pl-1">
                             {isCurrentActive ? (
                               <div className="px-2 py-1 rounded-[2px] bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-mono text-[10px] font-bold flex items-center gap-1 shadow-sm">
-                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping inline-block" />
+                                <span className="w-1.5 h-1.5 rounded-[2px] bg-emerald-400 animate-ping inline-block" />
                                 <span>Đang Dùng</span>
                               </div>
                             ) : (
@@ -569,8 +569,8 @@ export const AdminQrBroadcastModal: React.FC<AdminQrBroadcastModalProps> = React
                         title="Hệ thống cơ sở dữ liệu thời gian thực đang kết nối ổn định"
                       >
                         <span className="relative flex h-2 w-2">
-                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                          <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-[2px] bg-emerald-400 opacity-75" />
+                          <span className="relative inline-flex rounded-[2px] h-2 w-2 bg-emerald-400" />
                         </span>
                         <span>Firebase: Trực Tuyến (Live)</span>
                       </div>
@@ -580,7 +580,7 @@ export const AdminQrBroadcastModal: React.FC<AdminQrBroadcastModalProps> = React
                         className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[2px] text-[10px] font-mono font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30"
                         title="Đang kết nối lại với Firebase..."
                       >
-                        <span className="inline-flex rounded-full h-2 w-2 bg-rose-500 animate-pulse" />
+                        <span className="inline-flex rounded-[2px] h-2 w-2 bg-rose-500 animate-pulse" />
                         <span>Firebase: Ngoại Tuyến</span>
                       </div>
                     )}
@@ -609,7 +609,7 @@ export const AdminQrBroadcastModal: React.FC<AdminQrBroadcastModalProps> = React
                           <div className="text-[11px] font-mono font-bold text-sky-200 uppercase tracking-wider flex items-center gap-1.5">
                             <span>Lượt Quét Ước Tính</span>
                             <span className="inline-flex items-center px-1.5 py-0.5 rounded-[2px] text-[9px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping mr-1 inline-block" />
+                              <span className="w-1.5 h-1.5 rounded-[2px] bg-emerald-400 animate-ping mr-1 inline-block" />
                               Firebase Sync
                             </span>
                           </div>
@@ -694,12 +694,12 @@ export const AdminQrBroadcastModal: React.FC<AdminQrBroadcastModalProps> = React
                         <div className="flex items-center gap-1.5">
                           {!gameState.qr_scan_count || gameState.qr_scan_count === 0 ? (
                             <span className="text-[11px] font-mono font-bold text-amber-300/80 flex items-center gap-1">
-                              <span className="w-2 h-2 rounded-full bg-amber-400/60 inline-block" />
+                              <span className="w-2 h-2 rounded-[2px] bg-amber-400/60 inline-block" />
                               Sẵn sàng
                             </span>
                           ) : gameState.qr_scan_count < 15 ? (
                             <span className="text-[11px] font-mono font-bold text-sky-300 flex items-center gap-1">
-                              <span className="w-2 h-2 rounded-full bg-sky-400 animate-pulse inline-block" />
+                              <span className="w-2 h-2 rounded-[2px] bg-sky-400 animate-pulse inline-block" />
                               Đang kết nối
                             </span>
                           ) : gameState.qr_scan_count < 50 ? (
@@ -804,7 +804,7 @@ export const AdminQrBroadcastModal: React.FC<AdminQrBroadcastModalProps> = React
                             </>
                           ) : (
                             <>
-                              <span className={`w-1.5 h-1.5 rounded-full ${qrRemainingTime <= 10 ? 'bg-rose-400 animate-ping' : 'bg-emerald-400 animate-pulse'}`} />
+                              <span className={`w-1.5 h-1.5 rounded-[2px] ${qrRemainingTime <= 10 ? 'bg-rose-400 animate-ping' : 'bg-emerald-400 animate-pulse'}`} />
                               <span>Đóng sau {qrRemainingTime}s</span>
                             </>
                           )}
@@ -1004,7 +1004,7 @@ export const AdminQrBroadcastModal: React.FC<AdminQrBroadcastModalProps> = React
                             }`}
                             title={pal.name}
                           >
-                            <span className="w-3.5 h-3.5 rounded-full shrink-0 shadow border border-white/40" style={{ backgroundColor: pal.dotColor }} />
+                            <span className="w-3.5 h-3.5 rounded-[2px] shrink-0 shadow border border-white/40" style={{ backgroundColor: pal.dotColor }} />
                             <span className="text-[9px] font-mono font-semibold text-white/90 truncate w-full">
                               {pal.id === 'purple_gold' ? 'Tím BTI' : pal.id === 'ocean_teal' ? 'Đại dương' : pal.id === 'monochrome' ? 'Đơn sắc' : pal.id === 'emerald_mint' ? 'Ngọc bích' : 'Hồng ngọc'}
                             </span>

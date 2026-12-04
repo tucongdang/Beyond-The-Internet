@@ -28,7 +28,9 @@ import {
   BookmarkCheck,
   ArrowUp,
   Cookie,
-  SlidersHorizontal
+  SlidersHorizontal,
+  RefreshCw,
+  Database
 } from 'lucide-react';
 import { soundFx } from '../services/audioEffects';
 import { vibrateTap, vibrateSuccess, vibrateCopy } from '../utils/hapticUtils';
@@ -41,6 +43,19 @@ import {
   DATA_POLICY_DATA, 
   PolicyDocument 
 } from '../utils/policyData';
+import {
+  COOKIE_INVENTORY,
+  CookieConsentState,
+  CookieCategory,
+  getCookieConsent,
+  setCookieConsent,
+  createAcceptAllConsent,
+  createRejectNonEssentialConsent,
+  resetCookieConsent,
+  estimateStorageUsage,
+  StorageUsageReport,
+  GDPR_COOKIE_VERSION
+} from '../utils/cookieConsentUtils';
 import { BrandLogo } from './BrandLogo';
 
 interface PolicyPageProps {
@@ -48,9 +63,11 @@ interface PolicyPageProps {
   currentUser?: UserInfo | null;
   onRequestDataDeletion?: () => void;
   previousViewName?: string;
+  initialTab?: PolicyTab;
+  asModal?: boolean;
 }
 
-export type PolicyTab = 'TERMS' | 'PRIVACY' | 'DATA' | 'SUBJECT_RIGHTS' | 'TERMS_AI';
+export type PolicyTab = 'TERMS' | 'PRIVACY' | 'COOKIES' | 'DATA' | 'SUBJECT_RIGHTS' | 'TERMS_AI';
 
 interface PolicyBookmark {
   tab: PolicyTab;
@@ -66,17 +83,21 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
   onBack,
   currentUser,
   onRequestDataDeletion,
-  previousViewName
+  previousViewName,
+  initialTab,
+  asModal = false
 }) => {
   const { localLanguage, toggleLanguage } = useLanguage();
   
-  // Initialize active tab from URL query param if present
+  // Initialize active tab from initialTab or URL query param if present
   const [activeTab, setActiveTab] = useState<PolicyTab>(() => {
+    if (initialTab) return initialTab;
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
       const tabParam = params.get('tab')?.toLowerCase();
       if (tabParam === 'terms' || tabParam === 'ai' || tabParam === 'terms_ai') return 'TERMS';
       if (tabParam === 'privacy') return 'PRIVACY';
+      if (tabParam === 'cookies' || tabParam === 'cookie') return 'COOKIES';
       if (tabParam === 'data') return 'DATA';
       if (tabParam === 'rights' || tabParam === 'dpo' || tabParam === 'subject_rights') return 'SUBJECT_RIGHTS';
     }
@@ -108,6 +129,113 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
     return null;
   });
   const [bookmarkToast, setBookmarkToast] = useState<string | null>(null);
+
+  // --- Cookies Management State ---
+  const [cookieConsent, setLocalCookieConsent] = useState<CookieConsentState>(() => {
+    return getCookieConsent() || {
+      necessary: true,
+      preferences: true,
+      analytics: true,
+      marketing: true,
+      timestamp: new Date().toISOString(),
+      version: GDPR_COOKIE_VERSION,
+      source: 'accept_all'
+    };
+  });
+  const [cookiePreferences, setCookiePreferences] = useState({
+    preferences: cookieConsent.preferences,
+    analytics: cookieConsent.analytics,
+    marketing: cookieConsent.marketing
+  });
+  const [cookieSavedToast, setCookieSavedToast] = useState<string | null>(null);
+  const [storageUsage, setStorageUsage] = useState<StorageUsageReport>(() => estimateStorageUsage());
+  const [cookieCategoryFilter, setCookieCategoryFilter] = useState<'all' | CookieCategory>('all');
+  const [cookieTableSearch, setCookieTableSearch] = useState('');
+
+  // Update preferences state if consent changes externally
+  useEffect(() => {
+    const handleConsentChanged = (e: Event) => {
+      const customEvent = e as CustomEvent<CookieConsentState | null>;
+      if (customEvent.detail) {
+        setLocalCookieConsent(customEvent.detail);
+        setCookiePreferences({
+          preferences: customEvent.detail.preferences,
+          analytics: customEvent.detail.analytics,
+          marketing: customEvent.detail.marketing
+        });
+      }
+      setStorageUsage(estimateStorageUsage());
+    };
+    window.addEventListener('bti-cookie-consent-changed', handleConsentChanged);
+    return () => window.removeEventListener('bti-cookie-consent-changed', handleConsentChanged);
+  }, []);
+
+  const handleSaveCookiePreferences = () => {
+    soundFx.playClick();
+    vibrateSuccess();
+    const updated: CookieConsentState = {
+      necessary: true,
+      preferences: cookiePreferences.preferences,
+      analytics: cookiePreferences.analytics,
+      marketing: cookiePreferences.marketing,
+      timestamp: new Date().toISOString(),
+      version: GDPR_COOKIE_VERSION,
+      source: 'customized'
+    };
+    setCookieConsent(updated);
+    setLocalCookieConsent(updated);
+    setStorageUsage(estimateStorageUsage());
+    setCookieSavedToast(localLanguage !== 'vi' ? 'Preferences saved successfully!' : 'Đã lưu tùy chọn cookie thành công!');
+    setTimeout(() => setCookieSavedToast(null), 3000);
+  };
+
+  const handleAcceptAllCookiesAction = () => {
+    soundFx.playClick();
+    vibrateSuccess();
+    const all = createAcceptAllConsent();
+    setCookieConsent(all);
+    setLocalCookieConsent(all);
+    setCookiePreferences({ preferences: true, analytics: true, marketing: true });
+    setStorageUsage(estimateStorageUsage());
+    setCookieSavedToast(localLanguage !== 'vi' ? 'All cookies accepted!' : 'Đã chấp nhận tất cả cookie!');
+    setTimeout(() => setCookieSavedToast(null), 3000);
+  };
+
+  const handleRejectNonEssentialAction = () => {
+    soundFx.playClick();
+    vibrateTap();
+    const min = createRejectNonEssentialConsent();
+    setCookieConsent(min);
+    setLocalCookieConsent(min);
+    setCookiePreferences({ preferences: false, analytics: false, marketing: false });
+    setStorageUsage(estimateStorageUsage());
+    setCookieSavedToast(localLanguage !== 'vi' ? 'Only strictly necessary cookies kept!' : 'Đã từ chối các cookie không cần thiết!');
+    setTimeout(() => setCookieSavedToast(null), 3000);
+  };
+
+  const handleResetCookieConsentAction = () => {
+    soundFx.playClick();
+    vibrateTap();
+    resetCookieConsent();
+    setStorageUsage(estimateStorageUsage());
+    setCookieSavedToast(localLanguage !== 'vi' ? 'Consent state reset to defaults.' : 'Đã thiết lập lại cài đặt cookie.');
+    setTimeout(() => setCookieSavedToast(null), 3000);
+  };
+
+  const filteredCookies = useMemo(() => {
+    return COOKIE_INVENTORY.filter(item => {
+      const matchCategory = cookieCategoryFilter === 'all' || item.category === cookieCategoryFilter;
+      if (!matchCategory) return false;
+      if (!cookieTableSearch.trim()) return true;
+      const q = cookieTableSearch.toLowerCase().trim();
+      return (
+        item.name.toLowerCase().includes(q) ||
+        item.provider.toLowerCase().includes(q) ||
+        item.purposeVi.toLowerCase().includes(q) ||
+        item.purposeEn.toLowerCase().includes(q)
+      );
+    });
+  }, [cookieCategoryFilter, cookieTableSearch]);
 
   // Track window/container scroll progress and Back to Top threshold (> 400px)
   useEffect(() => {
@@ -372,11 +500,14 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
   };
 
   const returnLabel = useMemo(() => {
+    if (asModal) {
+      return localLanguage !== 'vi' ? 'Close Dialog' : 'Đóng Cửa Sổ';
+    }
     if (previousViewName) {
       return localLanguage !== 'vi' ? `Back to ${previousViewName}` : `Quay Lại ${previousViewName}`;
     }
     return localLanguage !== 'vi' ? 'Back' : 'Quay Lại';
-  }, [previousViewName, localLanguage]);
+  }, [asModal, previousViewName, localLanguage]);
 
   interface ArticleClause {
     id: string;
@@ -445,6 +576,8 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
         const itemsWords = art.items.reduce((sum, item) => sum + (item.label ? item.label.split(/\s+/).length : 0) + item.text.split(/\s+/).length, 0);
         return acc + art.title.split(/\s+/).length + art.intro.split(/\s+/).length + itemsWords + (art.note ? art.note.split(/\s+/).length : 0);
       }, 0);
+    } else if (activeTab === 'COOKIES') {
+      wordCount = 500;
     } else if (activeTab === 'TERMS_AI') {
       wordCount = 650; // Estimated words for Terms & AI tab
     } else {
@@ -459,7 +592,7 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
   }, [activeTab, articles]);
 
   return (
-    <div className="w-full bg-[#0D0420] text-[#F5EFF9] flex flex-col font-sans select-text h-max grow min-h-full">
+    <div className={`w-full bg-[#0D0420] text-[#F5EFF9] flex flex-col font-sans select-text ${asModal ? 'max-h-[85vh] overflow-y-auto custom-scrollbar' : 'h-max grow min-h-full'}`}>
       
       {/* Top Sticky Header */}
       <header className="sticky top-0 z-40 bg-[#160832] border-b border-white/10 px-4 sm:px-6 py-3 print:hidden">
@@ -611,8 +744,9 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
                 <p className="text-[11px] text-amber-200/80 truncate">
                   {savedBookmark.tab === 'TERMS' || savedBookmark.tab === 'TERMS_AI' ? (localLanguage !== 'vi' ? '1. Terms of Service' : 'Mục 1. Điều khoản sử dụng') :
                    savedBookmark.tab === 'PRIVACY' ? (localLanguage !== 'vi' ? '2. Privacy Policy' : 'Mục 2. Chính sách bảo mật') :
-                   savedBookmark.tab === 'DATA' ? (localLanguage !== 'vi' ? '3. Data Policy' : 'Mục 3. Chính sách dữ liệu') :
-                   (localLanguage !== 'vi' ? '4. Subject Rights' : 'Mục 4. Quyền chủ thể')}
+                   savedBookmark.tab === 'COOKIES' ? (localLanguage !== 'vi' ? '3. Cookie Management' : 'Mục 3. Quản lý Cookies & Bộ nhớ') :
+                   savedBookmark.tab === 'DATA' ? (localLanguage !== 'vi' ? '4. Data Policy' : 'Mục 4. Chính sách dữ liệu') :
+                   (localLanguage !== 'vi' ? '5. Subject Rights' : 'Mục 5. Quyền chủ thể')}
                   <span className="hidden sm:inline"> • {savedBookmark.formattedDate}</span>
                 </p>
               </div>
@@ -679,67 +813,81 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
           </div>
         </div>
 
-        {/* Navigation Tabs (4 Comprehensive Tabs) */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 bg-[#100526] border border-white/10 rounded-[2px] font-mono text-xs font-bold select-none print:hidden">
+        {/* Navigation Tabs (5 Comprehensive Tabs) */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5 p-1 bg-[#100526] border border-white/10 rounded-[2px] font-mono text-xs font-bold select-none print:hidden">
           <button
             type="button"
             id="tab-terms-btn"
             onClick={() => handleTabChange('TERMS')}
-            className={`min-h-[42px] py-2.5 px-2.5 rounded-[2px] transition flex items-center justify-center gap-1.5 cursor-pointer text-center ${
+            className={`min-h-[42px] py-2 px-2 rounded-[2px] transition flex items-center justify-center gap-1.5 cursor-pointer text-center ${
               activeTab === 'TERMS' || activeTab === 'TERMS_AI'
                 ? 'bg-[#F7CAC9] text-[#190839] font-black' 
                 : 'text-white/75 hover:text-white hover:bg-white/5'
             }`}
           >
             <FileText className="w-3.5 h-3.5 shrink-0" />
-            <span className="truncate">1. {localLanguage !== 'vi' ? 'Terms of Service' : 'Điều Khoản Sử Dụng'}</span>
+            <span className="truncate">1. {localLanguage !== 'vi' ? 'Terms' : 'Điều Khoản'}</span>
           </button>
 
           <button
             type="button"
             id="tab-privacy-btn"
             onClick={() => handleTabChange('PRIVACY')}
-            className={`min-h-[42px] py-2.5 px-2.5 rounded-[2px] transition flex items-center justify-center gap-1.5 cursor-pointer text-center ${
+            className={`min-h-[42px] py-2 px-2 rounded-[2px] transition flex items-center justify-center gap-1.5 cursor-pointer text-center ${
               activeTab === 'PRIVACY' 
                 ? 'bg-[#F7CAC9] text-[#190839] font-black' 
                 : 'text-white/75 hover:text-white hover:bg-white/5'
             }`}
           >
             <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-            <span className="truncate">2. {localLanguage !== 'vi' ? 'Privacy Policy' : 'Chính Sách Bảo Mật'}</span>
+            <span className="truncate">2. {localLanguage !== 'vi' ? 'Privacy' : 'Bảo Mật'}</span>
+          </button>
+
+          <button
+            type="button"
+            id="tab-cookies-btn"
+            onClick={() => handleTabChange('COOKIES')}
+            className={`min-h-[42px] py-2 px-2 rounded-[2px] transition flex items-center justify-center gap-1.5 cursor-pointer text-center ${
+              activeTab === 'COOKIES' 
+                ? 'bg-[#F7CAC9] text-[#190839] font-black' 
+                : 'text-white/75 hover:text-white hover:bg-white/5'
+            }`}
+          >
+            <Cookie className="w-3.5 h-3.5 shrink-0" />
+            <span className="truncate">3. {localLanguage !== 'vi' ? 'Cookies' : 'Cookies & Bộ Nhớ'}</span>
           </button>
 
           <button
             type="button"
             id="tab-data-btn"
             onClick={() => handleTabChange('DATA')}
-            className={`min-h-[42px] py-2.5 px-2.5 rounded-[2px] transition flex items-center justify-center gap-1.5 cursor-pointer text-center ${
+            className={`min-h-[42px] py-2 px-2 rounded-[2px] transition flex items-center justify-center gap-1.5 cursor-pointer text-center ${
               activeTab === 'DATA' 
                 ? 'bg-[#F7CAC9] text-[#190839] font-black' 
                 : 'text-white/75 hover:text-white hover:bg-white/5'
             }`}
           >
             <Scale className="w-3.5 h-3.5 shrink-0" />
-            <span className="truncate">3. {localLanguage !== 'vi' ? 'Data Policy' : 'Chính Sách Dữ Liệu'}</span>
+            <span className="truncate">4. {localLanguage !== 'vi' ? 'Data Policy' : 'Chính Sách Dữ Liệu'}</span>
           </button>
 
           <button
             type="button"
             id="tab-subject-rights-btn"
             onClick={() => handleTabChange('SUBJECT_RIGHTS')}
-            className={`min-h-[42px] py-2.5 px-2.5 rounded-[2px] transition flex items-center justify-center gap-1.5 cursor-pointer text-center ${
+            className={`min-h-[42px] py-2 px-2 rounded-[2px] transition flex items-center justify-center gap-1.5 cursor-pointer text-center ${
               activeTab === 'SUBJECT_RIGHTS' 
                 ? 'bg-[#F7CAC9] text-[#190839] font-black' 
                 : 'text-white/75 hover:text-white hover:bg-white/5'
             }`}
           >
             <Award className="w-3.5 h-3.5 shrink-0" />
-            <span className="truncate">4. {localLanguage !== 'vi' ? 'Subject Rights & DPO' : 'Quyền Chủ Thể & DPO'}</span>
+            <span className="truncate">5. {localLanguage !== 'vi' ? 'Rights' : 'Quyền Chủ Thể'}</span>
           </button>
         </div>
 
-        {/* Content Tabs 1, 2, 3: TERMS, PRIVACY, DATA */}
-        {activeTab !== 'SUBJECT_RIGHTS' && (
+        {/* Content Tabs 1, 2, 4: TERMS, PRIVACY, DATA */}
+        {(activeTab === 'TERMS' || activeTab === 'PRIVACY' || activeTab === 'DATA' || activeTab === 'TERMS_AI') && (
           <div className="space-y-6 text-left leading-relaxed animate-fadeIn">
             
             {/* Quick in-page Search & Jump Filter */}
@@ -896,12 +1044,12 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
                             onClick={() => {
                               soundFx.playClick();
                               vibrateTap();
-                              window.dispatchEvent(new CustomEvent('bti-open-cookie-settings'));
+                              handleTabChange('COOKIES');
                             }}
                             className="min-h-[38px] px-3.5 py-1.5 rounded-[2px] bg-[#F7CAC9] hover:bg-[#FDE2E1] text-[#190839] font-mono text-xs font-bold transition cursor-pointer flex items-center gap-1.5"
                           >
-                            <SlidersHorizontal className="w-3.5 h-3.5" />
-                            <span>{localLanguage !== 'vi' ? 'Open EU Cookie Settings' : 'Mở Cài Đặt Cookie Châu Âu'}</span>
+                            <Cookie className="w-3.5 h-3.5" />
+                            <span>{localLanguage !== 'vi' ? 'Open Cookie & Storage Settings' : 'Mở Cài Đặt Cookie & Bộ Nhớ'}</span>
                           </button>
                         </div>
                       </div>
@@ -925,6 +1073,402 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
                 </div>
               </div>
             )}
+
+          </div>
+        )}
+
+        {/* Tab 3: Cookies & Local Storage Management Center (GDPR / ePrivacy) */}
+        {activeTab === 'COOKIES' && (
+          <div className="space-y-6 text-left leading-relaxed animate-fadeIn">
+            
+            {/* Header & Compliance Overview */}
+            <div className="p-5 sm:p-6 rounded-[2px] bg-[#160832] border border-white/15 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-white/80">
+                    <span className="flex items-center gap-1.5 text-amber-300 font-semibold">
+                      <Cookie className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                      <span>{localLanguage !== 'vi' ? 'GDPR (EU) 2016/679 & ePrivacy 2002/58/EC' : 'Chuẩn GDPR (EU) 2016/679 & Chỉ thị ePrivacy'}</span>
+                    </span>
+                    <span aria-hidden="true" className="text-white/30">·</span>
+                    <span className="text-sky-300">
+                      {localLanguage !== 'vi' ? 'PDPD Decree 356/2025/ND-CP' : 'Nghị định 356/2025/NĐ-CP Điều 5'}
+                    </span>
+                    <span aria-hidden="true" className="text-white/30">·</span>
+                    <span className="text-[#F7CAC9] font-mono">
+                      v{GDPR_COOKIE_VERSION}
+                    </span>
+                  </div>
+
+                  <h3 className="text-lg sm:text-xl font-black text-white font-mono uppercase tracking-wide flex items-center gap-2">
+                    <span>{localLanguage !== 'vi' ? 'Cookie & Storage Management Center' : 'Trung Tâm Quản Lý Cookie & Bộ Nhớ Cục Bộ'}</span>
+                  </h3>
+
+                  <p className="text-xs sm:text-sm text-white/85 font-sans leading-relaxed max-w-3xl">
+                    {localLanguage !== 'vi'
+                      ? 'Beyond The Internet 2027 is committed to strict privacy standards. We only mandate storage keys essential for competition integrity, synchronized NTP timers, and participant authentication. You have full control over non-essential preference and telemetry cookies.'
+                      : 'Đấu trường BTI 2027 tôn trọng tuyệt đối quyền kiểm soát dữ liệu của thí sinh và khán giả. Hệ thống chỉ bắt buộc lưu các khóa kỹ thuật phục vụ định danh thi đấu, đồng bộ NTP mili-giây và ghi nhận bảo mật. Bạn hoàn toàn có thể tự do bật/tắt các danh mục tùy chọn bên dưới.'}
+                  </p>
+                </div>
+
+                {/* Storage Telemetry Meter */}
+                <div className="p-3 sm:p-3.5 rounded-[2px] bg-[#100526] border border-white/10 font-mono text-xs space-y-2 shrink-0 sm:min-w-[240px]">
+                  <div className="flex items-center justify-between text-white/60 text-[11px] pb-1.5 border-b border-white/10">
+                    <span className="flex items-center gap-1.5 font-bold text-white">
+                      <Database className="w-3.5 h-3.5 text-sky-400" />
+                      <span>{localLanguage !== 'vi' ? 'Client Storage Audit' : 'Kiểm Toán Bộ Nhớ Máy Khách'}</span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleResetCookieConsentAction}
+                      className="text-amber-300 hover:text-amber-200 text-[10px] flex items-center gap-1 cursor-pointer transition"
+                      title={localLanguage !== 'vi' ? 'Reset consent' : 'Đặt lại đồng thuận'}
+                    >
+                      <RefreshCw className="w-3 h-3" />
+                      <span>Reset</span>
+                    </button>
+                  </div>
+
+                  <div className="space-y-1 text-[11px]">
+                    <div className="flex items-center justify-between text-white/75">
+                      <span>LocalStorage:</span>
+                      <strong className="text-white tabular-nums">{storageUsage.localStorageKeys} keys ({Math.round(storageUsage.localStorageBytes / 1024 * 10) / 10} KB)</strong>
+                    </div>
+                    <div className="flex items-center justify-between text-white/75">
+                      <span>SessionStorage:</span>
+                      <strong className="text-white tabular-nums">{storageUsage.sessionStorageKeys} keys ({Math.round(storageUsage.sessionStorageBytes / 1024 * 10) / 10} KB)</strong>
+                    </div>
+                    <div className="flex items-center justify-between text-white/75 pt-1 border-t border-white/10">
+                      <span>{localLanguage !== 'vi' ? 'Total Footprint:' : 'Tổng Dung Lượng:'}</span>
+                      <strong className="text-[#F7CAC9] tabular-nums">{storageUsage.totalKB} KB</strong>
+                    </div>
+                  </div>
+
+                  <div className="pt-1.5 border-t border-white/10 flex items-center justify-between text-[10px]">
+                    <span className="text-white/50">{localLanguage !== 'vi' ? 'Current State:' : 'Trạng thái:'}</span>
+                    <span className="px-1.5 py-0.5 rounded-[2px] bg-emerald-950/60 border border-emerald-500/40 text-emerald-300 font-bold uppercase">
+                      {cookieConsent.source === 'accept_all' 
+                        ? (localLanguage !== 'vi' ? 'Accept All' : 'Đồng Ý Tất Cả')
+                        : cookieConsent.source === 'reject_non_essential'
+                        ? (localLanguage !== 'vi' ? 'Essential Only' : 'Chỉ Thiết Yếu')
+                        : (localLanguage !== 'vi' ? 'Customized' : 'Đã Tùy Chỉnh')}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Toast confirmation */}
+              {cookieSavedToast && (
+                <div className="p-3 rounded-[2px] bg-emerald-950/70 border border-emerald-500/50 text-emerald-300 font-mono text-xs flex items-center gap-2 animate-fadeIn">
+                  <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
+                  <span>{cookieSavedToast}</span>
+                </div>
+              )}
+            </div>
+
+            {/* Category Control Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              
+              {/* Category 1: Strictly Necessary */}
+              <div className="p-4 sm:p-5 rounded-[2px] bg-[#160832] border border-emerald-500/35 space-y-3 flex flex-col justify-between">
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-emerald-300 font-mono font-bold text-sm">
+                      <Lock className="w-4 h-4 text-emerald-400" />
+                      <span>1. {localLanguage !== 'vi' ? 'Strictly Necessary' : 'Cookies Thiết Yếu'}</span>
+                    </div>
+                    <span className="px-2 py-0.5 rounded-[2px] bg-emerald-950/80 border border-emerald-400/40 text-emerald-300 text-[10px] font-mono font-bold uppercase">
+                      {localLanguage !== 'vi' ? 'Mandatory (Always Active)' : 'Bắt Buộc (Luôn Bật)'}
+                    </span>
+                  </div>
+                  <p className="text-xs text-white/80 font-sans leading-relaxed">
+                    {localLanguage !== 'vi'
+                      ? 'Essential for security, participant 12-digit UID persistence, PDPD law audit logs, and NTP millisecond clock drift offset. Cannot be disabled.'
+                      : 'Bắt buộc để duy trì phiên thi đấu, định danh thí sinh (UID 12 chữ số), bằng chứng đồng thuận pháp lý PDPD và đồng bộ thời gian NTP mili-giây. Không thể vô hiệu hóa.'}
+                  </p>
+                </div>
+
+                <div className="pt-3 border-t border-white/10 flex items-center justify-between text-xs font-mono text-white/60">
+                  <span>{COOKIE_INVENTORY.filter(c => c.category === 'necessary').length} {localLanguage !== 'vi' ? 'items active' : 'khóa đang hoạt động'}</span>
+                  <span className="text-emerald-400 font-bold flex items-center gap-1">
+                    <Check className="w-3.5 h-3.5" />
+                    <span>{localLanguage !== 'vi' ? 'Locked On' : 'Đã Khóa'}</span>
+                  </span>
+                </div>
+              </div>
+
+              {/* Category 2: Preferences */}
+              <div className="p-4 sm:p-5 rounded-[2px] bg-[#160832] border border-white/15 space-y-3 flex flex-col justify-between">
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-sky-300 font-mono font-bold text-sm">
+                      <SlidersHorizontal className="w-4 h-4 text-sky-400" />
+                      <span>2. {localLanguage !== 'vi' ? 'Preferences & Audio' : 'Tùy Chọn & Cá Nhân Hóa'}</span>
+                    </div>
+                    <label className="relative inline-flex items-center cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={cookiePreferences.preferences}
+                        onChange={(e) => setCookiePreferences(prev => ({ ...prev, preferences: e.target.checked }))}
+                        className="sr-only peer"
+                      />
+                      <div className="w-9 h-5 bg-[#100526] border border-white/20 peer-focus:outline-none rounded-[2px] peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-white after:border after:rounded-[2px] after:h-4 after:w-4 after:transition-all peer-checked:bg-sky-500 peer-checked:border-sky-400"></div>
+                    </label>
+                  </div>
+                  <p className="text-xs text-white/80 font-sans leading-relaxed">
+                    {localLanguage !== 'vi'
+                      ? 'Remembers your sound FX, arena ambient music, custom QR color palette, language (VI/EN), and battery saver shader mode.'
+                      : 'Ghi nhớ cài đặt âm thanh sound FX, nhạc nền đấu trường, bảng màu QR cá nhân, ngôn ngữ hiển thị (VI/EN) và chế độ tiết kiệm pin.'}
+                  </p>
+                </div>
+
+                <div className="pt-3 border-t border-white/10 flex items-center justify-between text-xs font-mono text-white/60">
+                  <span>{COOKIE_INVENTORY.filter(c => c.category === 'preferences').length} {localLanguage !== 'vi' ? 'items' : 'khóa cấu hình'}</span>
+                  <span className={`font-bold ${cookiePreferences.preferences ? 'text-sky-400' : 'text-white/40'}`}>
+                    {cookiePreferences.preferences ? (localLanguage !== 'vi' ? 'Enabled' : 'Đang Bật') : (localLanguage !== 'vi' ? 'Disabled' : 'Đã Tắt')}
+                  </span>
+                </div>
+              </div>
+
+              {/* Category 3: Analytics */}
+              <div className="p-4 sm:p-5 rounded-[2px] bg-[#160832] border border-white/15 space-y-3 flex flex-col justify-between">
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-purple-300 font-mono font-bold text-sm">
+                      <Sparkles className="w-4 h-4 text-purple-400" />
+                      <span>3. {localLanguage !== 'vi' ? 'Analytics & Telemetry' : 'Thống Kê & Hiệu Năng'}</span>
+                    </div>
+                    <label className="relative inline-flex items-center cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={cookiePreferences.analytics}
+                        onChange={(e) => setCookiePreferences(prev => ({ ...prev, analytics: e.target.checked }))}
+                        className="sr-only peer"
+                      />
+                      <div className="w-9 h-5 bg-[#100526] border border-white/20 peer-focus:outline-none rounded-[2px] peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-white after:border after:rounded-[2px] after:h-4 after:w-4 after:transition-all peer-checked:bg-purple-500 peer-checked:border-purple-400"></div>
+                    </label>
+                  </div>
+                  <p className="text-xs text-white/80 font-sans leading-relaxed">
+                    {localLanguage !== 'vi'
+                      ? 'Measures network latency (ping) to Firestore and WebSocket packet jitter to optimize live countdown timing.'
+                      : 'Đo lường độ trễ mạng (ping ms) tới máy chủ Firebase Firestore và biến động jitter WebSocket nhằm tối ưu thuật toán Time Estimator.'}
+                  </p>
+                </div>
+
+                <div className="pt-3 border-t border-white/10 flex items-center justify-between text-xs font-mono text-white/60">
+                  <span>{COOKIE_INVENTORY.filter(c => c.category === 'analytics').length} {localLanguage !== 'vi' ? 'telemetry items' : 'khóa đo lường'}</span>
+                  <span className={`font-bold ${cookiePreferences.analytics ? 'text-purple-400' : 'text-white/40'}`}>
+                    {cookiePreferences.analytics ? (localLanguage !== 'vi' ? 'Enabled' : 'Đang Bật') : (localLanguage !== 'vi' ? 'Disabled' : 'Đã Tắt')}
+                  </span>
+                </div>
+              </div>
+
+              {/* Category 4: Marketing */}
+              <div className="p-4 sm:p-5 rounded-[2px] bg-[#160832] border border-white/15 space-y-3 flex flex-col justify-between">
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-amber-300 font-mono font-bold text-sm">
+                      <Share2 className="w-4 h-4 text-amber-400" />
+                      <span>4. {localLanguage !== 'vi' ? 'Media & Campaigns' : 'Tiếp Thị & Truyền Thông'}</span>
+                    </div>
+                    <label className="relative inline-flex items-center cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={cookiePreferences.marketing}
+                        onChange={(e) => setCookiePreferences(prev => ({ ...prev, marketing: e.target.checked }))}
+                        className="sr-only peer"
+                      />
+                      <div className="w-9 h-5 bg-[#100526] border border-white/20 peer-focus:outline-none rounded-[2px] peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-white after:border after:rounded-[2px] after:h-4 after:w-4 after:transition-all peer-checked:bg-amber-500 peer-checked:border-amber-400"></div>
+                    </label>
+                  </div>
+                  <p className="text-xs text-white/80 font-sans leading-relaxed">
+                    {localLanguage !== 'vi'
+                      ? 'Tracks public campaign referral sources to evaluate tournament reach across academic social networks.'
+                      : 'Ghi nhận nguồn giới thiệu từ các chiến dịch truyền thông đại chúng để đánh giá sức lan tỏa của giải đấu Beyond The Internet 2027.'}
+                  </p>
+                </div>
+
+                <div className="pt-3 border-t border-white/10 flex items-center justify-between text-xs font-mono text-white/60">
+                  <span>{COOKIE_INVENTORY.filter(c => c.category === 'marketing').length} {localLanguage !== 'vi' ? 'campaign item' : 'khóa chiến dịch'}</span>
+                  <span className={`font-bold ${cookiePreferences.marketing ? 'text-amber-400' : 'text-white/40'}`}>
+                    {cookiePreferences.marketing ? (localLanguage !== 'vi' ? 'Enabled' : 'Đang Bật') : (localLanguage !== 'vi' ? 'Disabled' : 'Đã Tắt')}
+                  </span>
+                </div>
+              </div>
+
+            </div>
+
+            {/* Batch Action Buttons Bar */}
+            <div className="p-4 rounded-[2px] bg-[#160832] border border-white/15 flex flex-wrap items-center justify-between gap-3">
+              <div className="text-xs font-mono text-white/70">
+                {localLanguage !== 'vi' ? 'Select and apply choices across this device:' : 'Áp dụng tùy chọn cookie cho trình duyệt này:'}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  id="btn-save-cookie-preferences"
+                  onClick={handleSaveCookiePreferences}
+                  className="min-h-[40px] px-4 py-2 rounded-[2px] bg-[#F7CAC9] hover:bg-[#FDE2E1] text-[#190839] font-mono font-bold text-xs uppercase tracking-wider transition cursor-pointer flex items-center gap-1.5"
+                >
+                  <Check className="w-3.5 h-3.5" />
+                  <span>{localLanguage !== 'vi' ? 'Save Preferences' : 'Lưu Tùy Chọn'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  id="btn-accept-all-cookies"
+                  onClick={handleAcceptAllCookiesAction}
+                  className="min-h-[40px] px-4 py-2 rounded-[2px] bg-white/10 hover:bg-white/15 text-white font-mono font-bold text-xs uppercase tracking-wider transition cursor-pointer border border-white/15"
+                >
+                  {localLanguage !== 'vi' ? 'Accept All' : 'Chấp Nhận Tất Cả'}
+                </button>
+
+                <button
+                  type="button"
+                  id="btn-reject-non-essential-cookies"
+                  onClick={handleRejectNonEssentialAction}
+                  className="min-h-[40px] px-4 py-2 rounded-[2px] bg-[#100526] hover:bg-white/5 text-white/75 hover:text-white font-mono text-xs uppercase tracking-wider transition cursor-pointer border border-white/15"
+                >
+                  {localLanguage !== 'vi' ? 'Reject Non-Essential' : 'Chỉ Giữ Thiết Yếu'}
+                </button>
+              </div>
+            </div>
+
+            {/* Technical Inventory Explorer */}
+            <div className="space-y-4 pt-2">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="space-y-1">
+                  <h4 className="text-sm font-bold text-white font-mono uppercase tracking-wide flex items-center gap-2">
+                    <Database className="w-4 h-4 text-[#F7CAC9]" />
+                    <span>{localLanguage !== 'vi' ? 'Technical Cookie & Storage Inventory' : 'Danh Mục Kỹ Thuật Khóa Lưu Trữ & Cookie'}</span>
+                  </h4>
+                  <p className="text-[11px] text-white/60 font-sans">
+                    {localLanguage !== 'vi'
+                      ? 'Detailed breakdown of keys, storage mechanisms, providers, and retention durations.'
+                      : 'Bảng minh bạch kỹ thuật toàn bộ các khóa, cơ chế lưu trữ, nhà cung cấp và thời hạn lưu giữ.'}
+                  </p>
+                </div>
+
+                {/* Filter pills */}
+                <div className="flex flex-wrap items-center gap-1.5 text-xs font-mono">
+                  {(['all', 'necessary', 'preferences', 'analytics', 'marketing'] as const).map(cat => {
+                    const count = cat === 'all' 
+                      ? COOKIE_INVENTORY.length 
+                      : COOKIE_INVENTORY.filter(c => c.category === cat).length;
+                    const labels = {
+                      all: localLanguage !== 'vi' ? 'All' : 'Tất Cả',
+                      necessary: localLanguage !== 'vi' ? 'Necessary' : 'Thiết Yếu',
+                      preferences: localLanguage !== 'vi' ? 'Preferences' : 'Tùy Chọn',
+                      analytics: localLanguage !== 'vi' ? 'Analytics' : 'Thống Kê',
+                      marketing: localLanguage !== 'vi' ? 'Marketing' : 'Tiếp Thị'
+                    };
+                    return (
+                      <button
+                        key={cat}
+                        type="button"
+                        onClick={() => {
+                          soundFx.playClick();
+                          setCookieCategoryFilter(cat);
+                        }}
+                        className={`min-h-[30px] px-2.5 py-1 rounded-[2px] transition cursor-pointer ${
+                          cookieCategoryFilter === cat
+                            ? 'bg-[#F7CAC9] text-[#190839] font-bold'
+                            : 'bg-[#100526] hover:bg-white/10 text-white/70 border border-white/10'
+                        }`}
+                      >
+                        {labels[cat]} ({count})
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Search bar inside inventory */}
+              <div className="relative">
+                <Search className="w-3.5 h-3.5 text-white/40 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={cookieTableSearch}
+                  onChange={(e) => setCookieTableSearch(e.target.value)}
+                  placeholder={localLanguage !== 'vi' ? 'Search storage key or provider...' : 'Tìm kiếm theo tên khóa hoặc nhà cung cấp...'}
+                  className="w-full min-h-[38px] pl-8 pr-7 py-1.5 bg-[#100526] border border-white/15 focus:border-[#F7CAC9] rounded-[2px] text-xs text-white placeholder:text-white/35 font-mono outline-none"
+                />
+                {cookieTableSearch && (
+                  <button
+                    type="button"
+                    onClick={() => setCookieTableSearch('')}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-white/40 hover:text-white p-0.5 cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+
+              {/* Inventory Table / Cards */}
+              <div className="space-y-2">
+                {filteredCookies.length === 0 ? (
+                  <div className="p-8 text-center text-white/40 font-mono text-xs rounded-[2px] bg-[#160832] border border-white/10">
+                    {localLanguage !== 'vi' ? 'No storage keys found matching your criteria.' : 'Không tìm thấy khóa lưu trữ nào phù hợp.'}
+                  </div>
+                ) : (
+                  filteredCookies.map((item) => {
+                    const categoryColors = {
+                      necessary: 'text-emerald-300 border-emerald-500/40 bg-emerald-950/40',
+                      preferences: 'text-sky-300 border-sky-500/40 bg-sky-950/40',
+                      analytics: 'text-purple-300 border-purple-500/40 bg-purple-950/40',
+                      marketing: 'text-amber-300 border-amber-500/40 bg-amber-950/40'
+                    };
+                    const categoryLabels = {
+                      necessary: localLanguage !== 'vi' ? 'Strictly Necessary' : 'Thiết Yếu',
+                      preferences: localLanguage !== 'vi' ? 'Preferences' : 'Tùy Chọn',
+                      analytics: localLanguage !== 'vi' ? 'Analytics' : 'Thống Kê',
+                      marketing: localLanguage !== 'vi' ? 'Marketing' : 'Tiếp Thị'
+                    };
+
+                    return (
+                      <div
+                        key={item.name}
+                        className="p-3.5 sm:p-4 rounded-[2px] bg-[#160832] border border-white/10 hover:border-white/20 transition space-y-2"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            <span className="font-mono font-bold text-xs sm:text-sm text-white">
+                              {item.name}
+                            </span>
+                            <span className={`px-1.5 py-0.5 rounded-[2px] border text-[10px] font-mono font-semibold ${categoryColors[item.category]}`}>
+                              {categoryLabels[item.category]}
+                            </span>
+                            <span className="px-1.5 py-0.5 rounded-[2px] bg-[#100526] border border-white/10 text-white/60 text-[10px] font-mono">
+                              {item.type}
+                            </span>
+                          </div>
+
+                          <div className="text-[11px] font-mono text-white/50">
+                            <span>{localLanguage !== 'vi' ? 'Provider:' : 'Nguồn:'} </span>
+                            <strong className="text-white/80">{item.provider}</strong>
+                          </div>
+                        </div>
+
+                        <p className="text-xs text-white/85 font-sans leading-relaxed">
+                          {localLanguage !== 'vi' ? item.purposeEn : item.purposeVi}
+                        </p>
+
+                        <div className="pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-white/60">
+                          <div>
+                            <span>{localLanguage !== 'vi' ? 'Retention:' : 'Thời hạn:'} </span>
+                            <strong className="text-white/85">{localLanguage !== 'vi' ? item.durationEn : item.durationVi}</strong>
+                          </div>
+                          <div className="text-white/45">
+                            {localLanguage !== 'vi' ? item.descriptionEn : item.descriptionVi}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            </div>
 
           </div>
         )}
@@ -1077,13 +1621,15 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({
 
       </div>
 
-      {/* Footer */}
-      <footer className="mt-auto border-t border-white/10 bg-[#100526] px-4 py-6 text-center text-xs font-mono text-white/55 space-y-2 print:border-none">
-        <p>BEYOND THE INTERNET 2027 • HỆ THỐNG ĐẤU TRƯỜNG TƯƠNG TÁC THỜI GIAN THỰC</p>
-        <p className="text-[11px] text-white/45">
-          Căn cứ Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15, Nghị định 356/2025/NĐ-CP, Luật An ninh mạng 116/2025/QH15 & Luật Trí tuệ nhân tạo 134/2025/QH15.
-        </p>
-      </footer>
+      {/* Footer (omitted when rendered inside modal) */}
+      {!asModal && (
+        <footer className="mt-auto border-t border-white/10 bg-[#100526] px-4 py-6 text-center text-xs font-mono text-white/55 space-y-2 print:border-none">
+          <p>BEYOND THE INTERNET 2027 • HỆ THỐNG ĐẤU TRƯỜNG TƯƠNG TÁC THỜI GIAN THỰC</p>
+          <p className="text-[11px] text-white/45">
+            Căn cứ Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15, Nghị định 356/2025/NĐ-CP, Luật An ninh mạng 116/2025/QH15 & Luật Trí tuệ nhân tạo 134/2025/QH15.
+          </p>
+        </footer>
+      )}
 
       {/* Floating Bookmark Toast */}
       {bookmarkToast && (

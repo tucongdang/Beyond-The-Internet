@@ -58,7 +58,7 @@ export const AudienceMobileChrome: React.FC<AudienceMobileChromeProps> = React.m
       {isMobileMoreOpen && (
         <>
           <div
-            className="sm:hidden fixed inset-0 z-[54] bg-black/65"
+            className="sm:hidden fixed inset-0 z-[54] bg-black/65 backdrop-blur-[24px]"
             onClick={() => setIsMobileMoreOpen(false)}
             aria-hidden="true"
           />
@@ -66,10 +66,10 @@ export const AudienceMobileChrome: React.FC<AudienceMobileChromeProps> = React.m
             id="audience-mobile-more-sheet"
             role="menu"
             aria-label={localLanguage !== 'vi' ? 'More options' : 'Tính năng mở rộng'}
-            className={`sm:hidden fixed bottom-[calc(60px+env(safe-area-inset-bottom,0px))] right-2.5 z-[55] w-60 rounded-[2px] border p-1.5 shadow-2xl animate-slideUp ${
+            className={`sm:hidden fixed bottom-[calc(60px+env(safe-area-inset-bottom,0px))] right-2.5 z-[55] w-60 rounded-[4px] border p-1.5 shadow-2xl animate-slideUp ${
               isHighContrast || isStageFocus
                 ? 'bg-black border-white/50 text-white'
-                : 'bg-[#160832] border-[#F7CAC9]/30 text-[#F5EFF9]'
+                : 'fluent-acrylic-panel backdrop-blur-[24px] saturate-150 border-[#F7CAC9]/30 text-[#F5EFF9]'
             }`}
           >
             {onToggleStageFocus && (
@@ -177,7 +177,7 @@ export const AudienceMobileChrome: React.FC<AudienceMobileChromeProps> = React.m
         className={`sm:hidden fixed bottom-0 left-0 right-0 min-h-[52px] h-[calc(52px+env(safe-area-inset-bottom,0px))] ${
           isHighContrast || isStageFocus
             ? 'bg-black border-t-2 border-white/40 text-white'
-            : 'bg-[#0D0420] sm:bg-[#0D0420]/95 border-t border-white/15 shadow-[0_-8px_24px_rgba(0,0,0,0.6)]'
+            : 'bg-[#0D0420]/85 backdrop-blur-[24px] saturate-150 border-t border-white/15 shadow-[0_-8px_24px_rgba(0,0,0,0.6)]'
         } z-50 grid grid-cols-5 items-center px-1 pb-[env(safe-area-inset-bottom,4px)] pt-0.5`}
       >
         <button
@@ -193,9 +193,9 @@ export const AudienceMobileChrome: React.FC<AudienceMobileChromeProps> = React.m
             isHighContrast ? 'text-white font-bold' : 'text-[#F7CAC9]'
           }`}
         >
-          <Home className="w-5 h-5 drop-shadow-[0_0_8px_rgba(247,202,201,0.5)]" />
+          <Home className="w-5 h-5 stroke-[2.25] drop-shadow-[0_0_8px_rgba(247,202,201,0.5)]" />
           <span className="text-[10px] font-bold tracking-tight whitespace-nowrap">{t('view_contest', localLanguage)}</span>
-          <span className="w-1 h-1 rounded-full bg-[#F7CAC9]" />
+          <span className="w-4 h-[2px] rounded-[2px] bg-[#F7CAC9]" />
         </button>
 
         <button
@@ -211,7 +211,7 @@ export const AudienceMobileChrome: React.FC<AudienceMobileChromeProps> = React.m
             isHighContrast ? 'text-amber-300 font-bold' : 'text-amber-400 hover:text-amber-300'
           }`}
         >
-          <Trophy className="w-5 h-5 text-amber-400 drop-shadow-[0_0_8px_rgba(251,191,36,0.5)]" />
+          <Trophy className="w-5 h-5 stroke-[2.25] text-amber-400 drop-shadow-[0_0_8px_rgba(251,191,36,0.5)]" />
           <span className="text-[10px] font-bold tracking-tight whitespace-nowrap">{localLanguage !== 'vi' ? 'Ranks' : 'BXH Live'}</span>
         </button>
 
@@ -228,7 +228,7 @@ export const AudienceMobileChrome: React.FC<AudienceMobileChromeProps> = React.m
             isHighContrast ? 'text-rose-400 font-bold' : 'text-rose-400 hover:text-rose-300'
           }`}
         >
-          <Heart className="w-5 h-5 fill-current text-rose-400 drop-shadow-[0_0_8px_rgba(251,113,133,0.5)]" />
+          <Heart className="w-5 h-5 stroke-[2.25] fill-current text-rose-400 drop-shadow-[0_0_8px_rgba(251,113,133,0.5)]" />
           <span className="text-[10px] font-bold tracking-tight whitespace-nowrap">{t('view_cheer', localLanguage)}</span>
         </button>
 
@@ -245,7 +245,7 @@ export const AudienceMobileChrome: React.FC<AudienceMobileChromeProps> = React.m
             isHighContrast ? 'text-sky-400 font-bold' : 'text-sky-300 hover:text-sky-200'
           }`}
         >
-          <MessageSquare className="w-5 h-5 text-sky-400 drop-shadow-[0_0_8px_rgba(56,189,248,0.5)]" />
+          <MessageSquare className="w-5 h-5 stroke-[2.25] text-sky-400 drop-shadow-[0_0_8px_rgba(56,189,248,0.5)]" />
           <span className="text-[10px] font-bold tracking-tight whitespace-nowrap">{t('view_qna', localLanguage)}</span>
         </button>
 
@@ -267,7 +267,7 @@ export const AudienceMobileChrome: React.FC<AudienceMobileChromeProps> = React.m
               : 'text-white/75 hover:text-white'
           }`}
         >
-          {isMobileMoreOpen ? <X className="w-5 h-5" /> : <MoreHorizontal className="w-5 h-5" />}
+          {isMobileMoreOpen ? <X className="w-5 h-5 stroke-[2.25]" /> : <MoreHorizontal className="w-5 h-5 stroke-[2.25]" />}
           <span className="text-[10px] font-bold tracking-tight whitespace-nowrap">{localLanguage !== 'vi' ? 'More' : 'Thêm'}</span>
         </button>
       </nav>

@@ -15,7 +15,7 @@ import { ConfirmDialog } from '../ui/ConfirmDialog';
 
 const ProjectorView = lazyWithRetry(() => import('../ProjectorView').then((m) => ({ default: m.ProjectorView })), 'ProjectorView');
 const EmergencyPollControl = lazyWithRetry(() => import('../EmergencyPollControl').then((m) => ({ default: m.EmergencyPollControl })), 'EmergencyPollControl');
-const AudioSettingsModal = lazyWithRetry(() => import('../AudioSettingsModal').then((m) => ({ default: m.AudioSettingsModal })), 'AudioSettingsModal');
+const SystemPreferencesHubModal = lazyWithRetry(() => import('../SystemPreferencesHubModal').then((m) => ({ default: m.SystemPreferencesHubModal })), 'SystemPreferencesHubModal');
 const AnnouncerControlModal = lazyWithRetry(() => import('../AnnouncerControlModal').then((m) => ({ default: m.AnnouncerControlModal })), 'AnnouncerControlModal');
 const LightShowControlModal = lazyWithRetry(() => import('../LightShowControlModal').then((m) => ({ default: m.LightShowControlModal })), 'LightShowControlModal');
 const AdminSurveyControlModal = lazyWithRetry(() => import('../AdminSurveyControlModal').then((m) => ({ default: m.AdminSurveyControlModal })), 'AdminSurveyControlModal');
@@ -23,9 +23,9 @@ const AdminEventScheduleModal = lazyWithRetry(() => import('../AdminEventSchedul
 const AdminContestantsModal = lazyWithRetry(() => import('../AdminContestantsModal').then((m) => ({ default: m.AdminContestantsModal })), 'AdminContestantsModal');
 const MatchBreakModal = lazyWithRetry(() => import('../MatchBreakModal').then((m) => ({ default: m.MatchBreakModal })), 'MatchBreakModal');
 const AiMcCoPilotModal = lazyWithRetry(() => import('../AiMcCoPilotModal').then((m) => ({ default: m.AiMcCoPilotModal })), 'AiMcCoPilotModal');
-const ShortcutMappingModal = lazyWithRetry(() => import('../ShortcutMappingModal').then((m) => ({ default: m.ShortcutMappingModal })), 'ShortcutMappingModal');
 const AiTranslationModal = lazyWithRetry(() => import('../AiTranslationModal').then((m) => ({ default: m.AiTranslationModal })), 'AiTranslationModal');
 const AdminApprovalModal = lazyWithRetry(() => import('../AdminApprovalModal').then((m) => ({ default: m.AdminApprovalModal })), 'AdminApprovalModal');
+const AdminAssistantPanel = lazyWithRetry(() => import('../AdminAssistantPanel').then((m) => ({ default: m.AdminAssistantPanel })), 'AdminAssistantPanel');
 
 export interface AdminConfirmDialogState {
   isOpen: boolean;
@@ -184,18 +184,24 @@ export const AdminOverlayShell: React.FC<AdminOverlayShellProps> = React.memo(({
 }) => {
   return (
     <>
-      {showShortcutsModal && (
+      {(showShortcutsModal || showAudioSettingsModal) && (
         <React.Suspense fallback={null}>
-          <ShortcutMappingModal
-            isOpen={showShortcutsModal}
-            onClose={() => setShowShortcutsModal(false)}
+          <SystemPreferencesHubModal
+            isOpen={showShortcutsModal || showAudioSettingsModal}
+            initialTab={showShortcutsModal ? 'shortcuts' : 'audio'}
+            includeShortcutsTab={true}
+            forceLanguage="vi"
+            onClose={() => {
+              setShowShortcutsModal(false);
+              setShowAudioSettingsModal(false);
+            }}
             onTriggerHudToast={triggerHudToast}
           />
         </React.Suspense>
       )}
 
       {shortcutHudToast && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-2.5 bg-[#190839]/95 border border-purple-500/50 rounded-[2px] shadow-2xl backdrop-blur-md animate-fadeIn text-white font-mono text-xs">
+        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-2.5 bg-[#190839]/90 border border-purple-500/50 rounded-[3px] shadow-2xl backdrop-blur-[24px] saturate-150 animate-fadeIn text-white font-mono text-xs">
           <div className="w-7 h-7 rounded-[2px] fluent-box-nested text-purple-300 border border-purple-500/30 flex items-center justify-center font-bold">
             <Keyboard className="w-4 h-4" />
           </div>
@@ -270,14 +276,6 @@ export const AdminOverlayShell: React.FC<AdminOverlayShellProps> = React.memo(({
         </React.Suspense>
       )}
 
-      {showAudioSettingsModal && (
-        <React.Suspense fallback={null}>
-          <AudioSettingsModal
-            isOpen={showAudioSettingsModal}
-            onClose={() => setShowAudioSettingsModal(false)}
-          />
-        </React.Suspense>
-      )}
 
       {showAnnouncerModal && (
         <React.Suspense fallback={null}>
@@ -356,6 +354,21 @@ export const AdminOverlayShell: React.FC<AdminOverlayShellProps> = React.memo(({
           />
         </React.Suspense>
       )}
+
+      <React.Suspense fallback={null}>
+        <AdminAssistantPanel
+          gameState={gameState}
+          responses={currentResponses || allResponses[gameState.question_id] || {}}
+          activeCount={activeCount}
+          onStartQuestion={onStartQuestion}
+          onLockVoting={onLockVoting}
+          onRevealResults={onRevealResults}
+          onReturnToStandby={onReturnToStandby}
+          onNavigateNext={onNavigateNext}
+          onNavigatePrev={onNavigatePrev}
+          triggerHudToast={triggerHudToast}
+        />
+      </React.Suspense>
 
       <HostPacingToaster
         toasts={pacingToasts}
@@ -446,7 +459,7 @@ export const AdminOverlayShell: React.FC<AdminOverlayShellProps> = React.memo(({
         <div
           role="status"
           aria-live="polite"
-          className={`fixed bottom-6 right-6 z-[350] px-4 py-3 rounded-[2px] shadow-2xl flex items-center gap-2.5 animate-fadeIn text-sm border backdrop-blur-xl ${
+          className={`fixed bottom-6 right-6 z-[350] px-4 py-3 rounded-[3px] shadow-2xl flex items-center gap-2.5 animate-fadeIn text-sm border backdrop-blur-[24px] saturate-150 ${
             toastMessage.intent === 'error'
               ? 'bg-rose-950/95 border-rose-500/60 text-rose-100'
               : toastMessage.intent === 'warning'
